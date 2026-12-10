@@ -8,7 +8,9 @@
               y en el nombre del archivo de preguntas)
    - temas:   orden en que salen los temas. Usa los mismos nombres
               en los PDFs y en las preguntas.
+   - parciales: opcional. Qué temas entran en cada examen parcial.
    - pdfs:    lista de apuntes. "archivo" es la ruta dentro del repositorio.
+              Si no es un PDF (.sh, .php, .zip…) sale como archivo para descargar.
    ========================================================= */
 
 window.SITIO = {
@@ -26,7 +28,7 @@ window.CURSOS = [
       {
         id: "sew",
         nombre: "Software y Estándares para la Web",
-        descripcion: "Lenguajes de marcado, CSS, tecnologías XML y seminarios de usabilidad, adaptabilidad y accesibilidad.",
+        descripcion: "Lenguajes de marcado, HTML5 y CSS, tecnologías XML, computación en el cliente (JavaScript) y en el servidor (PHP y MySQL), y seminarios.",
         color: "#2f5d8a",
         temas: [
           "T1 · Lenguajes de marcado",
@@ -43,7 +45,22 @@ window.CURSOS = [
           "T12 · Procesamiento de XML",
           "S1-2 · Usabilidad",
           "S3 · Adaptabilidad",
-          "S4 · Accesibilidad"
+          "S4 · Accesibilidad",
+          "T13 · Computación en la Web",
+          "T14 · Lenguajes de script",
+          "T15 · JavaScript",
+          "T16 · Tecnologías JavaScript",
+          "T17 · Computación en el servidor",
+          "T18 · PHP",
+          "T19 · PHP y MySQL",
+          "S5 · Pruebas de usabilidad",
+          "S6 · Computación en la nube",
+          "S7 · Azure: servidor web"
+        ],
+        /* Qué temas entran en cada parcial (salen como botones al elegir temas) */
+        parciales: [
+          { nombre: "1º parcial", temas: ["T1 · Lenguajes de marcado", "T6 · Diseño con estándares", "T7 · XML: introducción", "T8 · XML: DTD", "T9 · XML Schema", "T10 · XPath", "T11 · XSLT", "T12 · Procesamiento de XML", "S1-2 · Usabilidad", "S3 · Adaptabilidad"] },
+          { nombre: "2º parcial", temas: ["T2 · HTML5", "T3 · Lenguajes de presentación", "T4 · CSS", "T5 · CSS: posicionamiento y maquetación", "S4 · Accesibilidad", "T13 · Computación en la Web", "T14 · Lenguajes de script", "T15 · JavaScript", "T16 · Tecnologías JavaScript", "T17 · Computación en el servidor", "T18 · PHP", "T19 · PHP y MySQL", "S5 · Pruebas de usabilidad", "S6 · Computación en la nube", "S7 · Azure: servidor web"] }
         ],
         pdfs: [
           { titulo: "Lenguajes de marcado", archivo: "pdfs/3/sew/01-lenguajes-de-marcado.pdf", tema: "T1 · Lenguajes de marcado", nota: "14 diapositivas" },
@@ -61,7 +78,20 @@ window.CURSOS = [
           { titulo: "Seminario 1: Usabilidad en la Web (parte 1)", archivo: "pdfs/3/sew/s1-usabilidad-parte1.pdf", tema: "S1-2 · Usabilidad", nota: "63 diapositivas" },
           { titulo: "Seminario 2: Usabilidad en la Web (parte 2)", archivo: "pdfs/3/sew/s2-usabilidad-parte2.pdf", tema: "S1-2 · Usabilidad", nota: "67 diapositivas" },
           { titulo: "Seminario 3: Adaptabilidad en la Web", archivo: "pdfs/3/sew/s3-adaptabilidad.pdf", tema: "S3 · Adaptabilidad", nota: "64 diapositivas" },
-          { titulo: "Seminario 4: Accesibilidad en la Web", archivo: "pdfs/3/sew/s4-accesibilidad.pdf", tema: "S4 · Accesibilidad", nota: "142 diapositivas" }
+          { titulo: "Seminario 4: Accesibilidad en la Web", archivo: "pdfs/3/sew/s4-accesibilidad.pdf", tema: "S4 · Accesibilidad", nota: "142 diapositivas" },
+          { titulo: "Cliente · Tema 1: Computación en la Web", archivo: "pdfs/3/sew/13-computacion-web.pdf", tema: "T13 · Computación en la Web", nota: "73 diapositivas" },
+          { titulo: "Cliente · Tema 2: Lenguajes de script", archivo: "pdfs/3/sew/14-lenguajes-de-script.pdf", tema: "T14 · Lenguajes de script", nota: "100 diapositivas" },
+          { titulo: "Cliente · Tema 3: El lenguaje JavaScript", archivo: "pdfs/3/sew/15-javascript.pdf", tema: "T15 · JavaScript", nota: "298 diapositivas" },
+          { titulo: "Cliente · Tema 4: Tecnologías y recursos relacionados con JavaScript", archivo: "pdfs/3/sew/16-tecnologias-javascript.pdf", tema: "T16 · Tecnologías JavaScript", nota: "221 diapositivas · jQuery, Ajax, JSON, servicios web y APIs de HTML5" },
+          { titulo: "Servidor · Tema 1: Computación en el servidor", archivo: "pdfs/3/sew/17-computacion-servidor.pdf", tema: "T17 · Computación en el servidor", nota: "27 diapositivas" },
+          { titulo: "Servidor · Tema 2: El lenguaje PHP", archivo: "pdfs/3/sew/18-php.pdf", tema: "T18 · PHP", nota: "117 diapositivas" },
+          { titulo: "Servidor · Tema 3: Archivos y bases de datos. PHP y MySQL", archivo: "pdfs/3/sew/19-php-mysql.pdf", tema: "T19 · PHP y MySQL", nota: "214 diapositivas" },
+          { titulo: "Seminario 5: Pruebas de usabilidad", archivo: "pdfs/3/sew/s5-pruebas-usabilidad.pdf", tema: "S5 · Pruebas de usabilidad", nota: "36 diapositivas" },
+          { titulo: "Seminario 6: Computación en la nube", archivo: "pdfs/3/sew/s6-computacion-nube.pdf", tema: "S6 · Computación en la nube", nota: "93 diapositivas" },
+          { titulo: "Seminario 7: Azure – Servidor Web", archivo: "pdfs/3/sew/s7-azure-servidor-web.pdf", tema: "S7 · Azure: servidor web", nota: "125 diapositivas" },
+          { titulo: "Script InstalarApachePHPMySQL.sh", archivo: "pdfs/3/sew/s7-archivos/InstalarApachePHPMySQL.sh", tema: "S7 · Azure: servidor web", nota: "Archivo del seminario 7 · instala Apache, PHP y MySQL en Ubuntu" },
+          { titulo: "index.html de prueba", archivo: "pdfs/3/sew/s7-archivos/index.html", tema: "S7 · Azure: servidor web", nota: "Archivo del seminario 7" },
+          { titulo: "info.php de prueba", archivo: "pdfs/3/sew/s7-archivos/info.php", tema: "S7 · Azure: servidor web", nota: "Archivo del seminario 7 · llama a phpinfo()" }
         ]
       }
 

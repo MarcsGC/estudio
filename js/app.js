@@ -209,7 +209,7 @@
     }
     html += '<div class="rejilla">';
     asigs.forEach(function (a) {
-      var nPdf = (a.pdfs || []).length;
+      var nPdf = (a.pdfs || []).filter(esPdf).length;
       html += '<a class="tarjeta" style="--color-asig:' + esc(a.color || "") + '" href="#/c/' +
         encodeURIComponent(curso.id) + "/a/" + encodeURIComponent(a.id) + '">' +
         '<span class="franja"></span>' +
@@ -242,11 +242,21 @@
     var html = '<div class="cabecera"><div class="kicker">' + esc(curso.nombre) + "</div><h1>" + esc(asig.nombre) + "</h1>" +
       (asig.descripcion ? '<p class="sub">' + esc(asig.descripcion) + "</p>" : "") + "</div>";
 
+    var parciales = asig.parciales || [];
+    var claveParcial = "parcial:" + curso.id + "/" + asig.id;
+    if (parciales.length) {
+      html += '<div class="filtro-parcial"><span class="meta">Ver:</span><div class="segmentado" id="f-parcial">' +
+        '<button type="button" data-fp="-1">Todo</button>' +
+        parciales.map(function (p, k) { return '<button type="button" data-fp="' + k + '">' + esc(p.nombre) + "</button>"; }).join("") +
+        "</div></div>";
+    }
+
     html += '<div class="dos-col">';
 
     // Apuntes
+    var nPdfs = pdfs.filter(esPdf).length, nOtros = pdfs.length - nPdfs;
     html += '<section><div class="seccion-titulo"><h2>Apuntes</h2><span class="meta">' +
-      plural(pdfs.length, "PDF", "PDFs") + "</span></div>";
+      plural(nPdfs, "PDF", "PDFs") + (nOtros ? " · " + plural(nOtros, "archivo", "archivos") : "") + "</span></div>";
     if (!pdfs.length) {
       html += '<div class="vacio-msg"><strong>Sin apuntes todavía</strong>Sube los PDFs a <code>pdfs/' +
         esc(curso.id) + "/" + esc(asig.id) + "/</code> y añádelos en <code>data/cursos.js</code>.</div>";
@@ -259,11 +269,16 @@
       });
       html += '<div class="lista-pdfs">';
       grupos.forEach(function (t) {
-        html += '<div class="grupo-tema">' + (grupos.length > 1 || t !== "Documentos" ? "<h3>" + esc(t) + "</h3>" : "");
+        html += '<div class="grupo-tema" data-tema="' + esc(t) + '">' + (grupos.length > 1 || t !== "Documentos" ? "<h3>" + esc(t) + "</h3>" : "");
         porTema[t].forEach(function (it) {
-          html += '<a class="pdf-item" href="' + base + "/pdf/" + it.i + '">' +
-            '<span class="pdf-icono">PDF</span><span><span class="titulo">' + esc(it.pdf.titulo || it.pdf.archivo) + "</span>" +
-            (it.pdf.nota ? '<br><span class="meta">' + esc(it.pdf.nota) + "</span>" : "") + "</span></a>";
+          var pdf = esPdf(it.pdf);
+          var ext = (String(it.pdf.archivo).split(".").pop() || "").toUpperCase().slice(0, 4);
+          html += (pdf
+              ? '<a class="pdf-item" href="' + base + "/pdf/" + it.i + '">'
+              : '<a class="pdf-item archivo-item" href="' + esc(it.pdf.archivo) + '" download title="Descargar">') +
+            '<span class="pdf-icono">' + (pdf ? "PDF" : esc(ext)) + '</span><span><span class="titulo">' + esc(it.pdf.titulo || it.pdf.archivo) + "</span>" +
+            (it.pdf.nota ? '<br><span class="meta">' + esc(it.pdf.nota) + "</span>" : "") + "</span>" +
+            (pdf ? "" : '<span class="descarga" aria-hidden="true">⬇</span>') + "</a>";
         });
         html += "</div>";
       });
@@ -287,9 +302,27 @@
     html += '</div><div id="por-temas"></div></section></div>';
     pintar(html);
 
+    // Filtro por parcial: oculta los temas que no entran
+    var fp = store.get(claveParcial, -1);
+    if (!parciales[fp]) fp = -1;
+    function aplicarParcial() {
+      var p = parciales[fp];
+      Array.prototype.forEach.call(app.querySelectorAll("#f-parcial button"), function (b) {
+        b.setAttribute("aria-pressed", String(+b.dataset.fp === fp));
+      });
+      Array.prototype.forEach.call(app.querySelectorAll(".grupo-tema[data-tema], .tema-bloque[data-tema]"), function (el) {
+        el.hidden = !!p && p.temas.indexOf(el.getAttribute("data-tema")) < 0;
+      });
+    }
+    Array.prototype.forEach.call(app.querySelectorAll("#f-parcial button"), function (b) {
+      b.addEventListener("click", function () { fp = +b.dataset.fp; store.set(claveParcial, fp); aplicarParcial(); });
+    });
+    aplicarParcial();
+
     Promise.all([cargarPreguntas(curso.id, asig.id), cargarCortas(curso.id, asig.id)]).then(function (r) {
       var lista = r[0], cortas = r[1];
       pintarPorTemas(curso, asig, lista, cortas);
+      aplicarParcial();
       var cc = app.querySelector("[data-cortas]");
       if (cc) {
         cc.querySelector(".num").innerHTML = cortas.length + "<small>" + (cortas.length === 1 ? "pregunta" : "preguntas") + "</small>";
@@ -308,7 +341,24 @@
     });
   }
 
+  function esPdf(pdf) { return /\.pdf$/i.test(String(pdf && pdf.archivo)); }
+
   /* ---------- Temas ---------- */
+  // Botones "1º parcial", "2º parcial"… para marcar de golpe los temas de un examen
+  function botonesParcial(asig) {
+    return (asig.parciales || []).map(function (p, k) {
+      return '<button type="button" data-parcial="' + k + '">' + esc(p.nombre) + "</button>";
+    }).join("");
+  }
+  function activarParciales(asig, temas, checks, actualizar) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-parcial]"), function (b) {
+      b.addEventListener("click", function () {
+        var p = asig.parciales[+b.dataset.parcial];
+        checks.forEach(function (c) { c.checked = p.temas.indexOf(temas[+c.value]) >= 0; });
+        actualizar();
+      });
+    });
+  }
   // Orden: el de "temas" en data/cursos.js si existe; después, el resto en orden natural
   function listaTemas(asig, preguntas) {
     var orden = (asig.temas || []).slice();
@@ -338,7 +388,7 @@
     temas.forEach(function (t) {
       var delTema = lista.filter(function (q) { return q.tema === t; });
       var nFallos = delTema.filter(function (q) { return fallos.indexOf(q.id) >= 0; }).length;
-      html += '<div class="tema-bloque"><div class="tema-cab"><span class="tema-nombre">' + esc(t) + "</span>" +
+      html += '<div class="tema-bloque" data-tema="' + esc(t) + '"><div class="tema-cab"><span class="tema-nombre">' + esc(t) + "</span>" +
         '<span class="meta">' + plural(delTema.length, "pregunta", "preguntas") +
         (nFallos ? ' · <span class="mal-txt">' + nFallos + " por repasar</span>" : "") + "</span></div>" +
         '<div class="tema-botones">';
@@ -691,7 +741,7 @@
 
       html += '<div class="panel">';
       html += '<div class="campo"><div class="campo-cab"><label>Temas que entran</label>' +
-        '<span class="mini-acciones"><button type="button" id="t-todos">Todos</button><button type="button" id="t-ninguno">Ninguno</button></span></div>' +
+        '<span class="mini-acciones">' + botonesParcial(asig) + '<button type="button" id="t-todos">Todos</button><button type="button" id="t-ninguno">Ninguno</button></span></div>' +
         '<div class="temas-check" id="f-temas">' +
         temas.map(function (t, k) {
           var marcado = temaInicial ? t === temaInicial : excluidos.indexOf(t) < 0;
@@ -753,6 +803,7 @@
       checksTema.forEach(function (c) { c.addEventListener("change", actualizar); });
       document.getElementById("t-todos").addEventListener("click", function () { checksTema.forEach(function (c) { c.checked = true; }); actualizar(); });
       document.getElementById("t-ninguno").addEventListener("click", function () { checksTema.forEach(function (c) { c.checked = false; }); actualizar(); });
+      activarParciales(asig, temas, checksTema, actualizar);
       chkFallos.addEventListener("change", actualizar);
       actualizar();
 
@@ -1183,7 +1234,7 @@
       var opcionesNum = [5, 10, 20].filter(function (n) { return n < lista.length; });
 
       html += '<div class="panel"><div class="campo"><div class="campo-cab"><label>Temas que entran</label>' +
-        '<span class="mini-acciones"><button type="button" id="t-todos">Todos</button><button type="button" id="t-ninguno">Ninguno</button></span></div>' +
+        '<span class="mini-acciones">' + botonesParcial(asig) + '<button type="button" id="t-todos">Todos</button><button type="button" id="t-ninguno">Ninguno</button></span></div>' +
         '<div class="temas-check" id="f-temas">' +
         temas.map(function (t, k) {
           var marcado = temaInicial ? t === temaInicial : excluidos.indexOf(t) < 0;
@@ -1233,6 +1284,7 @@
       chkFlojas.addEventListener("change", actualizar);
       document.getElementById("t-todos").addEventListener("click", function () { checks.forEach(function (c) { c.checked = true; }); actualizar(); });
       document.getElementById("t-ninguno").addEventListener("click", function () { checks.forEach(function (c) { c.checked = false; }); actualizar(); });
+      activarParciales(asig, temas, checks, actualizar);
       actualizar();
       document.getElementById("empezar").addEventListener("click", function () {
         store.set("cfgCortas", { num: num, mezclar: chkMezclar.checked });

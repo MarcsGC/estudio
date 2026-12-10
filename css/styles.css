@@ -531,3 +531,10 @@ kbd { font-family: var(--sans); background: var(--superficie-2); border: 1px sol
   .ia-panel summary { padding: 16px 18px; }
   .ia-cuerpo { padding: 0 18px 18px; }
 }
+
+/* Filtro por parcial y archivos descargables */
+.filtro-parcial { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -6px 0 22px; }
+.filtro-parcial .meta { color: var(--texto-suave); font-size: .88rem; }
+.archivo-item .pdf-icono { background: var(--acento-suave); color: var(--acento); }
+.archivo-item .descarga { margin-left: auto; color: var(--texto-suave); font-size: 1rem; }
+.mini-acciones { flex-wrap: wrap; justify-content: flex-end; }

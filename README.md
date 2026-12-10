@@ -3,11 +3,13 @@
 Web para estudiar organizada por **curso → asignatura → tema**.
 
 **3º curso**
-- **Software y Estándares para la Web (SEW)**: 16 PDFs de teoría y seminarios, y 366 preguntas en 15 temas.
+- **Software y Estándares para la Web (SEW)**: 26 PDFs de teoría y seminarios (y los archivos del seminario 7), 738 preguntas tipo test y 114 preguntas cortas en 25 temas.
+  - 1º parcial: lenguajes de marcado, diseño con estándares, XML (DTD, Schema, XPath, XSLT, procesamiento) y seminarios de usabilidad y adaptabilidad.
+  - 2º parcial: HTML5 y CSS, accesibilidad, computación en el cliente (JavaScript, jQuery, Ajax, JSON, APIs de HTML5), computación en el servidor (PHP y MySQL) y seminarios de pruebas de usabilidad, computación en la nube y Azure.
   - 60 preguntas de los controles del campus (Teoría XML, Usabilidad, Adaptabilidad y Accesibilidad).
-  - 306 preguntas creadas por Claude a partir de los apuntes.
+  - 84 preguntas de exámenes anteriores (cuestionarios del 1er parcial).
+  - 594 preguntas creadas por Claude a partir de los apuntes.
   - Todas las preguntas tienen una explicación que aparece al responder.
-  - 75 preguntas cortas (de respuesta escrita) repartidas por los 15 temas, con respuesta modelo y conceptos clave.
 
 **Funciones**
 - Apuntes en PDF agrupados por tema, con un visor propio:
@@ -16,6 +18,7 @@ Web para estudiar organizada por **curso → asignatura → tema**.
   - recuerda en qué página te quedaste.
 - Cuatro tipos de test: Campus virtual, Exámenes anteriores, Creadas por Claude y Todas.
 - «Tests por tema»: cada tema tiene su acceso a cada tipo de test.
+- Filtro «1º parcial / 2º parcial» en la asignatura y botones para marcar de golpe los temas de cada parcial al preparar un test.
 - Corrección al momento con explicación, nota sobre 10 y repaso de fallos.
 - «Solo preguntas que he fallado» y «Repetir los fallos» (se guarda en tu navegador).
 - **Preguntas cortas**: escribes la respuesta con tus palabras y se corrige de dos formas:
@@ -94,6 +97,9 @@ Están en `data/cortas/3/sew.js`. Cada una tiene el tema, la pregunta, la respue
 
 - En `b` van trozos de palabras que se buscan en tu respuesta, sin tildes ni mayúsculas. Basta con que aparezca uno.
 - Con `"a&b"` tienen que aparecer los dos.
+
+### Qué entra en cada parcial
+En `data/cursos.js`, dentro de la asignatura, la lista `parciales` dice qué temas entran en cada examen. Cambia los nombres de los temas si no coinciden con lo que entra este año.
 
 ### Una asignatura nueva
 1. En `data/cursos.js`, copia el bloque de plantilla que hay al final de `asignaturas`.
