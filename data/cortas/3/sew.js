@@ -626,6 +626,342 @@ registrarCortas("3", "sew", [
       { t: "Navegadores de texto (Lynx, ELinks)", b: ["lynx", "elinks"] },
       { t: "Contraste de color", b: ["contraste", "colour", "color"] },
       { t: "Evaluación por personas con discapacidad", b: ["personas", "usuarios"] }
+    ] },
+  // T13 · Computación en la Web
+  { tema: "T13 · Computación en la Web", pregunta: "¿Qué diferencia hay entre un sitio web estático y uno dinámico?",
+    respuesta: "En un sitio estático la información no cambia desde que el autor la crea: son páginas HTML enlazadas, sin computación; son los más baratos, seguros y estables. En uno dinámico la información se genera en el momento en que se pide y puede cambiar según quién o cuándo la pida (noticias, el tiempo), así que necesita computación en el cliente o en el servidor.",
+    claves: [
+      { t: "Estático: la información no cambia", b: ["no cambia", "invariable", "fij", "no varia"] },
+      { t: "Estático: sin computación / solo HTML", b: ["sin computacion", "no tiene computacion", "solo html", "html"] },
+      { t: "Dinámico: se genera al pedirla", b: ["genera", "al pedir", "solicit", "momento"] },
+      { t: "Dinámico: necesita computación (cliente o servidor)", b: ["computacion", "servidor", "cliente"] }
+    ] },
+  { tema: "T13 · Computación en la Web", pregunta: "¿Qué significa que HTTP es un protocolo sin estado y cómo se suple?",
+    respuesta: "Que no guarda información de conexiones anteriores: cada petición se trata de forma independiente del resto y cada operación usa una conexión que se libera al terminar. Para recordar información de las visitas se usan las cookies, que el servidor envía con Set-cookie y el navegador devuelve en las siguientes peticiones.",
+    claves: [
+      { t: "No guarda información de conexiones anteriores", b: ["no guarda", "anterior", "previa", "no recuerda"] },
+      { t: "Cada petición es independiente", b: ["independiente", "cada peticion"] },
+      { t: "Se usan cookies", b: ["cookie"] }
+    ] },
+  { tema: "T13 · Computación en la Web", pregunta: "Explica cómo son los mensajes de petición y de respuesta de HTTP.",
+    respuesta: "La petición empieza con una línea con el método, la URL y la versión (GET /index.html HTTP/1.1), sigue con cabeceras nombre: valor (Host, User-Agent, Accept…) y, tras una línea en blanco, el cuerpo opcional (por ejemplo los datos de un POST). La respuesta empieza con la versión, el código de estado y su frase (HTTP/1.1 200 OK), luego cabeceras (Content-type, Content-length, Date, Server…) y el cuerpo con el recurso. Los códigos 2xx son OK, 3xx redirecciones, 4xx errores del cliente y 5xx del servidor.",
+    claves: [
+      { t: "Línea inicial con método y URL", b: ["metodo", "get", "post"] },
+      { t: "Cabeceras (headers)", b: ["cabecera", "header"] },
+      { t: "Cuerpo / contenido", b: ["cuerpo", "contenido", "body"] },
+      { t: "Código de estado en la respuesta", b: ["200", "404", "codigo", "estado", "status"] }
+    ] },
+  { tema: "T13 · Computación en la Web", pregunta: "¿Qué es HTTPS y qué aporta frente a HTTP?",
+    respuesta: "Es la versión segura de HTTP (Hypertext Transfer Protocol Secure). Crea un canal cifrado con SSL/TLS, de modo que si un atacante intercepta la comunicación solo obtiene datos cifrados y no puede usar la información sensible, como usuarios y contraseñas. Usa el puerto 443.",
+    claves: [
+      { t: "Versión segura de HTTP", b: ["segur"] },
+      { t: "Cifrado con SSL/TLS", b: ["ssl", "tls", "cifr"] },
+      { t: "Protege la información interceptada", b: ["intercept", "atacante", "sensible", "contrasena"] },
+      { t: "Puerto 443", b: ["443"] }
+    ] },
+  { tema: "T13 · Computación en la Web", pregunta: "Compara la computación en el cliente con <object>/<embed> y con <script>.",
+    respuesta: "Con <object> y <embed> se incluyen recursos externos que ejecuta un plug-in (applets de Java, ActiveX, Flash, Silverlight). Reducen la carga del servidor y el ancho de banda, pero exigen instalar plug-ins, dependen del cliente, tienen riesgos de seguridad y problemas de accesibilidad; hoy están prácticamente abandonados. Con <script> el navegador interpreta código ECMAScript incluido en el HTML: no necesita plug-ins y el código es visible.",
+    claves: [
+      { t: "<object>/<embed> necesitan plug-ins", b: ["plug"] },
+      { t: "Ejemplos: applets, ActiveX, Flash", b: ["applet", "activex", "flash", "silverlight", "java"] },
+      { t: "Problemas de seguridad", b: ["segur", "malware", "malicios"] },
+      { t: "<script> lo interpreta el navegador (ECMAScript)", b: ["navegador&script", "ecmascript", "javascript", "interpret"] }
+    ] },
+
+  // T14 · Lenguajes de script
+  { tema: "T14 · Lenguajes de script", pregunta: "Resume el origen de JavaScript y del estándar ECMAScript.",
+    respuesta: "JavaScript lo creó Brendan Eich en Netscape en 1995; se llamó Mocha, luego LiveScript y finalmente JavaScript, coincidiendo con el soporte de Java en Netscape. En 1996 Microsoft incluyó en Internet Explorer 3.0 VBScript y JScript. Por las diferencias entre JavaScript y JScript (por ejemplo con las fechas) se empezó a definir el estándar ECMAScript (ECMA-262, ISO/IEC 16262), cuya primera versión se aprobó en junio de 1997.",
+    claves: [
+      { t: "Brendan Eich / Netscape, 1995", b: ["eich", "netscape", "1995"] },
+      { t: "Mocha → LiveScript → JavaScript", b: ["mocha", "livescript"] },
+      { t: "JScript de Microsoft", b: ["jscript", "microsoft"] },
+      { t: "Estándar ECMA-262", b: ["262", "ecma"] }
+    ] },
+  { tema: "T14 · Lenguajes de script", pregunta: "¿Qué características tiene ECMAScript como lenguaje?",
+    respuesta: "Es imperativo y estructurado con sintaxis parecida a C (el punto y coma es optativo), dinámico (los tipos se infieren en tiempo de ejecución), funcional (las funciones son de primera clase, se pueden anidar y hay closures) y orientado a objetos basado en prototipos (los objetos se clonan de otros, a partir de Object), aunque desde ES6 también tiene clases. Además tiene objetos predefinidos para el navegador y expresiones regulares.",
+    claves: [
+      { t: "Imperativo con sintaxis como C", b: ["imperativ", "estructurad", "sintaxis"] },
+      { t: "Tipos dinámicos", b: ["dinamic", "infier"] },
+      { t: "Funcional (funciones de primera clase)", b: ["funcional", "primera clase", "first"] },
+      { t: "Orientado a objetos con prototipos", b: ["prototip"] }
+    ] },
+  { tema: "T14 · Lenguajes de script", pregunta: "Explica el ámbito de las variables declaradas con var, con let y sin declarar.",
+    respuesta: "Con var, dentro de una función la variable es local a la función (no hay ámbito de bloque); fuera de funciones es global. Con let (y const), desde ES6, la variable es local al bloque { } donde se declara. Si una variable se usa dentro de una función sin declararla con var, let o const, es global. Por eso se aconseja declarar siempre.",
+    claves: [
+      { t: "var: local a la función", b: ["var&funcion"] },
+      { t: "let/const: local al bloque", b: ["let&bloque", "const&bloque"] },
+      { t: "Sin declarar: global", b: ["global"] }
+    ] },
+  { tema: "T14 · Lenguajes de script", pregunta: "¿Qué es WebAssembly y cómo se relaciona con JavaScript?",
+    respuesta: "WebAssembly (Wasm) es un estándar web abierto del W3C (1.0 en 2019) que define un formato binario portable, basado en una máquina virtual de pila, para ejecutar código casi a velocidad nativa en el navegador. Se genera desde lenguajes como C, C++, Rust o Go. No sustituye a JavaScript sino que lo complementa: JavaScript carga, compila e instancia los módulos y les sirve de enlace con las API web, a las que Wasm no accede directamente.",
+    claves: [
+      { t: "Formato binario", b: ["binari", "wasm"] },
+      { t: "Máquina de pila", b: ["pila", "stack"] },
+      { t: "Rendimiento casi nativo / desde C, C++, Rust", b: ["nativ", "rapid", "rendimiento", "c++", "rust"] },
+      { t: "Complementa a JavaScript (no lo sustituye)", b: ["complement", "no sustitu", "no reemplaz"] }
+    ] },
+  { tema: "T14 · Lenguajes de script", pregunta: "¿Qué son TypeScript y los demás «preprocesadores» de ECMAScript?",
+    respuesta: "Son lenguajes que al compilarse generan código ECMAScript, como TypeScript, CoffeeScript, Dart o Elm. TypeScript es de Microsoft (creado por Anders Hejlsberg), libre y de código abierto: añade un sistema de tipos estáticos a JavaScript, lo que ayuda a evitar errores en ejecución, y sirve tanto para el cliente como para el servidor (Node.js).",
+    claves: [
+      { t: "Se compilan a JavaScript/ECMAScript", b: ["compil", "genera"] },
+      { t: "TypeScript es de Microsoft", b: ["microsoft", "hejlsberg"] },
+      { t: "Añade tipos", b: ["tipo"] }
+    ] },
+
+  // T15 · JavaScript
+  { tema: "T15 · JavaScript", pregunta: "¿Dónde se pueden colocar los scripts en una página y qué se aconseja?",
+    respuesta: "Dentro de <head>, dentro de <body> si generan salida, después del elemento al que hacen referencia, en atributos de eventos o en un archivo externo con <script src=\"…\">. Se aconseja usar archivos .js externos (separando contenido, presentación y computación) y ponerlos en el <head> con defer, para que no bloqueen la carga y el DOM ya exista cuando se ejecuten.",
+    claves: [
+      { t: "En head, body o archivo externo", b: ["head", "body", "extern", "src"] },
+      { t: "Archivos .js separados", b: [".js", "separad", "extern"] },
+      { t: "Atributo defer", b: ["defer"] },
+      { t: "No bloquea y el DOM ya existe", b: ["bloque", "dom", "cargad"] }
+    ] },
+  { tema: "T15 · JavaScript", pregunta: "¿Qué formas hay de crear objetos en JavaScript?",
+    respuesta: "Con un literal de objeto ({ prop1: val1, … }); con una función constructora y el operador new (usando this para las propiedades); creando una instancia de Object con new Object() y añadiéndole después propiedades y métodos; y, desde ES6, como instancias de una clase (class, constructor, extends). Además hay objetos predefinidos como String, Math, Date, Array o window.",
+    claves: [
+      { t: "Literal de objeto { }", b: ["literal", "{", "inicializ"] },
+      { t: "Función constructora con new", b: ["constructor", "new"] },
+      { t: "new Object()", b: ["object"] },
+      { t: "Clases (ES6)", b: ["clase", "class"] }
+    ] },
+  { tema: "T15 · JavaScript", pregunta: "Explica qué hacen bind(), call() y apply().",
+    respuesta: "Los tres fijan el valor de this de una función. bind() no la llama: crea una nueva función con this fijado (se usa, por ejemplo, en setTimeout(this.reloj.bind(this), 100) para que this no sea window). call() llama a la función con un this dado y los argumentos uno a uno; apply() hace lo mismo pero recibe los argumentos en un array (Math.max.apply(null, [1,2,3])).",
+    claves: [
+      { t: "Fijan el valor de this", b: ["this"] },
+      { t: "bind crea una nueva función", b: ["bind&nueva", "bind&crea", "no la llama", "no llama"] },
+      { t: "call: argumentos uno a uno (lista)", b: ["call&lista", "call&uno", "call&separad", "call&individual"] },
+      { t: "apply: argumentos en un array", b: ["apply&array", "apply&vector"] }
+    ] },
+  { tema: "T15 · JavaScript", pregunta: "¿Qué formas hay de manejar eventos en JavaScript y cuál se aconseja?",
+    respuesta: "Con atributos HTML como onclick=\"…\" (la primera forma, sencilla pero no aconsejable porque mezcla HTML y JavaScript); asignando propiedades del elemento desde JS (elemento.onclick = …); con setAttribute(); y con addEventListener(), que permite varios manejadores para un mismo evento. Las formas desde JavaScript, seleccionando los elementos con querySelector, son las aconsejadas porque no mezclan HTML y JS.",
+    claves: [
+      { t: "Atributos HTML (no aconsejado)", b: ["atribut", "onclick"] },
+      { t: "Propiedades / setAttribute desde JS", b: ["propiedad", "setattribute"] },
+      { t: "addEventListener", b: ["addeventlistener"] },
+      { t: "No mezclar HTML y JS", b: ["mezcl", "separ"] }
+    ] },
+  { tema: "T15 · JavaScript", pregunta: "¿Qué es una promesa y cómo se usa?",
+    respuesta: "Es un objeto Promise que representa el resultado futuro (éxito o error) de una operación asíncrona. Puede estar pendiente, cumplida o rechazada. Se crea con new Promise((resolve, reject) => …), llamando a resolve() si va bien y a reject() si falla. Se consume con .then() para el éxito y .catch() para el error, y se pueden encadenar varios .then(). Evitan el infierno de callbacks y son la base de async/await y de fetch().",
+    claves: [
+      { t: "Resultado de una operación asíncrona", b: ["asincron"] },
+      { t: "Estados: pendiente, cumplida, rechazada", b: ["pendiente", "cumplid", "rechaz"] },
+      { t: "resolve / reject", b: ["resolve", "reject"] },
+      { t: "then / catch", b: ["then", "catch"] }
+    ] },
+  { tema: "T15 · JavaScript", pregunta: "¿Qué es el DOM y cómo se recorre y modifica desde JavaScript?",
+    respuesta: "El DOM (Modelo Objeto Documento) es el árbol de objetos que el navegador crea a partir del HTML; su raíz es document y cada contenedor es un nodo. Todos los nodos implementan la interfaz Node, con propiedades como nodeName, nodeType, firstChild, childNodes o nextSibling, y métodos como appendChild(), insertBefore(), replaceChild(), removeChild() o cloneNode(). Los elementos se seleccionan preferiblemente con querySelector() y querySelectorAll().",
+    claves: [
+      { t: "Árbol de objetos del documento", b: ["arbol", "objeto"] },
+      { t: "La raíz es document", b: ["document"] },
+      { t: "Nodos e interfaz Node", b: ["nodo", "node"] },
+      { t: "Métodos como appendChild / insertBefore", b: ["appendchild", "insertbefore", "removechild", "replacechild", "createelement"] },
+      { t: "querySelector", b: ["queryselector"] }
+    ] },
+
+  // T16 · Tecnologías JavaScript
+  { tema: "T16 · Tecnologías JavaScript", pregunta: "¿Qué es jQuery y qué aporta?",
+    respuesta: "Es una biblioteca de JavaScript libre y de código abierto (desde 2006) que simplifica la interacción con el HTML: seleccionar y modificar elementos del DOM, manejar eventos, manipular CSS, hacer efectos y animaciones e incorporar Ajax. Elimina muchas incompatibilidades entre navegadores y se puede ampliar con plug-ins. Su sintaxis básica es $(selector).acción(), y el código suele empezar con $(document).ready(…).",
+    claves: [
+      { t: "Biblioteca de JavaScript", b: ["biblioteca", "framework", "libreria"] },
+      { t: "Manipular el DOM", b: ["dom"] },
+      { t: "Eventos / animaciones / Ajax", b: ["evento", "animacion", "efecto", "ajax"] },
+      { t: "Compatibilidad entre navegadores", b: ["navegador", "compatib"] },
+      { t: "Sintaxis $(selector).acción()", b: ["$(", "selector"] }
+    ] },
+  { tema: "T16 · Tecnologías JavaScript", pregunta: "¿Qué es Ajax y cómo funciona?",
+    respuesta: "Asynchronous JavaScript And XML: una técnica (término de 2005) para crear aplicaciones web interactivas (RIA) que se comunican con el servidor en segundo plano de forma asíncrona, sin recargar la página. Agrupa HTML y CSS, el DOM, XML (o JSON) para los datos, JavaScript y el objeto XMLHttpRequest, que es el núcleo del «motor Ajax»: hace la petición con open() y send() y procesa la respuesta en la función asignada a onreadystatechange cuando readyState vale 4 y el status es 200.",
+    claves: [
+      { t: "Asíncrono, sin recargar la página", b: ["asincron", "sin recarg", "recarg"] },
+      { t: "XMLHttpRequest", b: ["xmlhttprequest"] },
+      { t: "Datos en XML o JSON", b: ["xml", "json"] },
+      { t: "readyState 4 / onreadystatechange", b: ["readystate", "onreadystatechange"] }
+    ] },
+  { tema: "T16 · Tecnologías JavaScript", pregunta: "¿Qué ventajas e inconvenientes tiene Ajax?",
+    respuesta: "Ventajas: más usabilidad (la aplicación se percibe como una de escritorio, sin esperas por recargas), rapidez, menos carga en el servidor, menos ancho de banda y compatibilidad con servicios web y REST. Inconvenientes: se pierde el uso normal del botón Atrás y de los favoritos, no hay enlaces permanentes a partes concretas, problemas con los buscadores, hay que avisar visualmente de las recargas parciales, la respuesta depende de la carga del servidor y hay problemas de accesibilidad.",
+    claves: [
+      { t: "Ventaja: usabilidad / rapidez", b: ["usabilidad", "rapid", "velocidad"] },
+      { t: "Ventaja: menos carga y ancho de banda", b: ["carga", "ancho de banda"] },
+      { t: "Inconveniente: botón Atrás / favoritos", b: ["atras", "favorit", "permalink", "enlace"] },
+      { t: "Inconveniente: buscadores o accesibilidad", b: ["buscador", "accesib", "indexa"] }
+    ] },
+  { tema: "T16 · Tecnologías JavaScript", pregunta: "¿Qué es JSON?",
+    respuesta: "JSON (JavaScript Object Notation) es un formato de texto para intercambiar datos, fácil de leer y escribir para las personas y de generar e interpretar para las máquinas. Se basa en un subconjunto de ECMA-262 pero es independiente del lenguaje. Está formado por dos estructuras: colecciones de pares nombre:valor (objetos) y listas ordenadas de valores (arrays). En JavaScript se usa con JSON.parse() y JSON.stringify(), y es muy usado en servicios web y datos abiertos.",
+    claves: [
+      { t: "Formato de intercambio de datos", b: ["intercambio", "formato"] },
+      { t: "Pares nombre:valor", b: ["nombre", "clave", "par"] },
+      { t: "Listas ordenadas / arrays", b: ["lista", "array"] },
+      { t: "Independiente del lenguaje", b: ["independiente", "lenguaje"] },
+      { t: "parse / stringify", b: ["parse", "stringify"] }
+    ] },
+  { tema: "T16 · Tecnologías JavaScript", pregunta: "Nombra varias APIs de JavaScript de HTML5 y para qué sirven.",
+    respuesta: "Canvas (dibujar, animar y procesar imágenes en un lienzo), WebGL (gráficos 3D), Geolocation (ubicación del usuario, con permiso y HTTPS), File (leer archivos locales elegidos por el usuario), Web Storage (mejora de las cookies para guardar datos), IndexedDB (base de datos en el cliente), Drag and Drop, History, WebSocket (conexión rápida por TCP sin cabeceras HTTP), WebRTC (tiempo real), Web Workers (tareas en segundo plano), Fullscreen, Clipboard…",
+    claves: [
+      { t: "Canvas", b: ["canvas"] },
+      { t: "Geolocation", b: ["geoloc"] },
+      { t: "File", b: ["file", "archivo"] },
+      { t: "Web Storage / IndexedDB", b: ["storage", "indexeddb", "almacen"] },
+      { t: "WebSocket / Web Workers / WebRTC", b: ["websocket", "worker", "webrtc"] }
+    ] },
+
+  // T17 · Computación en el servidor
+  { tema: "T17 · Computación en el servidor", pregunta: "¿Qué diferencia hay entre un servidor web estático y uno dinámico?",
+    respuesta: "Los dos reciben peticiones HTTP. El estático funciona como un directorio: localiza el recurso pedido (por ejemplo aficiones.html) y lo devuelve tal cual. El dinámico contiene código que se ejecuta en el propio servidor (por ejemplo PHP, con su intérprete) para generar la respuesta mediante cálculos, acceso a archivos o bases de datos, y devuelve el HTML resultante. El dinámico contiene la lógica de negocio.",
+    claves: [
+      { t: "Estático: devuelve el recurso tal cual", b: ["directorio", "tal cual", "recupera", "devuelve el recurso", "localiza"] },
+      { t: "Dinámico: ejecuta código en el servidor", b: ["ejecut", "codigo", "interpret", "php"] },
+      { t: "Dinámico: cálculos / base de datos", b: ["base de datos", "calculo", "datos"] },
+      { t: "Devuelve HTML generado", b: ["html", "genera"] }
+    ] },
+  { tema: "T17 · Computación en el servidor", pregunta: "Explica la arquitectura en capas de una aplicación web.",
+    respuesta: "Tiene tres capas. La de vista o presentación es la interfaz de usuario (HTML, CSS, JavaScript y código de servidor como PHP): el usuario elige acciones, introduce datos y recibe respuestas. La de negocio implementa las reglas de negocio y el funcionamiento de la aplicación, cambia su estado y se comunica con la capa de datos. La de datos gestiona los datos persistentes en una o varias bases de datos, atendiendo las peticiones de la capa de negocio para crear, modificar, recuperar o eliminar datos.",
+    claves: [
+      { t: "Capa de vista / presentación (interfaz)", b: ["vista", "presentacion", "interfaz"] },
+      { t: "Capa de negocio (reglas)", b: ["negocio", "regla"] },
+      { t: "Capa de datos (persistencia)", b: ["datos", "persist", "base de datos"] }
+    ] },
+
+  // T18 · PHP
+  { tema: "T18 · PHP", pregunta: "Resume la historia de PHP.",
+    respuesta: "Rasmus Lerdorf creó PHP/FI en 1994 (Personal Home Page). En 1998 Lerdorf, Andi Gutmans y Zeev Suraski reescribieron el analizador y sacaron PHP 3.0 (Hypertext Preprocessor), con orientación a objetos. En 1999 se publicó el motor Zend y PHP 4 (2000) se basó en él (sesiones, buffers de salida). PHP 5 (2004) trajo un nuevo modelo de objetos, excepciones, XML y SOAP. PHP 6 nunca se publicó; PHP 7 (2015) mejoró el rendimiento y los tipos, y PHP 8 (2020) añadió enums, Fibers o propiedades readonly.",
+    claves: [
+      { t: "Rasmus Lerdorf, 1994", b: ["lerdorf", "1994"] },
+      { t: "Personal Home Page → Hypertext Preprocessor", b: ["personal home page", "hypertext preprocessor", "preprocessor"] },
+      { t: "Motor Zend (Suraski y Gutmans)", b: ["zend", "suraski", "gutmans"] },
+      { t: "PHP 6 no se publicó / PHP 7 y 8", b: ["php 6", "php 7", "php 8", "php6", "php7", "php8"] }
+    ] },
+  { tema: "T18 · PHP", pregunta: "¿Cómo son las variables y los tipos en PHP?",
+    respuesta: "Las variables empiezan por $ seguido de una letra o subrayado ($nombre, $_9) y distinguen mayúsculas de minúsculas. PHP usa inferencia de tipos: el tipo se determina al asignar el valor y puede cambiar. Hay tipos escalares (boolean, integer, float, string), compuestos (array, object, callable, iterable) y especiales (null, resource). Una variable no definida vale null. Se asignan por valor, salvo que se use & para asignar por referencia, y hay funciones como gettype() o is_int() para conocer el tipo.",
+    claves: [
+      { t: "Empiezan por $", b: ["$", "dolar"] },
+      { t: "Distinguen mayúsculas", b: ["mayuscula", "case"] },
+      { t: "Inferencia de tipos al asignar", b: ["infier", "inferencia", "al asignar", "dinamic"] },
+      { t: "Tipos escalares, compuestos y especiales", b: ["escalar", "compuest", "especial", "boolean", "integer", "string"] },
+      { t: "Por valor o por referencia (&)", b: ["referencia", "ampersand"] }
+    ] },
+  { tema: "T18 · PHP", pregunta: "¿Qué son las variables superglobales de PHP? Pon ejemplos.",
+    respuesta: "Son variables predefinidas, en realidad arrays especiales, que están disponibles en cualquier parte del script sin declararlas. Sirven para manejar datos del servidor, del cliente y del entorno. Ejemplos: $_GET y $_POST (datos de formularios enviados por GET o POST), $_SERVER (información del servidor, como SERVER_NAME o PHP_SELF), $_SESSION, $_COOKIE, $_FILES (archivos subidos), $_REQUEST, $_ENV y $GLOBALS. Sus nombres no se pueden usar para variables propias.",
+    claves: [
+      { t: "Predefinidas y disponibles en todo el script", b: ["predefinid", "cualquier parte", "todo el script", "sin declar"] },
+      { t: "Son arrays", b: ["array"] },
+      { t: "$_GET / $_POST", b: ["_get", "_post"] },
+      { t: "$_SERVER / $_SESSION / $_COOKIE / $_FILES", b: ["_server", "_session", "_cookie", "_files"] }
+    ] },
+  { tema: "T18 · PHP", pregunta: "¿Qué diferencia hay entre asignar un objeto, clonarlo con clone y redefinir __clone()?",
+    respuesta: "Al asignar ($p2 = $p1) no se copia el objeto: se copia la referencia y las dos variables apuntan al mismo objeto. Con clone se crea un objeto nuevo con los mismos valores, pero la copia es superficial: si una propiedad es otro objeto, los dos clones siguen compartiéndolo. Para una copia profunda hay que redefinir el método mágico __clone() y clonar dentro los objetos internos ($this->direccion = clone $this->direccion).",
+    claves: [
+      { t: "Asignar copia la referencia (mismo objeto)", b: ["referencia", "mismo objeto"] },
+      { t: "clone hace copia superficial", b: ["superficial", "shallow"] },
+      { t: "__clone() para copia profunda", b: ["__clone", "profunda", "deep"] }
+    ] },
+  { tema: "T18 · PHP", pregunta: "¿Cómo gestiona PHP la memoria?",
+    respuesta: "Cada valor se guarda en una estructura zval con el valor, el tipo y un contador de referencias. Cuando el contador llega a cero (por ejemplo tras unset()), la memoria se libera automáticamente. Con Copy-On-Write, varias variables comparten el mismo valor hasta que una se modifica, lo que ahorra memoria y mejora el rendimiento. Como el contador no libera las referencias circulares, hay un recolector de basura que las detecta (se puede forzar con gc_collect_cycles()). memory_limit fija la memoria máxima del script.",
+    claves: [
+      { t: "Contador de referencias", b: ["contador", "referencia"] },
+      { t: "Copy-On-Write", b: ["copy-on-write", "copy on write", "cow"] },
+      { t: "Recolector de basura para referencias circulares", b: ["recolector", "garbage", "circular", "gc_collect"] }
+    ] },
+
+  // T19 · PHP y MySQL
+  { tema: "T19 · PHP y MySQL", pregunta: "¿Qué ventajas tiene un SGBD frente a guardar los datos en archivos?",
+    respuesta: "Con archivos planos el trabajo es lento con archivos grandes, buscar es complicado, los accesos simultáneos crean cuellos de botella, el acceso es secuencial (para cambiar algo hay que cargar todo el archivo), es difícil aplicar distintos niveles de permisos y hay problemas de seguridad. Un SGBD ofrece acceso más rápido, consultas más fáciles, accesos simultáneos, acceso aleatorio a los datos, un sistema de privilegios y permisos y mejor seguridad.",
+    claves: [
+      { t: "Acceso más rápido / consultas fáciles", b: ["rapid", "consulta"] },
+      { t: "Accesos simultáneos", b: ["simultane", "concurren"] },
+      { t: "Acceso aleatorio", b: ["aleatori"] },
+      { t: "Permisos y seguridad", b: ["permiso", "privilegio", "segur"] }
+    ] },
+  { tema: "T19 · PHP y MySQL", pregunta: "¿Qué es la inyección de código SQL y cómo se evita en PHP?",
+    respuesta: "Ocurre cuando los datos del usuario se meten directamente en una consulta SQL: si alguien escribe ' OR 1=1 --, la condición siempre es cierta y se devuelven todos los registros (o se ejecuta código no deseado). Se evita con consultas preparadas: en MySQLi se usa prepare() con marcadores ?, bind_param() para asociar cada valor con su tipo (s, i, d, b) y execute(). Así el SGBD trata los valores siempre como datos y nunca como código SQL. En PDO se pueden usar también parámetros con nombre.",
+    claves: [
+      { t: "Datos del usuario metidos en el SQL", b: ["usuario", "formulario", "directamente"] },
+      { t: "Ejemplo ' OR 1=1", b: ["1=1", "or 1"] },
+      { t: "Consultas preparadas: prepare()", b: ["prepar"] },
+      { t: "bind_param() y marcadores ?", b: ["bind_param", "?", "marcador"] },
+      { t: "Los valores se tratan como datos, no como código", b: ["como datos", "no como codigo", "nunca como"] }
+    ] },
+  { tema: "T19 · PHP y MySQL", pregunta: "Compara MySQLi y PDO.",
+    respuesta: "MySQLi (MySQL Improved) es una biblioteca de PHP solo para MySQL/MariaDB, con interfaz procedimental y orientada a objetos, consultas preparadas, múltiples declaraciones y transacciones. PDO es una capa de abstracción de acceso a datos, totalmente orientada a objetos, que usa las mismas funciones con cualquier SGBD instalando su driver (pdo_mysql, pdo_sqlite…); no reescribe el SQL ni simula funciones que falten. Si solo se usa MySQL, MySQLi es buena opción, pero PDO es más flexible y admite parámetros con nombre (:dep).",
+    claves: [
+      { t: "MySQLi: solo MySQL", b: ["solo mysql", "exclusiv", "mysqli&mysql"] },
+      { t: "PDO: varios SGBD con la misma interfaz", b: ["cualquier", "varios", "multiples", "abstraccion"] },
+      { t: "Drivers de PDO", b: ["driver", "pdo_mysql"] },
+      { t: "Parámetros con nombre", b: ["con nombre", ":dep", "nombrad"] }
+    ] },
+  { tema: "T19 · PHP y MySQL", pregunta: "Explica los modos principales de apertura de fopen().",
+    respuesta: "'r' abre solo para leer y 'r+' para leer y escribir, con el puntero al principio. 'w' (y 'w+') abre para escribir con el puntero al principio, vacía el contenido y crea el archivo si no existe. 'a' (y 'a+') coloca el puntero al final y crea el archivo si no existe. 'x' (y 'x+') crea el archivo y da error si ya existe. 'b' es el modo binario (predeterminado y recomendado) y 't' el modo texto para Windows; se combinan con los anteriores.",
+    claves: [
+      { t: "r: lectura", b: ["lectura", "leer"] },
+      { t: "w: escritura, vacía o crea", b: ["vaci", "borra el contenido"] },
+      { t: "a: añade al final", b: ["final", "anad"] },
+      { t: "x: crea, error si existe", b: ["error", "ya existe"] },
+      { t: "b binario / t texto", b: ["binari"] }
+    ] },
+  { tema: "T19 · PHP y MySQL", pregunta: "¿Qué es el patrón DAO y qué significa CRUD?",
+    respuesta: "DAO (Data Access Object) es un patrón de diseño que encapsula el acceso a los datos en un objeto para separar la lógica de negocio de las operaciones sobre la base de datos; en los apuntes, la clase AgendaDAO. CRUD son las cuatro operaciones básicas sobre los datos: Create (crear, INSERT), Read (leer, SELECT), Update (actualizar, UPDATE) y Delete (borrar, DELETE).",
+    claves: [
+      { t: "DAO encapsula el acceso a datos", b: ["encapsul", "acceso a datos", "data access"] },
+      { t: "Separa negocio y datos", b: ["separ", "negocio"] },
+      { t: "CRUD: crear, leer, actualizar, borrar", b: ["create", "crear", "insert"] },
+      { t: "Update / Delete", b: ["update", "actualiz", "delete", "borr", "elimin"] }
+    ] },
+
+  // S5 · Pruebas de usabilidad
+  { tema: "S5 · Pruebas de usabilidad", pregunta: "¿Por qué hay que hacer pruebas de usabilidad y cómo, según Krug?",
+    respuesta: "Porque los autores pierden la objetividad y tienden a creer que a los usuarios les gusta lo mismo que a ellos, pero cada usuario es único. Probar con un usuario es un 100 % mejor que con ninguno, y uno al principio del diseño es mejor que 50 casi al final. La importancia de los usuarios representativos está sobreestimada: es mejor probar mucho. Se hacen rondas de 3 o 4 usuarios, mejor muchas rondas que una grande, en un proceso repetitivo: hacer, probar, solucionar y volver a probar.",
+    claves: [
+      { t: "Los autores pierden objetividad", b: ["objetividad", "autor"] },
+      { t: "Mejor uno que ninguno / probar pronto", b: ["ninguno", "principio", "pronto", "100"] },
+      { t: "3 o 4 usuarios por ronda", b: ["3 o 4", "tres o cuatro", "3-4", "3 usuarios", "4 usuarios", "pocos usuarios"] },
+      { t: "Proceso repetitivo (probar, solucionar, volver a probar)", b: ["repet", "volver a probar", "iterat"] }
+    ] },
+  { tema: "S5 · Pruebas de usabilidad", pregunta: "Describe cómo se hacen las pruebas de usabilidad de «LaVuelta2026».",
+    respuesta: "Primero se hacen pruebas de funcionalidad en Chrome, Edge, Firefox y Opera y en ordenador, tableta y teléfono. Después hay 3 rondas de 4 usuarios identificados con un código del 1 al 12 (sin datos personales, por la Ley Orgánica 3/2018): en cada una, un usuario con formación informática, que prueba en los tres dispositivos, y tres sin ella, con un dispositivo cada uno. La tarea es responder a preguntas sobre la información del sitio en un formulario; se recoge edad, profesión, género, pericia, tiempo, si se completó, comentarios, propuestas y valoración en una hoja de cálculo con estadísticas y gráficos. Entre rondas se mejora el sitio y todo se recoge en el informe.",
+    claves: [
+      { t: "3 rondas de 4 usuarios", b: ["3 rondas", "tres rondas", "3 tandas", "tres tandas", "4 usuarios", "cuatro usuarios"] },
+      { t: "Un informático y tres no informáticos", b: ["informatic"] },
+      { t: "Ordenador, tableta y teléfono", b: ["tableta", "telefono", "movil"] },
+      { t: "Sin datos personales (protección de datos)", b: ["codigo", "proteccion", "3/2018", "personal"] },
+      { t: "Hoja de cálculo con estadísticas / tiempos", b: ["hoja de calculo", "estadistic", "tiempo", "grafic"] }
+    ] },
+
+  // S6 · Computación en la nube
+  { tema: "S6 · Computación en la nube", pregunta: "Explica los niveles de servicio en la nube (IaaS, PaaS, SaaS y serverless).",
+    respuesta: "IaaS (infraestructura como servicio) ofrece servidores, redes y almacenamiento, como una máquina virtual de Azure. PaaS (plataforma como servicio) da un entorno para desarrollar aplicaciones sin gestionar el hardware, como Google App Engine. SaaS (software como servicio) son aplicaciones listas para usar, como Gmail o Dropbox. Serverless ejecuta funciones sin gestionar servidores y escala automáticamente, como AWS Lambda.",
+    claves: [
+      { t: "IaaS: infraestructura (servidores, red, almacenamiento)", b: ["iaas", "infraestructura"] },
+      { t: "PaaS: plataforma para desarrollar", b: ["paas", "plataforma"] },
+      { t: "SaaS: aplicaciones listas para usar", b: ["saas", "gmail", "dropbox"] },
+      { t: "Serverless: funciones sin servidores", b: ["serverless", "lambda", "funciones"] }
+    ] },
+  { tema: "S6 · Computación en la nube", pregunta: "¿Qué tipos de nube hay?",
+    respuesta: "Pública: infraestructura compartida ofrecida por un proveedor, ideal para escalar rápido con poco coste (por ejemplo Google Drive). Privada: infraestructura dedicada a una sola organización, con más control, seguridad y personalización, en sus instalaciones o en un proveedor. Multinube: usar varias nubes públicas de proveedores distintos para no depender de uno. Híbrida: combina nube pública y privada, por ejemplo los datos sensibles en la privada y las aplicaciones en la pública.",
+    claves: [
+      { t: "Pública (compartida)", b: ["publica"] },
+      { t: "Privada (una organización)", b: ["privada"] },
+      { t: "Multinube (varios proveedores)", b: ["multi"] },
+      { t: "Híbrida (pública + privada)", b: ["hibrida"] }
+    ] },
+
+  // S7 · Azure: servidor web
+  { tema: "S7 · Azure: servidor web", pregunta: "Enumera los pasos para desplegar un servidor LAMP en Azure.",
+    respuesta: "Crear la cuenta de estudiante de Azure (con el correo de la universidad y sin tarjeta). Crear una máquina virtual con el Ubuntu Server más reciente, tamaño B2ms, autenticación por clave pública SSH y puerto 22; descargar el .pem. Conectarse por SSH (ssh -i archivo.pem azureuser@IP) y subir archivos por SFTP (put). Actualizar e instalar Apache (sudo apt-get install apache2), abrir el puerto HTTP en el grupo de seguridad de red, dar permisos al grupo www sobre /var/www, instalar PHP y php-mysql, activar el módulo en Apache, instalar MySQL o MariaDB, probar con info.php y la base de datos y, al terminar, eliminar la máquina virtual para no gastar saldo.",
+    claves: [
+      { t: "Crear la máquina virtual Ubuntu", b: ["maquina virtual", "ubuntu", "vm"] },
+      { t: "Conexión SSH / SFTP con el .pem", b: ["ssh", "sftp", ".pem"] },
+      { t: "Instalar Apache", b: ["apache"] },
+      { t: "Instalar PHP y MySQL/MariaDB", b: ["php&mysql", "php&mariadb"] },
+      { t: "Abrir el puerto / regla de entrada", b: ["puerto", "regla", "80"] },
+      { t: "Eliminar la máquina al terminar", b: ["elimin", "borr", "destru", "saldo"] }
+    ] },
+  { tema: "S7 · Azure: servidor web", pregunta: "¿Qué es LAMP y qué es Apache?",
+    respuesta: "LAMP es el acrónimo de una infraestructura de Internet: Linux como sistema operativo, Apache como servidor web, MySQL, MariaDB o MongoDB como gestor de bases de datos, y Perl, PHP o Python como lenguaje de programación. Apache es un servidor web HTTP de código abierto, disponible para Unix, Windows y Mac, que envía páginas estáticas y dinámicas. Es muy modular: tiene un núcleo y módulos como mod_php, mod_perl o mod_python para las páginas dinámicas.",
+    claves: [
+      { t: "Linux", b: ["linux"] },
+      { t: "Apache, servidor web", b: ["apache&servidor"] },
+      { t: "MySQL / MariaDB", b: ["mysql", "mariadb"] },
+      { t: "PHP / Perl / Python", b: ["php", "perl", "python"] },
+      { t: "Apache es modular (mod_php…)", b: ["modul", "mod_"] }
     ] }
 
 ]);
