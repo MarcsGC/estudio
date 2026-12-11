@@ -8,6 +8,7 @@
               y en el nombre del archivo de preguntas)
    - temas:   orden en que salen los temas. Usa los mismos nombres
               en los PDFs y en las preguntas.
+   - apuntes: opcional. true si hay apuntes explicados en data/apuntes/<curso>/<id>.js
    - parciales: opcional. Qué temas entran en cada examen parcial.
    - pdfs:    lista de apuntes. "archivo" es la ruta dentro del repositorio.
               Si no es un PDF (.sh, .php, .zip…) sale como archivo para descargar.
@@ -92,6 +93,48 @@ window.CURSOS = [
           { titulo: "Script InstalarApachePHPMySQL.sh", archivo: "pdfs/3/sew/s7-archivos/InstalarApachePHPMySQL.sh", tema: "S7 · Azure: servidor web", nota: "Archivo del seminario 7 · instala Apache, PHP y MySQL en Ubuntu" },
           { titulo: "index.html de prueba", archivo: "pdfs/3/sew/s7-archivos/index.html", tema: "S7 · Azure: servidor web", nota: "Archivo del seminario 7" },
           { titulo: "info.php de prueba", archivo: "pdfs/3/sew/s7-archivos/info.php", tema: "S7 · Azure: servidor web", nota: "Archivo del seminario 7 · llama a phpinfo()" }
+        ]
+      }
+
+      ,{
+        id: "ds",
+        nombre: "Diseño del Software",
+        descripcion: "Diseño orientado a objetos: modelo de objetos, jerarquías, principios SOLID y GRASP, y patrones de diseño (GoF).",
+        color: "#6b4f9a",
+        apuntes: true,
+        temas: [
+          "T2 · Elementos del modelo de objetos",
+          "T3 · Jerarquías",
+          "T4 · Principios de diseño OO",
+          "T5 · Introducción a los patrones",
+          "T6 · Strategy",
+          "T7 · Factorías",
+          "T8 · Composite",
+          "T9 · State",
+          "T10 · Template Method",
+          "T11 · Adapter",
+          "T12 · Command",
+          "T13 · Decorator",
+          "T14 · Observer",
+          "T15 · Visitor",
+          "T16 · Prototype"
+        ],
+        pdfs: [
+          { titulo: "Tema 2: Elementos del modelo de objetos", archivo: "pdfs/3/ds/02-elementos-modelo-objetos.pdf", tema: "T2 · Elementos del modelo de objetos", nota: "171 diapositivas" },
+          { titulo: "Tema 3: Jerarquías (interfaces y clases abstractas)", archivo: "pdfs/3/ds/03-jerarquias.pdf", tema: "T3 · Jerarquías", nota: "230 diapositivas" },
+          { titulo: "Tema 4: Principios de diseño orientado a objetos (SOLID y GRASP)", archivo: "pdfs/3/ds/04-principios-oo.pdf", tema: "T4 · Principios de diseño OO", nota: "291 diapositivas" },
+          { titulo: "Tema 5: Introducción a los patrones de diseño", archivo: "pdfs/3/ds/05-intro-patrones.pdf", tema: "T5 · Introducción a los patrones", nota: "202 diapositivas" },
+          { titulo: "Tema 6: Strategy", archivo: "pdfs/3/ds/06-strategy.pdf", tema: "T6 · Strategy", nota: "110 diapositivas" },
+          { titulo: "Tema 7: Factorías (Factory Method y Abstract Factory)", archivo: "pdfs/3/ds/07-factorias.pdf", tema: "T7 · Factorías", nota: "224 diapositivas" },
+          { titulo: "Tema 8: Composite", archivo: "pdfs/3/ds/08-composite.pdf", tema: "T8 · Composite", nota: "50 diapositivas" },
+          { titulo: "Tema 9: State", archivo: "pdfs/3/ds/09-state.pdf", tema: "T9 · State", nota: "75 diapositivas" },
+          { titulo: "Tema 10: Template Method", archivo: "pdfs/3/ds/10-template-method.pdf", tema: "T10 · Template Method", nota: "53 diapositivas" },
+          { titulo: "Tema 11: Adapter", archivo: "pdfs/3/ds/11-adapter.pdf", tema: "T11 · Adapter", nota: "53 diapositivas" },
+          { titulo: "Tema 12: Command", archivo: "pdfs/3/ds/12-command.pdf", tema: "T12 · Command", nota: "72 diapositivas" },
+          { titulo: "Tema 13: Decorator", archivo: "pdfs/3/ds/13-decorator.pdf", tema: "T13 · Decorator", nota: "91 diapositivas" },
+          { titulo: "Tema 14: Observer", archivo: "pdfs/3/ds/14-observer.pdf", tema: "T14 · Observer", nota: "75 diapositivas" },
+          { titulo: "Tema 15: Visitor", archivo: "pdfs/3/ds/15-visitor.pdf", tema: "T15 · Visitor", nota: "105 diapositivas" },
+          { titulo: "Tema 16: Prototype", archivo: "pdfs/3/ds/16-prototype.pdf", tema: "T16 · Prototype", nota: "68 diapositivas" }
         ]
       }
 

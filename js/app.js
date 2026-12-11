@@ -63,6 +63,7 @@
       var nuevo = actual === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", nuevo);
       store.set("tema", nuevo);
+      window.dispatchEvent(new Event("cambio-tema"));
     });
   })();
 
@@ -160,6 +161,7 @@
     if (p[4] === "pdf") return vistaPdf(curso, asig, parseInt(p[5], 10));
     if (p[4] === "test" && ORIGENES[p[5]]) return vistaTestConfig(curso, asig, p[5], p[6] || "");
     if (p[4] === "cortas") return vistaCortasConfig(curso, asig, p[5] || "");
+    if (p[4] === "apuntes" && asig.apuntes) return vistaApunte(curso, asig, p[5] || "");
     return noEncontrado();
   }
 
@@ -251,11 +253,16 @@
         "</div></div>";
     }
 
+    if (asig.apuntes) {
+      html += '<section class="sec-apuntes"><div class="seccion-titulo"><h2>📖 Apuntes explicados</h2><span class="meta" id="n-apuntes">Cargando…</span></div>' +
+        '<div class="rejilla-apuntes" id="lista-apuntes"></div></section>';
+    }
+
     html += '<div class="dos-col">';
 
     // Apuntes
     var nPdfs = pdfs.filter(esPdf).length, nOtros = pdfs.length - nPdfs;
-    html += '<section><div class="seccion-titulo"><h2>Apuntes</h2><span class="meta">' +
+    html += '<section><div class="seccion-titulo"><h2>' + (asig.apuntes ? "Diapositivas" : "Apuntes") + '</h2><span class="meta">' +
       plural(nPdfs, "PDF", "PDFs") + (nOtros ? " · " + plural(nOtros, "archivo", "archivos") : "") + "</span></div>";
     if (!pdfs.length) {
       html += '<div class="vacio-msg"><strong>Sin apuntes todavía</strong>Sube los PDFs a <code>pdfs/' +
@@ -310,7 +317,7 @@
       Array.prototype.forEach.call(app.querySelectorAll("#f-parcial button"), function (b) {
         b.setAttribute("aria-pressed", String(+b.dataset.fp === fp));
       });
-      Array.prototype.forEach.call(app.querySelectorAll(".grupo-tema[data-tema], .tema-bloque[data-tema]"), function (el) {
+      Array.prototype.forEach.call(app.querySelectorAll(".grupo-tema[data-tema], .tema-bloque[data-tema], .apunte-card[data-tema]"), function (el) {
         el.hidden = !!p && p.temas.indexOf(el.getAttribute("data-tema")) < 0;
       });
     }
@@ -318,6 +325,20 @@
       b.addEventListener("click", function () { fp = +b.dataset.fp; store.set(claveParcial, fp); aplicarParcial(); });
     });
     aplicarParcial();
+
+    if (asig.apuntes) {
+      cargarApuntes(curso.id, asig.id).then(function (notas) {
+        var cont = document.getElementById("lista-apuntes");
+        if (!cont) return;
+        document.getElementById("n-apuntes").textContent = plural(notas.length, "tema", "temas");
+        cont.innerHTML = notas.map(function (n) {
+          return '<a class="apunte-card" data-tema="' + esc(n.tema) + '" href="' + base + "/apuntes/" + encodeURIComponent(n.id) + '">' +
+            '<span class="ap-num">' + esc(n.num || "") + '</span><span class="ap-cuerpo"><span class="titulo">' + esc(n.titulo) + "</span>" +
+            (n.resumen ? '<span class="meta">' + esc(n.resumen) + "</span>" : "") + "</span></a>";
+        }).join("") || '<div class="vacio-msg">Sin apuntes todavía.</div>';
+        aplicarParcial();
+      });
+    }
 
     Promise.all([cargarPreguntas(curso.id, asig.id), cargarCortas(curso.id, asig.id)]).then(function (r) {
       var lista = r[0], cortas = r[1];
@@ -1033,7 +1054,7 @@
     }).map(function (q) {
       return {
         id: q.id || "c:" + hash(q.pregunta), tema: q.tema || "Sin tema", pregunta: q.pregunta,
-        respuesta: q.respuesta, claves: q.claves || []
+        respuesta: q.respuesta, claves: q.claves || [], fuente: q.fuente || ""
       };
     });
   };
@@ -1316,8 +1337,9 @@
       pintar('<div class="quiz">' +
         '<div class="quiz-top"><span>Pregunta ' + (pos + 1) + " de " + items.length + '</span><span class="marcador">' + marcador() + "</span></div>" +
         '<div class="progreso"><div style="width:' + (pos / items.length * 100) + '%"></div></div>' +
-        '<div class="pregunta-meta"><span class="chip">✍️ Pregunta corta</span><span class="chip">' + esc(q.tema) + "</span></div>" +
-        '<div class="enunciado">' + esc(q.pregunta) + "</div>" +
+        '<div class="pregunta-meta"><span class="chip">✍️ Pregunta corta</span><span class="chip">' + esc(q.tema) + "</span>" +
+        (q.fuente ? '<span class="chip chip-fuente">📝 ' + esc(q.fuente) + "</span>" : "") + "</div>" +
+        '<div class="enunciado' + (q.pregunta.length > 260 ? " enunciado-largo" : "") + '">' + esc(q.pregunta) + "</div>" +
         '<textarea id="resp" class="resp-corta" rows="6" placeholder="Escribe aquí tu respuesta con tus palabras…"></textarea>' +
         '<div class="acciones" id="acc-responder"><button class="btn primario" type="button" id="corregir">Corregir</button>' +
         '<button class="btn" type="button" id="nolose">No lo sé, enséñame la respuesta</button></div>' +
@@ -1358,7 +1380,7 @@
           }).join("") + "</ul>" +
           '<p class="meta">La búsqueda de conceptos es automática y no entiende sinónimos: si lo has dicho con otras palabras, cuenta como bien.</p></div>';
       }
-      html += '<div class="bloque-corr modelo"><div class="bloque-tit">Respuesta modelo</div><p>' + esc(q.respuesta) + "</p></div>" +
+      html += '<div class="bloque-corr modelo"><div class="bloque-tit">Respuesta modelo</div><p class="texto-largo">' + esc(q.respuesta) + "</p></div>" +
         '<div class="autoeval"><div class="bloque-tit">¿Cómo te ha salido?</div><div class="autoeval-btns">' +
         ["bien", "parcial", "mal"].map(function (v, k) {
           return '<button type="button" class="btn ae-' + v + (v === sugerido ? " sugerido" : "") + '" data-v="' + v + '"><kbd>' + (k + 1) + "</kbd> " +
@@ -1440,7 +1462,7 @@
         repasar.forEach(function (x) {
           html += '<div class="repaso-item"><div class="q">' + VEREDICTOS[x.res].ico + " " + esc(x.q.pregunta) + "</div>" +
             (x.texto ? '<div class="r"><div class="tuya">Tu respuesta: ' + esc(x.texto) + "</div></div>" : "") +
-            '<div class="exp"><b>Respuesta modelo:</b> ' + esc(x.q.respuesta) + "</div></div>";
+            '<div class="exp texto-largo"><b>Respuesta modelo:</b> ' + esc(x.q.respuesta) + "</div></div>";
         });
         html += "</div>";
       }
@@ -1451,6 +1473,177 @@
     }
 
     pintarPregunta();
+  }
+
+  /* =========================================================
+     APUNTES EXPLICADOS (Markdown → HTML, con diagramas Mermaid)
+     data/apuntes/<curso>/<asignatura>.js llama a registrarApuntes()
+     ========================================================= */
+  var cacheApuntes = {}, cargandoApuntes = {};
+  window.registrarApuntes = function (curso, asig, lista) {
+    cacheApuntes[curso + "/" + asig] = (lista || []).filter(function (n) { return n && n.id && n.md; });
+  };
+  function cargarApuntes(curso, asig) {
+    var key = curso + "/" + asig;
+    if (cacheApuntes[key]) return Promise.resolve(cacheApuntes[key]);
+    if (cargandoApuntes[key]) return cargandoApuntes[key];
+    cargandoApuntes[key] = cargarScript("data/apuntes/" + encodeURIComponent(curso) + "/" + encodeURIComponent(asig) + ".js")
+      .then(function () { return cacheApuntes[key] || (cacheApuntes[key] = []); }, function () { return (cacheApuntes[key] = []); });
+    return cargandoApuntes[key];
+  }
+  var scriptsCargados = {};
+  function cargarScript(src) {
+    if (scriptsCargados[src]) return scriptsCargados[src];
+    scriptsCargados[src] = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { delete scriptsCargados[src]; reject(new Error(src)); };
+      document.head.appendChild(s);
+    });
+    return scriptsCargados[src];
+  }
+
+  // Resaltado sencillo de Java / pseudocódigo
+  var PAL_CLAVE = /^(abstract|boolean|break|case|catch|char|class|default|do|double|else|enum|extends|final|finally|float|for|foreach|if|implements|import|instanceof|int|interface|long|new|null|package|private|protected|public|return|static|super|switch|this|throw|throws|try|var|void|while|true|false)$/;
+  function resaltar(codigo) {
+    var re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*")|(@[A-Za-z]+)|\b([A-Za-z_][A-Za-z0-9_]*)\b/g;
+    var out = "", ult = 0, m;
+    while ((m = re.exec(codigo))) {
+      out += esc(codigo.slice(ult, m.index));
+      if (m[1]) out += '<span class="tk-com">' + esc(m[1]) + "</span>";
+      else if (m[2]) out += '<span class="tk-str">' + esc(m[2]) + "</span>";
+      else if (m[3]) out += '<span class="tk-ano">' + esc(m[3]) + "</span>";
+      else if (PAL_CLAVE.test(m[4])) out += '<span class="tk-kw">' + m[4] + "</span>";
+      else if (/^[A-Z]/.test(m[4])) out += '<span class="tk-tipo">' + m[4] + "</span>";
+      else out += m[4];
+      ult = re.lastIndex;
+    }
+    return out + esc(codigo.slice(ult));
+  }
+
+  function temaOscuro() {
+    var t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  var mermaidListo = null, contadorMermaid = 0;
+  function pintarDiagramas(cont) {
+    var cajas = Array.prototype.slice.call(cont.querySelectorAll(".diagrama[data-src]"));
+    if (!cajas.length) return;
+    mermaidListo = mermaidListo || cargarScript("js/vendor/mermaid/mermaid.min.js");
+    mermaidListo.then(function () {
+      var m = window.mermaid;
+      m.initialize({
+        startOnLoad: false, securityLevel: "strict", theme: temaOscuro() ? "dark" : "neutral",
+        fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
+        class: { useMaxWidth: true }, sequence: { useMaxWidth: true, mirrorActors: false }
+      });
+      var cadena = Promise.resolve();
+      cajas.forEach(function (caja) {
+        cadena = cadena.then(function () {
+          if (!document.body.contains(caja)) return;
+          var id = "mmd-" + (++contadorMermaid);
+          return m.render(id, caja.getAttribute("data-src")).then(function (r) {
+            caja.innerHTML = r.svg; caja.classList.add("ok");
+            // En pantallas estrechas no se encoge por debajo de un tamaño legible (se puede desplazar)
+            var svg = caja.querySelector("svg"), natural = svg ? parseFloat(svg.style.maxWidth) : 0;
+            if (natural && natural > caja.clientWidth) svg.style.minWidth = Math.min(natural, 620) + "px";
+          }).catch(function () {
+            var basura = document.getElementById("d" + id); if (basura) basura.remove();
+            caja.innerHTML = '<pre class="codigo">' + esc(caja.getAttribute("data-src")) + "</pre>";
+          });
+        });
+      });
+    }).catch(function () {
+      cajas.forEach(function (caja) { caja.innerHTML = '<pre class="codigo">' + esc(caja.getAttribute("data-src")) + "</pre>"; });
+    });
+  }
+
+  function slug(t) {
+    return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  }
+
+  function mdAHtml(md) {
+    var marked = window.marked;
+    var renderer = new marked.Renderer();
+    renderer.code = function (code, lang) {
+      lang = String(lang || "").trim().toLowerCase();
+      if (lang === "mermaid") return '<div class="diagrama" data-src="' + esc(code) + '"><span class="meta">Dibujando diagrama…</span></div>';
+      return '<pre class="codigo"' + (lang ? ' data-lang="' + esc(lang) + '"' : "") + "><code>" +
+        (["java", "cs", "cpp"].indexOf(lang) >= 0 ? resaltar(code) : esc(code)) + "</code></pre>";
+    };
+    renderer.table = function (header, body) {
+      return '<div class="tabla-scroll"><table><thead>' + header + "</thead><tbody>" + body + "</tbody></table></div>";
+    };
+    return marked.parse(md, { renderer: renderer, gfm: true, breaks: false });
+  }
+
+  function vistaApunte(curso, asig, id) {
+    var base = rutaAsig(curso, asig);
+    ponerMigas([
+      { txt: curso.nombre, href: "#/c/" + encodeURIComponent(curso.id) },
+      { txt: asig.nombre, href: base },
+      { txt: "Apuntes" }
+    ]);
+    pintar('<p style="color:var(--texto-suave)">Cargando apuntes…</p>');
+    Promise.all([cargarApuntes(curso.id, asig.id), cargarScript("js/vendor/marked/marked.min.js")]).then(function (r) {
+      var notas = r[0];
+      var k = -1;
+      notas.forEach(function (n, i) { if (n.id === id) k = i; });
+      if (k < 0) return noEncontrado();
+      var n = notas[k];
+      ponerMigas([
+        { txt: curso.nombre, href: "#/c/" + encodeURIComponent(curso.id) },
+        { txt: asig.nombre, href: base },
+        { txt: n.titulo }
+      ]);
+      var cuerpo = mdAHtml(n.md);
+      var pdfs = (asig.pdfs || []).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return x.p.tema === n.tema && esPdf(x.p); });
+      var html = '<div class="apunte-layout"><aside class="apunte-indice" id="indice"></aside><article class="apunte">' +
+        '<div class="cabecera"><div class="kicker">' + esc(asig.nombre) + (n.num ? " · Tema " + esc(n.num) : "") + "</div><h1>" + esc(n.titulo) + "</h1>" +
+        (n.resumen ? '<p class="sub">' + esc(n.resumen) + "</p>" : "") +
+        '<div class="apunte-enlaces">' +
+        pdfs.map(function (x) { return '<a class="mini" href="' + base + "/pdf/" + x.i + '">📄 Diapositivas</a>'; }).join("") +
+        (n.tema ? '<a class="mini" href="' + base + "/test/todas/" + encodeURIComponent(n.tema) + '">🎯 Test del tema</a>' +
+          '<a class="mini mini-cortas" href="' + base + "/cortas/" + encodeURIComponent(n.tema) + '">✍️ Preguntas cortas</a>' : "") +
+        "</div></div>" +
+        '<div class="prosa" id="prosa">' + cuerpo + "</div>" +
+        '<nav class="apunte-nav">' +
+        (k > 0 ? '<a class="tarjeta" href="' + base + "/apuntes/" + encodeURIComponent(notas[k - 1].id) + '"><span class="meta">← Anterior</span><b>' + esc(notas[k - 1].titulo) + "</b></a>" : "<span></span>") +
+        (k < notas.length - 1 ? '<a class="tarjeta sig" href="' + base + "/apuntes/" + encodeURIComponent(notas[k + 1].id) + '"><span class="meta">Siguiente →</span><b>' + esc(notas[k + 1].titulo) + "</b></a>" : "<span></span>") +
+        "</nav></article></div>";
+      pintar(html);
+
+      // Índice lateral con los apartados (h2)
+      var prosa = document.getElementById("prosa"), usados = {};
+      var h2s = Array.prototype.slice.call(prosa.querySelectorAll("h2"));
+      h2s.forEach(function (h) {
+        var s = slug(h.textContent) || "sec"; while (usados[s]) s += "-"; usados[s] = 1; h.id = s;
+      });
+      var indice = document.getElementById("indice");
+      if (h2s.length > 2) {
+        indice.innerHTML = '<div class="bloque-tit">En este tema</div><ol>' + h2s.map(function (h) {
+          return '<li><a href="#" data-ir="' + h.id + '">' + esc(h.textContent) + "</a></li>";
+        }).join("") + "</ol>";
+        Array.prototype.forEach.call(indice.querySelectorAll("[data-ir]"), function (a) {
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            var dest = document.getElementById(a.getAttribute("data-ir"));
+            if (dest) dest.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+      } else indice.hidden = true;
+
+      pintarDiagramas(prosa);
+      function repintar() {
+        Array.prototype.forEach.call(prosa.querySelectorAll(".diagrama"), function (c) { c.classList.remove("ok"); });
+        pintarDiagramas(prosa);
+      }
+      window.addEventListener("cambio-tema", repintar);
+      limpiarTeclado = function () { window.removeEventListener("cambio-tema", repintar); };
+    }).catch(function () {
+      pintar('<div class="vacio-msg"><strong>No se pudieron cargar los apuntes</strong>Recarga la página.</div>');
+    });
   }
 
   window.addEventListener("hashchange", router);

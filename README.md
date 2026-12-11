@@ -10,8 +10,14 @@ Web para estudiar organizada por **curso → asignatura → tema**.
   - 84 preguntas de exámenes anteriores (cuestionarios del 1er parcial).
   - 594 preguntas creadas por Claude a partir de los apuntes.
   - Todas las preguntas tienen una explicación que aparece al responder.
+- **Diseño del Software (DS)**: 15 PDFs (temas 2 a 16), 18 apuntes explicados, 281 preguntas tipo test y 57 preguntas cortas.
+  - Apuntes explicados de cada tema, con diagramas UML de clases y de secuencia, código y lo que el profesor matiza respecto a los libros.
+  - Una guía de cómo es el examen, una chuleta de patrones que se parecen y los exámenes de 2016, enero 2022 y mayo 2023 resueltos.
+  - Las preguntas de esos exámenes también están como preguntas cortas, con el examen del que salen.
+  - Las diapositivas están comprimidas para que el repositorio no pese demasiado.
 
 **Funciones**
+- Apuntes explicados (en las asignaturas que los tienen): una página por tema con índice lateral, diagramas y código, enlazada con sus diapositivas y sus tests.
 - Apuntes en PDF agrupados por tema, con un visor propio:
   - diapositivas a toda la pantalla y nítidas;
   - zoom, saltar a una página y pantalla completa;
@@ -98,6 +104,11 @@ Están en `data/cortas/3/sew.js`. Cada una tiene el tema, la pregunta, la respue
 - En `b` van trozos de palabras que se buscan en tu respuesta, sin tildes ni mayúsculas. Basta con que aparezca uno.
 - Con `"a&b"` tienen que aparecer los dos.
 
+### Apuntes explicados
+Están en `data/apuntes/3/ds.js`. Cada apunte tiene un `id`, el `tema` (igual que en `data/cursos.js`), un título, un resumen y el texto en **Markdown** entre comillas invertidas (`` ` ``).
+- Los diagramas UML se escriben en bloques ` ```mermaid ` (diagramas de clases y de secuencia).
+- Para que una asignatura muestre la sección, pon `apuntes: true` en su bloque de `data/cursos.js`.
+
 ### Qué entra en cada parcial
 En `data/cursos.js`, dentro de la asignatura, la lista `parciales` dice qué temas entran en cada examen. Cambia los nombres de los temas si no coinciden con lo que entra este año.
 
@@ -118,8 +129,14 @@ index.html                 página principal
 css/styles.css             estilos
 js/app.js                  lógica (no hace falta tocarlo)
 js/vendor/pdfjs/           visor de PDF (PDF.js de Mozilla)
+js/vendor/marked/          Markdown → HTML para los apuntes (marked)
+js/vendor/mermaid/         diagramas UML de los apuntes (Mermaid)
 data/cursos.js             cursos, asignaturas, temas y PDFs
 data/preguntas/3/sew.js    preguntas tipo test de SEW
 data/cortas/3/sew.js       preguntas cortas de SEW
 pdfs/3/sew/                apuntes de SEW
+data/preguntas/3/ds.js     preguntas tipo test de DS
+data/cortas/3/ds.js        preguntas cortas de DS
+data/apuntes/3/ds.js       apuntes explicados de DS
+pdfs/3/ds/                 diapositivas de DS
 ```
