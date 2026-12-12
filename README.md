@@ -10,6 +10,7 @@ Web para estudiar organizada por **curso → asignatura → tema**.
   - 84 preguntas de exámenes anteriores (cuestionarios del 1er parcial).
   - 594 preguntas creadas por Claude a partir de los apuntes.
   - Todas las preguntas tienen una explicación que aparece al responder.
+  - Un resumen de cada uno de los 25 temas, más corto que las diapositivas pero con todo el contenido (tablas, código y trucos de examen).
 - **Diseño del Software (DS)**: 15 PDFs (temas 2 a 16), 18 apuntes explicados, 281 preguntas tipo test y 57 preguntas cortas.
   - Apuntes explicados de cada tema, con diagramas UML de clases y de secuencia, código y lo que el profesor matiza respecto a los libros.
   - Una guía de cómo es el examen, una chuleta de patrones que se parecen y los exámenes de 2016, enero 2022 y mayo 2023 resueltos.
@@ -104,10 +105,10 @@ Están en `data/cortas/3/sew.js`. Cada una tiene el tema, la pregunta, la respue
 - En `b` van trozos de palabras que se buscan en tu respuesta, sin tildes ni mayúsculas. Basta con que aparezca uno.
 - Con `"a&b"` tienen que aparecer los dos.
 
-### Apuntes explicados
-Están en `data/apuntes/3/ds.js`. Cada apunte tiene un `id`, el `tema` (igual que en `data/cursos.js`), un título, un resumen y el texto en **Markdown** entre comillas invertidas (`` ` ``).
+### Apuntes explicados y resúmenes
+Están en `data/apuntes/3/ds.js` (apuntes de DS) y `data/apuntes/3/sew.js` (resúmenes de SEW). Cada apunte tiene un `id`, el `tema` (igual que en `data/cursos.js`), un título, un resumen y el texto en **Markdown** entre comillas invertidas (`` ` ``).
 - Los diagramas UML se escriben en bloques ` ```mermaid ` (diagramas de clases y de secuencia).
-- Para que una asignatura muestre la sección, pon `apuntes: true` en su bloque de `data/cursos.js`.
+- Para que una asignatura muestre la sección, pon `apuntes: true` en su bloque de `data/cursos.js`. Si pones un texto (p. ej. `apuntes: "Resúmenes por tema"`), ese texto será el título de la sección.
 
 ### Qué entra en cada parcial
 En `data/cursos.js`, dentro de la asignatura, la lista `parciales` dice qué temas entran en cada examen. Cambia los nombres de los temas si no coinciden con lo que entra este año.
@@ -138,5 +139,6 @@ pdfs/3/sew/                apuntes de SEW
 data/preguntas/3/ds.js     preguntas tipo test de DS
 data/cortas/3/ds.js        preguntas cortas de DS
 data/apuntes/3/ds.js       apuntes explicados de DS
+data/apuntes/3/sew.js      resúmenes de los temas de SEW
 pdfs/3/ds/                 diapositivas de DS
 ```

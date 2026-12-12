@@ -254,7 +254,7 @@
     }
 
     if (asig.apuntes) {
-      html += '<section class="sec-apuntes"><div class="seccion-titulo"><h2>📖 Apuntes explicados</h2><span class="meta" id="n-apuntes">Cargando…</span></div>' +
+      html += '<section class="sec-apuntes"><div class="seccion-titulo"><h2>📖 ' + (typeof asig.apuntes === "string" ? esc(asig.apuntes) : "Apuntes explicados") + '</h2><span class="meta" id="n-apuntes">Cargando…</span></div>' +
         '<div class="rejilla-apuntes" id="lista-apuntes"></div></section>';
     }
 
