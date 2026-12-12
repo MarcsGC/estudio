@@ -9,6 +9,7 @@
    - temas:   orden en que salen los temas. Usa los mismos nombres
               en los PDFs y en las preguntas.
    - apuntes: opcional. true si hay apuntes explicados en data/apuntes/<curso>/<id>.js
+              (o un texto, p. ej. "Resúmenes por tema", que se usa como título de la sección)
    - parciales: opcional. Qué temas entran en cada examen parcial.
    - pdfs:    lista de apuntes. "archivo" es la ruta dentro del repositorio.
               Si no es un PDF (.sh, .php, .zip…) sale como archivo para descargar.
@@ -31,6 +32,7 @@ window.CURSOS = [
         nombre: "Software y Estándares para la Web",
         descripcion: "Lenguajes de marcado, HTML5 y CSS, tecnologías XML, computación en el cliente (JavaScript) y en el servidor (PHP y MySQL), y seminarios.",
         color: "#2f5d8a",
+        apuntes: "Resúmenes por tema",
         temas: [
           "T1 · Lenguajes de marcado",
           "T2 · HTML5",
