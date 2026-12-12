@@ -60,8 +60,8 @@ window.CURSOS = [
         ],
         /* Qué temas entran en cada parcial (salen como botones al elegir temas) */
         parciales: [
-          { nombre: "1º parcial", temas: ["T1 · Lenguajes de marcado", "T6 · Diseño con estándares", "T7 · XML: introducción", "T8 · XML: DTD", "T9 · XML Schema", "T10 · XPath", "T11 · XSLT", "T12 · Procesamiento de XML", "S1-2 · Usabilidad", "S3 · Adaptabilidad"] },
-          { nombre: "2º parcial", temas: ["T2 · HTML5", "T3 · Lenguajes de presentación", "T4 · CSS", "T5 · CSS: posicionamiento y maquetación", "S4 · Accesibilidad", "T13 · Computación en la Web", "T14 · Lenguajes de script", "T15 · JavaScript", "T16 · Tecnologías JavaScript", "T17 · Computación en el servidor", "T18 · PHP", "T19 · PHP y MySQL", "S5 · Pruebas de usabilidad", "S6 · Computación en la nube", "S7 · Azure: servidor web"] }
+          { nombre: "1º parcial", temas: ["T1 · Lenguajes de marcado", "T2 · HTML5", "T3 · Lenguajes de presentación", "T4 · CSS", "T5 · CSS: posicionamiento y maquetación", "T6 · Diseño con estándares", "T7 · XML: introducción", "T8 · XML: DTD", "T9 · XML Schema", "T10 · XPath", "T11 · XSLT", "T12 · Procesamiento de XML", "S1-2 · Usabilidad", "S3 · Adaptabilidad"] },
+          { nombre: "2º parcial", temas: ["S4 · Accesibilidad", "T13 · Computación en la Web", "T14 · Lenguajes de script", "T15 · JavaScript", "T16 · Tecnologías JavaScript", "T17 · Computación en el servidor", "T18 · PHP", "T19 · PHP y MySQL", "S5 · Pruebas de usabilidad", "S6 · Computación en la nube", "S7 · Azure: servidor web"] }
         ],
         pdfs: [
           { titulo: "Lenguajes de marcado", archivo: "pdfs/3/sew/01-lenguajes-de-marcado.pdf", tema: "T1 · Lenguajes de marcado", nota: "14 diapositivas" },
