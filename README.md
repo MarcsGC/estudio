@@ -28,6 +28,7 @@ Web para estudiar organizada por **curso → asignatura → tema**.
 - Filtro «1º parcial / 2º parcial» en la asignatura y botones para marcar de golpe los temas de cada parcial al preparar un test.
 - Corrección al momento con explicación, nota sobre 10 y repaso de fallos.
 - «Solo preguntas que he fallado» y «Repetir los fallos» (se guarda en tu navegador).
+- Tests a medias: el progreso se guarda solo en el navegador después de cada respuesta. Al volver a entrar en el mismo tipo de test aparece «Continuar donde lo dejé».
 - **Preguntas cortas**: escribes la respuesta con tus palabras y se corrige de dos formas:
   - automáticamente, buscando los conceptos clave en tu respuesta y enseñándote la respuesta modelo;
   - opcionalmente con IA (Google Gemini, gratis), que te pone nota y te explica qué falta o qué está mal.

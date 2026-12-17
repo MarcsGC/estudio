@@ -356,7 +356,9 @@
         if (!card) return;
         var n = filtrarOrigen(lista, o).length;
         var mejor = store.get("mejor:" + curso.id + "/" + asig.id + "/" + o, null);
-        card.querySelector(".num").innerHTML = n + "<small>" + (mejor != null ? "mejor " + mejor + "%" : (n === 1 ? "pregunta" : "preguntas")) + "</small>";
+        var pm = leerPartida(curso, asig, o);
+        card.querySelector(".num").innerHTML = n + "<small>" + (pm ? "⏸ a medias " + respondidasPartida(pm) + "/" + pm.ids.length
+          : mejor != null ? "mejor " + mejor + "%" : (n === 1 ? "pregunta" : "preguntas")) + "</small>";
         if (!n) card.classList.add("vacio");
       });
     });
@@ -719,6 +721,22 @@
   })();
 
   /* ---------- Vista: configuración del test ---------- */
+  /* ---------- Test a medias (se guarda en el navegador) ---------- */
+  function clavePartida(curso, asig, origen) { return "partida:" + curso.id + "/" + asig.id + "/" + origen; }
+  function leerPartida(curso, asig, origen) {
+    var p = store.get(clavePartida(curso, asig, origen), null);
+    return p && Array.isArray(p.ids) && p.ids.length ? p : null;
+  }
+  function respondidasPartida(p) { return p.elegidas.filter(function (e) { return e !== null; }).length; }
+  function fechaCorta(ms) {
+    var d = new Date(ms), hoy = new Date();
+    var hora = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    if (d.toDateString() === hoy.toDateString()) return "hoy a las " + hora;
+    var ayer = new Date(hoy); ayer.setDate(hoy.getDate() - 1);
+    if (d.toDateString() === ayer.toDateString()) return "ayer a las " + hora;
+    return d.getDate() + "/" + (d.getMonth() + 1) + " a las " + hora;
+  }
+
   function vistaTestConfig(curso, asig, origen, temaInicial) {
     var base = rutaAsig(curso, asig);
     var info = ORIGENES[origen];
@@ -760,6 +778,18 @@
       var porTema = {};
       temas.forEach(function (t) { porTema[t] = lista.filter(function (q) { return q.tema === t; }); });
 
+      var partida = leerPartida(curso, asig, origen);
+      if (partida) {
+        var hechas = respondidasPartida(partida);
+        var temasP = partida.temas || [];
+        html += '<div class="panel reanudar"><div class="reanudar-txt"><strong>⏸ Tienes un test a medias</strong>' +
+          '<span>' + hechas + " de " + partida.ids.length + " respondidas · ✓ " + (partida.aciertos || 0) + " ✗ " + (partida.errores || 0) +
+          " · guardado " + fechaCorta(partida.fecha) + "</span>" +
+          (temasP.length ? '<span class="meta">' + esc(temasP.length > 4 ? plural(temasP.length, "tema", "temas") : temasP.join(" · ")) + "</span>" : "") +
+          '</div><div class="acciones" style="margin-top:0"><button class="btn primario" type="button" id="reanudar">Continuar donde lo dejé</button>' +
+          '<button class="btn" type="button" id="descartar">Descartar</button></div></div>';
+      }
+
       html += '<div class="panel">';
       html += '<div class="campo"><div class="campo-cab"><label>Temas que entran</label>' +
         '<span class="mini-acciones">' + botonesParcial(asig) + '<button type="button" id="t-todos">Todos</button><button type="button" id="t-ninguno">Ninguno</button></span></div>' +
@@ -779,8 +809,35 @@
         "</div>";
       html += '<div class="acciones"><button class="btn primario" id="empezar" type="button">Empezar test</button>' +
         '<a class="btn" href="' + base + '">Volver</a></div>' +
-        '<p id="disponibles" style="margin-top:12px;font-size:.88rem;color:var(--texto-suave)"></p></div>';
+        '<p id="disponibles" style="margin-top:12px;font-size:.88rem;color:var(--texto-suave)"></p>' +
+        (partida ? '<p style="margin-top:4px;font-size:.85rem;color:var(--texto-suave)">Si empiezas un test nuevo, sustituirá al que tienes a medias.</p>' : "") +
+        '<p style="margin-top:4px;font-size:.85rem;color:var(--texto-suave)">El progreso se guarda solo en este navegador: si lo dejas a medias, al volver podrás continuar.</p></div>';
       pintar(html);
+
+      if (partida) {
+        document.getElementById("reanudar").addEventListener("click", function () {
+          var porId = {};
+          todas.forEach(function (q) { porId[q.id] = q; });
+          var pregs = [], estado = { orden: [], elegidas: [] };
+          partida.ids.forEach(function (id, k) {
+            var q = porId[id];
+            if (!q) return; // la pregunta ya no existe
+            var orden = partida.orden[k];
+            var valido = Array.isArray(orden) && orden.length === q.opciones.length;
+            pregs.push(q);
+            estado.orden.push(valido ? orden : q.opciones.map(function (_, i) { return i; }));
+            var e = partida.elegidas[k];
+            estado.elegidas.push(e !== null && e < q.opciones.length ? e : null);
+          });
+          if (!pregs.length) { store.set(clavePartida(curso, asig, origen), null); return router(); }
+          estado.pos = Math.min(partida.pos || 0, pregs.length - 1);
+          iniciarTest(curso, asig, origen, pregs, partida.mezclar, estado, partida.temas);
+        });
+        document.getElementById("descartar").addEventListener("click", function () {
+          store.set(clavePartida(curso, asig, origen), null);
+          router();
+        });
+      }
 
       var checksTema = Array.prototype.slice.call(document.querySelectorAll("#f-temas input"));
       var chkFallos = document.getElementById("f-fallos");
@@ -838,20 +895,40 @@
         var sel = seleccion();
         if (chkMezclar.checked) sel = barajar(sel);
         if (num) sel = sel.slice(0, num);
-        iniciarTest(curso, asig, origen, sel, chkMezclar.checked);
+        iniciarTest(curso, asig, origen, sel, chkMezclar.checked, null, temasMarcados());
       });
     });
   }
 
   /* ---------- Test en marcha ---------- */
-  function iniciarTest(curso, asig, origen, preguntas, mezclar) {
+  function iniciarTest(curso, asig, origen, preguntas, mezclar, estado, temasTest) {
     var base = rutaAsig(curso, asig);
     var claveFallos = "fallos:" + curso.id + "/" + asig.id;
-    var items = preguntas.map(function (q) {
+    var claveP = clavePartida(curso, asig, origen);
+    var items = preguntas.map(function (q, k) {
+      if (estado) return { q: q, orden: estado.orden[k], elegida: estado.elegidas[k] };
       var orden = q.opciones.map(function (_, i) { return i; });
       return { q: q, orden: mezclar && !q.fijo ? barajar(orden) : orden, elegida: null };
     });
     var pos = 0, aciertos = 0, errores = 0, navScroll = 0;
+    if (estado) {
+      items.forEach(function (x) { if (x.elegida !== null) { if (x.elegida === x.q.correcta) aciertos++; else errores++; } });
+      pos = estado.pos || 0;
+    }
+    temasTest = temasTest || [];
+
+    // Guarda el test en el navegador para poder seguir otro día
+    function guardar() {
+      store.set(claveP, {
+        ids: items.map(function (x) { return x.q.id; }),
+        orden: items.map(function (x) { return x.orden; }),
+        elegidas: items.map(function (x) { return x.elegida; }),
+        pos: pos, mezclar: !!mezclar, aciertos: aciertos, errores: errores,
+        temas: temasTest, fecha: Date.now()
+      });
+    }
+    function borrarGuardado() { store.set(claveP, null); }
+    guardar();
 
     function respondidas() { return aciertos + errores; }
     // Primera pregunta sin responder: hasta ahí se puede navegar
@@ -890,7 +967,8 @@
         }).join("") +
         '</div><div id="feedback"></div>' +
         '<div class="acciones quiz-acciones">' +
-        '<button class="btn" type="button" id="salir">Terminar aquí</button>' +
+        '<span class="quiz-nav"><button class="btn" type="button" id="pausar" title="El progreso queda guardado para seguir otro día">⏸ Guardar y salir</button>' +
+        '<button class="btn" type="button" id="salir">Terminar aquí</button></span>' +
         '<span class="quiz-nav">' +
         '<button class="btn" type="button" id="anterior"' + (pos === 0 ? " disabled" : "") + ">← Anterior</button>" +
         '<button class="btn primario" type="button" id="siguiente" hidden></button></span></div>' +
@@ -907,7 +985,12 @@
       });
       document.getElementById("anterior").addEventListener("click", function () { irA(pos - 1); });
       document.getElementById("siguiente").addEventListener("click", siguiente);
+      document.getElementById("pausar").addEventListener("click", function () {
+        guardar();
+        location.hash = base;
+      });
       document.getElementById("salir").addEventListener("click", function () {
+        borrarGuardado();
         if (respondidas() === 0) { location.hash = base + "/test/" + origen; router(); return; }
         items = items.filter(function (x) { return x.elegida !== null; });
         mostrarResultado();
@@ -962,6 +1045,7 @@
       if (ok && idx >= 0) fallos.splice(idx, 1);
       if (!ok && idx < 0) fallos.push(it.q.id);
       store.set(claveFallos, fallos);
+      guardar();
 
       app.querySelector(".quiz-top .marcador").innerHTML = marcadorHtml();
       app.querySelector(".progreso div").style.width = (respondidas() / items.length * 100) + "%";
@@ -974,6 +1058,7 @@
     function irA(k) {
       if (k < 0 || k >= items.length || k > frontera() || k === pos) return;
       pos = k;
+      guardar();
       pintarPregunta();
     }
 
@@ -1000,6 +1085,7 @@
 
     function mostrarResultado() {
       if (limpiarTeclado) { limpiarTeclado(); limpiarTeclado = null; }
+      borrarGuardado();
       var total = items.length;
       var pct = total ? Math.round(aciertos / total * 100) : 0;
       var claveMejor = "mejor:" + curso.id + "/" + asig.id + "/" + origen;
@@ -1035,7 +1121,7 @@
 
       var rf = document.getElementById("repetir-fallos");
       if (rf) rf.addEventListener("click", function () {
-        iniciarTest(curso, asig, origen, falladas.map(function (x) { return x.q; }), mezclar);
+        iniciarTest(curso, asig, origen, falladas.map(function (x) { return x.q; }), mezclar, null, temasTest);
       });
       document.getElementById("nuevo").addEventListener("click", function () { router(); });
     }
