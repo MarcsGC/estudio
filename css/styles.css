@@ -308,6 +308,12 @@ body.modo-visor .contenedor {
   background: var(--superficie); border: 1px solid var(--borde);
   border-radius: var(--radio); padding: 24px; box-shadow: var(--sombra);
 }
+.panel.reanudar {
+  margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; justify-content: space-between;
+  border-color: var(--acento); background: var(--acento-suave);
+}
+.reanudar-txt { display: flex; flex-direction: column; gap: 3px; }
+.reanudar-txt span { font-size: .9rem; color: var(--texto-suave); }
 .form-rejilla { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .campo label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 6px; }
 .campo select {
