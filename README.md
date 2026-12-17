@@ -3,12 +3,12 @@
 Web para estudiar organizada por **curso → asignatura → tema**.
 
 **3º curso**
-- **Software y Estándares para la Web (SEW)**: 26 PDFs de teoría y seminarios (y los archivos del seminario 7), 842 preguntas tipo test y 114 preguntas cortas en 25 temas.
+- **Software y Estándares para la Web (SEW)**: 26 PDFs de teoría y seminarios (y los archivos del seminario 7), 793 preguntas tipo test y 114 preguntas cortas en 25 temas.
   - 1º parcial: lenguajes de marcado, HTML5, lenguajes de presentación y CSS, diseño con estándares, XML (DTD, Schema, XPath, XSLT, procesamiento) y seminarios de usabilidad y adaptabilidad.
   - 2º parcial: accesibilidad, computación en el cliente (JavaScript, jQuery, Ajax, JSON, APIs de HTML5), computación en el servidor (PHP y MySQL) y seminarios de pruebas de usabilidad, computación en la nube y Azure.
   - 164 preguntas de los controles del campus (Teoría XML, Computación en el Cliente, Computación en el Servidor, Usabilidad, Adaptabilidad, Accesibilidad y Computación en la nube).
   - 84 preguntas de exámenes anteriores (cuestionarios del 1er parcial).
-  - 594 preguntas creadas por Claude a partir de los apuntes.
+  - 545 preguntas creadas por Claude a partir de los apuntes, con el mismo estilo que las del campus (5 opciones, «Sobre X se puede decir:» y combinaciones «a, b y c»).
   - Todas las preguntas tienen una explicación que aparece al responder.
   - Un resumen de cada uno de los 25 temas, más corto que las diapositivas pero con todo el contenido (tablas, código y trucos de examen).
 - **Diseño del Software (DS)**: 15 PDFs (temas 2 a 16), 18 apuntes explicados, 281 preguntas tipo test y 57 preguntas cortas.
