@@ -414,6 +414,7 @@ kbd { font-family: var(--sans); background: var(--superficie-2); border: 1px sol
   padding: 4px 8px; border-radius: 6px;
 }
 .mini-acciones button:hover { background: var(--acento-suave); }
+.mini-acciones button[aria-pressed="true"] { background: var(--acento); color: var(--superficie); }
 .temas-check { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .campo .tcheck, .tcheck {
   display: flex; margin: 0; font-weight: 400; font-size: inherit; align-items: center; gap: 10px; cursor: pointer;
