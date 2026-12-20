@@ -26,6 +26,24 @@ La idea que el profesor repite en todos los temas:
 > **No basta con decidir *qué* hay que hacer: hay que decidir *quién* lo hace.**
 > Si el diseño se llena de \`if\`/\`switch\` que preguntan «¿de qué tipo eres?», casi siempre falta un objeto (una interfaz) al que delegar.
 
+<!--ej-->
+**La idea de toda la asignatura en dos versiones del mismo código:**
+
+\`\`\`java
+// «¿De qué tipo eres?» → falta un objeto al que delegar
+double area(Object figura) {
+    if (figura instanceof Circulo c)   return Math.PI * c.radio * c.radio;
+    if (figura instanceof Cuadrado q)  return q.lado * q.lado;
+    throw new IllegalArgumentException();
+}
+
+// Cada objeto sabe hacer lo suyo: se decide QUIÉN lo hace
+interface Figura { double area(); }
+class Circulo  implements Figura { public double area() { return Math.PI * radio * radio; } }
+class Cuadrado implements Figura { public double area() { return lado * lado; } }
+double area(Figura f) { return f.area(); }
+\`\`\`
+
 ## Mapa de la asignatura
 
 | Bloque | Temas | Idea clave |
@@ -40,6 +58,18 @@ La idea que el profesor repite en todos los temas:
 
 > Las diapositivas empiezan en el **tema 2**: el tema 1 (presentación de la asignatura) no está entre los PDF.
 
+<!--ej-->
+**Una línea de código que resume cada bloque:**
+
+\`\`\`java
+cuenta.ingresar(100);                         // Fundamentos: mensajes y encapsulación
+class Circulo implements Figura { … }         // Jerarquías: interfaces como contratos
+Cliente(Servidor s) { … }                     // Principios: depender de abstracciones (OCP, DIP)
+Pizza p = tienda.createPizza("cheese");       // Creación: sin new concretos
+new BorderDecorator(new TextView());          // Estructurales: componer objetos
+pato.setFlyBehaviour(new FlyWithRocket());    // Comportamiento: repartir algoritmos
+\`\`\`
+
 ## Cómo son los exámenes
 
 Los tres exámenes de modelo (2016, enero 2022 y mayo 2023) son **teóricos y de desarrollo**. Se repiten cuatro tipos de pregunta:
@@ -50,6 +80,30 @@ Los tres exámenes de modelo (2016, enero 2022 y mayo 2023) son **teóricos y de
 4. **Preguntas de criterio**: «¿es correcto este diagrama?» (jerarquía de figuras), tabla interfaces vs. clases abstractas, DIP aplicado a un botón y una lámpara, diferencias Strategy/State/Decorator.
 
 Todas están resueltas en el apunte **«Exámenes resueltos»** y como preguntas cortas en la web.
+
+<!--ej-->
+**Ejemplo del tipo 2 («aplica un patrón a este código»):**
+
+\`\`\`java
+// Te dan esto…
+class Exportador {
+    void exportar(Informe i, String formato) {
+        if (formato.equals("pdf"))      { /* … */ }
+        else if (formato.equals("csv")) { /* … */ }
+        else if (formato.equals("xml")) { /* … */ }
+    }
+}
+
+// …y se espera algo así (Strategy), con diagrama y participantes
+interface FormatoExportacion { void exportar(Informe i); }
+class FormatoPDF implements FormatoExportacion { … }
+class FormatoCSV implements FormatoExportacion { … }
+class Exportador {
+    private FormatoExportacion formato;
+    Exportador(FormatoExportacion f) { formato = f; }
+    void exportar(Informe i) { formato.exportar(i); }
+}
+\`\`\`
 
 ## Plantilla para responder «explica el patrón X»
 
@@ -67,6 +121,27 @@ Sigue siempre el orden del GoF; el profesor lo usa en todas las diapositivas:
 
 > **Truco**: en las consecuencias suma puntos decir *qué principio se cumple* («se cumple el principio abierto-cerrado porque añadir una estrategia nueva no obliga a tocar el contexto»).
 
+<!--ej-->
+**En el punto de la estructura, acompaña el diagrama con el esqueleto en código** (aquí, Observer):
+
+\`\`\`java
+interface Observer { void update(Subject s); }                  // Observer
+abstract class Subject {                                         // Subject
+    private List<Observer> observers = new ArrayList<>();
+    public void attach(Observer o) { observers.add(o); }
+    public void detach(Observer o) { observers.remove(o); }
+    protected void notifyObservers() { for (Observer o : observers) o.update(this); }
+}
+class ConcreteSubject extends Subject {                          // ConcreteSubject
+    private int state;
+    public void setState(int s) { state = s; notifyObservers(); }
+    public int getState() { return state; }
+}
+class ConcreteObserver implements Observer {                     // ConcreteObserver
+    public void update(Subject s) { … ((ConcreteSubject) s).getState() … }
+}
+\`\`\`
+
 ## Cómo dibujar los diagramas en el examen
 
 - **Interfaz**: caja con \`«interface»\` y métodos en cursiva o sin implementación. Realización con flecha discontinua y triángulo hueco.
@@ -74,6 +149,24 @@ Sigue siempre el orden del GoF; el profesor lo usa en todas las diapositivas:
 - **Asociación / agregación**: línea continua con flecha hacia el objeto referenciado; rombo hueco en el que *contiene* (Composite: \`Composite ◇→ Component\`).
 - Pon **notas** con el pseudocódigo de los métodos clave (\`for each o in observers: o.update()\`). El profesor las usa siempre y valen mucho.
 - En el diagrama de secuencia: objetos arriba (\`:Clase\`), líneas de vida, mensajes con nombre y orden temporal de arriba abajo.
+
+<!--ej-->
+**Cada flecha del diagrama y su equivalente en Java:**
+
+\`\`\`java
+interface Figura { void dibujar(); }        // caja «interface»
+class Circulo implements Figura { … }       // realización: discontinua + triángulo hueco
+class Elipse extends Circulo { … }          // herencia: continua + triángulo hueco
+class Dibujo {
+    private List<Figura> figuras;           // agregación: rombo hueco en Dibujo → Figura (*)
+}
+class Pedido {
+    private Cliente cliente;                // asociación: flecha continua Pedido → Cliente
+}
+class Impresora {
+    void imprimir(Documento d) { … }        // dependencia: flecha discontinua Impresora ⇢ Documento
+}
+\`\`\`
 
 ## Atajos para reconocer el patrón en un enunciado
 
@@ -90,6 +183,24 @@ Sigue siempre el orden del GoF; el profesor lo usa en todas las diapositivas:
 | «el esqueleto del algoritmo es fijo, los pasos varían» | Template Method |
 | «crear un objeto sin saber su clase concreta» / \`if\` que hace \`new\` | Factory Method, Abstract Factory o Prototype |
 | «el usuario define nuevos tipos en ejecución», «crear copiando» | Prototype |
+
+<!--ej-->
+**La «firma» en código de cada patrón**, para reconocerlos de un vistazo:
+
+\`\`\`java
+class Context   { private Strategy s;  void op() { s.algorithm(); } }                 // Strategy
+class Context   { private State st;    void op() { st.handle(this); } }               // State (st cambia solo)
+class Deco implements C { private C c; void op() { c.op(); extra(); } }               // Decorator
+class Comp implements C { private List<C> hijos; void op() { for (C h : hijos) h.op(); } }  // Composite
+class Adapter implements Target { private Adaptee a; void request() { a.specificRequest(); } } // Adapter
+interface Command { void execute(); void undo(); }                                    // Command
+class Subject { List<Observer> obs; void notifyObservers() { for (…) o.update(this); } }   // Observer
+class Elem { void accept(Visitor v) { v.visit(this); } }                              // Visitor
+abstract class A { final void plantilla() { paso1(); paso2(); } abstract void paso1(); } // Template Method
+abstract class Creator { abstract Product factoryMethod(); }                          // Factory Method
+interface Factory { A createA(); B createB(); }                                       // Abstract Factory
+Figure f = prototipo.clone();                                                         // Prototype
+\`\`\`
 `
   },
   {
@@ -120,6 +231,25 @@ Según Rebecca Wirfs-Brock, el resultado del diseño OO es: *un sistema de objet
 
 Mensajes, peticiones, operaciones y métodos son caras de la misma moneda: **las responsabilidades**.
 
+<!--ej-->
+**En código:** el cliente no toca el estado del objeto, le envía un mensaje y el objeto decide cómo responder.
+
+\`\`\`java
+class CuentaBancaria {
+    private double saldo;                        // oculto: nadie lo toca desde fuera
+
+    public void ingresar(double cantidad) {     // mensaje que la cuenta sabe recibir
+        if (cantidad <= 0) throw new IllegalArgumentException("Cantidad no válida");
+        saldo += cantidad;
+    }
+    public boolean puedeRetirar(double cantidad) { return saldo >= cantidad; }
+}
+
+// Cliente: envía mensajes (nombre + argumentos); no sabe cómo se guarda el saldo
+cuenta.ingresar(100);
+// cuenta.saldo += 100;   ← no compila: el estado está encapsulado
+\`\`\`
+
 ## Signatura, interfaz y tipo
 
 | Concepto | Definición |
@@ -131,6 +261,25 @@ Mensajes, peticiones, operaciones y métodos son caras de la misma moneda: **las
 
 Un objeto puede tener **varios tipos**: parte de su interfaz se describe con un tipo y el resto con otros (por ejemplo, una clase que implementa \`Figura\` y \`Serializable\`). Cada cliente lo ve solo por el tipo que le interesa.
 
+<!--ej-->
+\`\`\`java
+interface Figura {                // TIPO «Figura» = nombre de una interfaz
+    void dibujar();               // signatura: nombre dibujar, sin parámetros, devuelve void
+    double area();
+}
+
+class Circulo implements Figura, Serializable {   // el objeto tiene VARIOS tipos
+    private double radio;
+    public void dibujar() { … }                    // método: el mensaje + cómo reacciona
+    public double area() { return Math.PI * radio * radio; }
+}
+
+Figura f = new Circulo();         // el dibujo lo ve solo como Figura
+Serializable s = new Circulo();   // el guardado en disco lo ve solo como Serializable
+\`\`\`
+
+La **interfaz** de \`Circulo\` es el conjunto de sus signaturas públicas: \`dibujar()\` y \`area()\`.
+
 ## Síntomas de «programación estructurada encubierta»
 
 Si ves esto en un diseño, no se están repartiendo bien las responsabilidades:
@@ -140,6 +289,33 @@ Si ves esto en un diseño, no se están repartiendo bien las responsabilidades:
 - **Preguntarse *cómo* se calcula algo** (el factorial) en vez de *quién* lo calcula.
 - **La típica clase \`Util\`**: no se ha encontrado un «quién».
 - **Mezclar operandos y opciones** en los parámetros (lo verás más abajo).
+
+<!--ej-->
+**Síntoma: método largo que no delega y clase \`Util\`.**
+
+\`\`\`java
+// MAL: un método que lo hace todo y una clase Util sin «quién»
+class Util {
+    static double totalFactura(Factura f) {
+        double total = 0;
+        for (Linea l : f.getLineas())
+            total += l.getPrecio() * l.getCantidad() * (1 + l.getProducto().getIva());
+        return total;
+    }
+}
+
+// BIEN: cada objeto hace lo suyo y delega
+class Linea {
+    double importe() { return precio * cantidad * (1 + producto.iva()); }
+}
+class Factura {
+    double total() {
+        double total = 0;
+        for (Linea l : lineas) total += l.importe();
+        return total;
+    }
+}
+\`\`\`
 
 ## Enlace dinámico y polimorfismo: la esencia de la OO
 
@@ -261,6 +437,25 @@ La definición «el estado es la combinación de los valores de sus atributos» 
 
 Ejemplo: una clase \`Temperatura\` guarda los grados en Fahrenheit y le pedimos Celsius. Si internamente convierte y guarda Celsius, los atributos cambian pero **el estado no**, porque las respuestas son las mismas.
 
+<!--ej-->
+\`\`\`java
+// Versión 1: guarda Fahrenheit
+class Temperatura {
+    private double fahrenheit;
+    Temperatura(double celsius) { fahrenheit = celsius * 9 / 5 + 32; }
+    double celsius() { return (fahrenheit - 32) * 5 / 9; }
+}
+
+// Versión 2: guarda Celsius
+class Temperatura {
+    private double celsius;
+    Temperatura(double celsius) { this.celsius = celsius; }
+    double celsius() { return celsius; }
+}
+\`\`\`
+
+El **estado concreto** (los atributos) es distinto en las dos versiones. El **estado abstracto** es el mismo: \`new Temperatura(20).celsius()\` devuelve 20 en ambas. Para el cliente son el mismo objeto porque **se comportan igual**.
+
 ## Métodos de acceso: la verdadera razón
 
 \`getEdad()\`/\`setEdad()\` parecen «lo mismo que un atributo público con más código». Sus ventajas:
@@ -271,6 +466,29 @@ Ejemplo: una clase \`Temperatura\` guarda los grados en Fahrenheit y le pedimos 
 > **Criterio de independencia**: una clase no debe saber de otra ni su implementación, ni sus atributos, ni sus modos de operación. Solo los mensajes que puede recibir.
 
 Ojo: si los getters/setters se generan a partir de los atributos (y no de lo que necesitan los clientes), cambiarán cada vez que cambie la implementación y no ganas nada.
+
+<!--ej-->
+\`\`\`java
+// Antes: se guarda la edad
+class Persona {
+    private int edad;
+    public int getEdad() { return edad; }
+    public void setEdad(int edad) {
+        if (edad < 0 || edad > 120) throw new IllegalArgumentException();   // ventaja 1: control
+        this.edad = edad;
+    }
+}
+
+// Después: se guarda la fecha de nacimiento. getEdad() no cambia de signatura.
+class Persona {
+    private LocalDate nacimiento;
+    public int getEdad() {                                                  // ventaja 2: ocultación
+        return Period.between(nacimiento, LocalDate.now()).getYears();
+    }
+}
+\`\`\`
+
+Los clientes que llaman a \`getEdad()\` **no se enteran del cambio**. Si \`edad\` hubiera sido un atributo público, habría que cambiarlos todos.
 
 ## Pequeña guía de diseño basado en responsabilidades
 
@@ -283,9 +501,58 @@ Lo difícil es **extraer responsabilidades y saber a quién asignarlas**. Hay qu
 
 Los **patrones de diseño** ayudan en los pasos 2 y 3.
 
+<!--ej-->
+**Ejemplo de los pasos con una biblioteca:**
+
+1. Tarea: «prestar un libro a un socio».
+2. ¿Quién? El socio sabe cuántos préstamos tiene; el libro sabe si está disponible. Aparece una clase nueva, \`Prestamo\`.
+3. Mensajes atómicos y con la información justa.
+4. Implementación que deja siempre los objetos en estado válido:
+
+\`\`\`java
+class Socio {
+    private List<Prestamo> prestamos = new ArrayList<>();
+    boolean puedePedirPrestado() { return prestamos.size() < 3; }
+
+    Prestamo tomarPrestado(Libro libro) {
+        if (!puedePedirPrestado() || !libro.estaDisponible())
+            throw new IllegalStateException("No se puede prestar");   // se comprueban los parámetros
+        Prestamo p = new Prestamo(this, libro);   // el constructor deja el préstamo en estado válido
+        prestamos.add(p);
+        libro.marcarPrestado();
+        return p;
+    }
+}
+\`\`\`
+
 ## Fichas CRC
 
 **Clase – Responsabilidades – Colaboraciones** (Beck y Cunningham). Una ficha por clase con su nombre, lo que hace y con quién colabora. Sirven para repartir responsabilidades «jugando» los escenarios antes de programar (el ejemplo de las diapositivas es Modelo-Vista-Controlador).
+
+<!--ej-->
+**Ficha CRC y su traducción a código:**
+
+| Clase: \`Pedido\` | |
+|---|---|
+| **Responsabilidades** | **Colaboraciones** |
+| Calcular su total | \`LineaPedido\` |
+| Confirmarse | \`Almacen\`, \`Notificador\` |
+
+\`\`\`java
+class Pedido {
+    private List<LineaPedido> lineas;          // colabora con LineaPedido
+    private Almacen almacen;                    // colabora con Almacen
+    private Notificador notificador;            // colabora con Notificador
+
+    double total() {                            // responsabilidad 1
+        return lineas.stream().mapToDouble(LineaPedido::importe).sum();
+    }
+    void confirmar() {                          // responsabilidad 2
+        almacen.reservar(lineas);
+        notificador.enviar("Pedido confirmado");
+    }
+}
+\`\`\`
 `
   },
   {
@@ -363,6 +630,30 @@ class Catedrático implements EmpleadoBailón {
 
 > **Criterio de diseño**: cuando un objeto deba delegar ciertas operaciones en otro, **se las exigirá mediante una interfaz**. Importan los mensajes que acepta el objeto, no de quién ha heredado su implementación.
 
+<!--ej-->
+\`\`\`java
+// Herencia de INTERFAZ: me comprometo a cumplir un tipo (subtipo de Figura)
+class Circulo implements Figura {
+    public void dibujar() { … }
+}
+
+// Herencia de IMPLEMENTACIÓN: reutilizo el código de otra clase
+class PilaConLista extends ArrayList<Object> {      // hereda add, remove, get…
+    void apilar(Object o) { add(o); }
+    Object desapilar() { return remove(size() - 1); }
+}
+\`\`\`
+
+El segundo caso es un mal ejemplo a propósito: \`PilaConLista\` hereda también \`add(int, Object)\` o \`get(i)\`, que rompen la idea de pila. Para reutilizar código suele ser mejor **delegar** en un atributo \`private List<Object> elementos\`.
+
+**Criterio de diseño en código:** el objeto que delega pide una interfaz, no una clase.
+
+\`\`\`java
+class Impresora {
+    void imprimir(Imprimible doc) { doc.formatear(); … }   // le da igual de quién herede doc
+}
+\`\`\`
+
 ## Reutilización sin acoplamiento
 
 Ejemplo de la **Ordenatriz** y el **Detective**:
@@ -378,6 +669,31 @@ class Persona implements Ordenable, Buscable { ... }
 \`\`\`
 
 Tres módulos que pudieron escribir **personas distintas, en momentos distintos y sin conocerse**. Si \`ordena\` hubiese pedido una clase concreta, no habría sido posible: ¡\`Persona\` ni siquiera existía cuando se escribió la ordenatriz!
+
+<!--ej-->
+**Las tres partes completas, cada una escrita por alguien distinto:**
+
+\`\`\`java
+// Programador A (no conoce a Persona)
+interface Ordenable { boolean anteriorA(Ordenable otro); }
+class Ordenatriz {
+    public void ordena(Ordenable[] v) {
+        for (int i = 0; i < v.length - 1; i++)
+            for (int j = 0; j < v.length - 1 - i; j++)
+                if (v[j + 1].anteriorA(v[j])) { Ordenable t = v[j]; v[j] = v[j + 1]; v[j + 1] = t; }
+    }
+}
+
+// Programador C (escribe Persona mucho después)
+class Persona implements Ordenable {
+    private String nombre;
+    public boolean anteriorA(Ordenable otro) {
+        return nombre.compareTo(((Persona) otro).nombre) < 0;
+    }
+}
+
+new Ordenatriz().ordena(personas);   // funciona sin que A y C se conozcan
+\`\`\`
 
 ## Clases abstractas: sus dos únicos usos
 
@@ -444,9 +760,38 @@ class Jubilado extends AbstractCantaor {
 
 La clase base tiene la parte obligatoria y las derivadas aportan la específica. **Para esto es \`protected\`**: indica que hay que completar una implementación parcial. (Es el germen del patrón **Template Method**.)
 
+<!--ej-->
+**Uso desde el cliente y por qué el método es \`protected\`:**
+
+\`\`\`java
+Cantaor c = new Jubilado();
+c.canta();                    // Carraspea / Soy mineroooOOOooo... / Esquiva tomates
+// c.cuandoQuieraMaestro();   ← no compila: es protected, el cliente solo ve canta()
+\`\`\`
+
+| Si el método fuera… | Problema |
+|---|---|
+| \`public abstract\` | El cliente podría llamar solo al trozo del medio, sin carraspear ni esquivar tomates. |
+| \`private abstract\` | No compila: las subclases no podrían implementarlo. |
+| \`abstract\` sin modificador (de paquete) | Una subclase de otro paquete no podría implementarlo. |
+
 ### «Añadir métodos en la subclase»: la falsa ventaja
 
 Se dice que la ventaja de la OO es coger una clase hecha y añadirle operaciones. En la práctica **no mucho**: los clientes usan los objetos a través de una interfaz, que no tiene los métodos añadidos, y no saben de qué clase concreta es el objeto. La **verdadera gran ventaja es poder sustituir unos objetos por otros**.
+
+<!--ej-->
+\`\`\`java
+class Catedratico extends StandardAdepto {
+    public void hacerMuchosMuchosArticulos() { … }   // método añadido
+}
+
+Adepto a = new Catedratico();      // los clientes trabajan con la interfaz…
+a.trabaja();                        // ✔
+// a.hacerMuchosMuchosArticulos(); ← no compila: Adepto no lo tiene
+((Catedratico) a).hacerMuchosMuchosArticulos();   // solo con un cast: acoplamiento
+\`\`\`
+
+Lo valioso no es el método añadido, sino que en \`a\` se puede poner **cualquier** \`Adepto\`.
 
 ## Jerarquías de interfaces: nunca una mera clasificación
 
@@ -499,6 +844,20 @@ Pero eso **no obliga** a crear \`FiguraSinVertice\` «para que quede simétrico�
 
 Las clases abstractas surgen del **implementador** de la interfaz, para facilitarse el trabajo. Como son un detalle de implementación (la interfaz hace de cortafuegos), **se pueden reestructurar libremente** sin afectar a los clientes.
 
+<!--ej-->
+\`\`\`java
+interface Figura { void dibujar(); void mover(int dx, int dy); }     // contrato: no cambia
+
+abstract class FiguraConOrigen implements Figura {                  // detalle de implementación
+    protected int x, y;
+    public void mover(int dx, int dy) { x += dx; y += dy; }          // código común
+}
+class Circulo extends FiguraConOrigen { public void dibujar() { … } }
+class Cuadrado extends FiguraConOrigen { public void dibujar() { … } }
+\`\`\`
+
+Si mañana se cambia \`FiguraConOrigen\` (por ejemplo, se divide en dos clases abstractas o se elimina), los clientes no se enteran, porque solo conocen \`Figura\`.
+
 ## La tabla del examen: interfaces frente a clases abstractas
 
 Cayó tal cual en 2016. Apréndetela:
@@ -511,6 +870,24 @@ Cayó tal cual en 2016. Apréndetela:
 | **Importancia en el paradigma** | Fundamental: es el enlace dinámico, lo que permite eliminar la lógica condicional. Sin ellas no hay polimorfismo. | Comodidad: es un mero «cortar y pegar». Sin ellas el lenguaje seguiría siendo OO. |
 | **Qué hacen con las operaciones de sus ancestros** | Añaden operaciones a las de sus ancestros. | Implementan las de sus ancestros y añaden operaciones de implementaciones parciales (\`protected abstract\`). |
 | **Impacto de sus cambios** | Alto: es un contrato que afecta a varios programadores. | Bajo: la interfaz hace de cortafuegos. |
+
+<!--ej-->
+**La tabla en un ejemplo:**
+
+\`\`\`java
+// INTERFAZ: la pide un cliente (el Dibujo necesita delegar «dibujarse»). Es la raíz.
+interface Figura { void dibujar(); }
+class Dibujo { void pintar(List<Figura> fs) { for (Figura f : fs) f.dibujar(); } }
+
+// CLASE ABSTRACTA: la crea el programador para no repetir código. Cuelga de la interfaz.
+abstract class AbstractFigura implements Figura {
+    public void dibujar() { prepararLienzo(); trazar(); }   // implementa la del ancestro
+    protected abstract void trazar();                        // añade una implementación parcial
+    private void prepararLienzo() { … }
+}
+\`\`\`
+
+Cambiar \`Figura\` obliga a revisar \`Dibujo\` y todas las figuras (impacto alto). Cambiar \`AbstractFigura\` no afecta a \`Dibujo\` (impacto bajo).
 `
   },
   {
@@ -532,6 +909,28 @@ Son los «olores» que indican que algo va mal. Apréndete el nombre y la defini
 | **Complejidad innecesaria** | El diseño tiene elementos que no se usan, por querer **anticipar cambios** que quizá nunca lleguen (sobrediseño). *Do the simplest thing that could possibly work* / YAGNI: *You aren't going to need it*. |
 | **Repetición innecesaria** | Código duplicado («copiar y pegar»). Cada cambio cuesta más y es propenso a errores. |
 | **Opacidad** | Código difícil de entender. Hay que escribirlo para quien lo va a leer: se lee 10 veces más de lo que se escribe (Robert C. Martin). |
+
+<!--ej-->
+**Rigidez y repetición en un mismo ejemplo:** el tipo de envío se comprueba en varios sitios.
+
+\`\`\`java
+class Pedido {
+    double coste() {
+        if (tipoEnvio.equals("normal"))  return 3;
+        if (tipoEnvio.equals("urgente")) return 8;
+        return 0;
+    }
+    int diasEntrega() {
+        if (tipoEnvio.equals("normal"))  return 5;      // el mismo if, repetido
+        if (tipoEnvio.equals("urgente")) return 1;
+        return 0;
+    }
+}
+// Añadir "internacional" obliga a tocar coste(), diasEntrega() y cualquier otro if → rigidez.
+// Olvidar uno de ellos da un fallo en otra parte → fragilidad.
+\`\`\`
+
+Arreglo: un \`interface Envio { double coste(); int diasEntrega(); }\` con una clase por tipo de envío.
 
 ## SOLID
 
@@ -562,6 +961,25 @@ classDiagram
 
 **Ejemplo \`Employee\`**: \`calculatePay()\` (reglas de negocio, cambian a menudo) y \`store()\` (persistencia, puede cambiar el SGBD). Casi nunca van juntas. Con TDD lo verías enseguida: no tiene sentido no poder probar el cálculo del salario hasta tener hecha la base de datos.
 
+<!--ej-->
+\`\`\`java
+// MAL: dos motivos para cambiar (reglas de nómina y base de datos)
+class Employee {
+    double calculatePay() { … }
+    void store() { /* SQL */ }
+}
+
+// BIEN: una responsabilidad por clase
+class Employee {
+    double calculatePay() { … }                // solo cambia si cambian las reglas de pago
+}
+class EmployeeRepository {
+    void store(Employee e) { /* SQL */ }       // solo cambia si cambia la base de datos
+}
+\`\`\`
+
+Ahora \`calculatePay()\` se puede probar sin tener la base de datos hecha.
+
 ### OCP · Principio abierto-cerrado
 
 > **Las clases deben estar abiertas a la extensión pero cerradas a la modificación.**
@@ -584,6 +1002,24 @@ El otro ejemplo es el \`Dibujo\` con una lista de \`Figura\`: añadir una figura
 
 > Es imposible estar cerrado ante *cualquier* cambio. Kent Beck distingue el **diseño ordinario** (lo nuevo encaja en el diseño) del **revolucionario** (la funcionalidad nueva no encaja), que «viola el principio abierto-cerrado casi por definición».
 
+<!--ej-->
+\`\`\`java
+interface Servidor { String atender(String peticion); }
+
+class Cliente {
+    private final Servidor servidor;                     // depende de la interfaz
+    Cliente(Servidor s) { servidor = s; }
+    void trabajar() { System.out.println(servidor.atender("datos")); }
+}
+
+class ServidorLocal  implements Servidor { public String atender(String p) { … } }
+class ServidorRemoto implements Servidor { public String atender(String p) { … } }   // extensión
+
+new Cliente(new ServidorRemoto()).trabajar();   // Cliente no se ha modificado
+\`\`\`
+
+Aquí «servidor» no es un servidor web: es la clase que presta un servicio a otra.
+
 ### LSP · Principio de sustitución de Liskov
 
 > **Los subtipos deben poder sustituir a sus tipos base.**
@@ -592,6 +1028,27 @@ Las funciones que usan referencias a una clase base deben poder usar objetos de 
 
 - Ejemplo clásico: \`Cuadrado extends Rectangulo\`. Si \`setAncho()\` en un cuadrado cambia también el alto, un cliente que espera un rectángulo se rompe.
 - Síntoma: el cliente necesita \`instanceof\` o *downcasts* para tratar a los subtipos. No debería ni saber que existen.
+
+<!--ej-->
+\`\`\`java
+class Rectangulo {
+    protected int ancho, alto;
+    void setAncho(int a) { ancho = a; }
+    void setAlto(int h)  { alto = h; }
+    int area() { return ancho * alto; }
+}
+
+class Cuadrado extends Rectangulo {
+    void setAncho(int a) { ancho = alto = a; }   // cambia el comportamiento heredado
+    void setAlto(int h)  { ancho = alto = h; }
+}
+
+void prueba(Rectangulo r) {
+    r.setAncho(5);
+    r.setAlto(4);
+    assert r.area() == 20;   // con un Cuadrado da 16: el subtipo no sustituye a la base
+}
+\`\`\`
 
 ### ISP · Principio de segregación de interfaces
 
@@ -686,6 +1143,27 @@ Ventajas: mantiene la encapsulación (y suele dar bajo acoplamiento) y reparte e
 
 **Pega**: según el experto, ¿quién guarda una venta en la base de datos? ¡La propia \`Sale\`! Eso daría baja cohesión, acoplamiento con el subsistema de persistencia y código duplicado en todas las clases persistentes. Por eso los principios no se aplican aislados.
 
+<!--ej-->
+\`\`\`java
+class Sale {
+    private List<SalesLineItem> lineas;
+    double getTotal() {                                  // Sale conoce sus líneas
+        double total = 0;
+        for (SalesLineItem l : lineas) total += l.getSubtotal();
+        return total;
+    }
+}
+class SalesLineItem {
+    private int cantidad;
+    private ProductSpecification producto;
+    double getSubtotal() { return cantidad * producto.getPrice(); }   // conoce cantidad y producto
+}
+class ProductSpecification {
+    private double precio;
+    double getPrice() { return precio; }                  // conoce el precio
+}
+\`\`\`
+
 ### Creador
 
 > Asignar a B la responsabilidad de crear objetos A si (cuantas más, mejor): **B contiene A**, **B registra A**, **B usa estrechamente A**, o **B tiene los datos de inicialización de A**.
@@ -693,6 +1171,20 @@ Ventajas: mantiene la encapsulación (y suele dar bajo acoplamiento) y reparte e
 Idea: si B ya está asociada a A, que la cree no añade acoplamiento. Ejemplo: \`Sale.makeLineItem(quantity)\` crea las \`SalesLineItem\`.
 
 > **Opinión del profesor**: el principio es demasiado general («registra» y «usa estrechamente» no están claros). Larman prefiere la clase contenedora, pero para el profesor **la mejor candidata suele ser la que tiene los datos de inicialización**. Para crear objetos en serio, mejor patrones como Factory Method o Abstract Factory.
+
+<!--ej-->
+\`\`\`java
+class Sale {
+    private List<SalesLineItem> lineas = new ArrayList<>();
+
+    // Sale CONTIENE las líneas → Sale las crea
+    SalesLineItem makeLineItem(ProductSpecification p, int cantidad) {
+        SalesLineItem l = new SalesLineItem(p, cantidad);
+        lineas.add(l);
+        return l;
+    }
+}
+\`\`\`
 
 ### Bajo acoplamiento
 
@@ -710,11 +1202,46 @@ Matices importantes:
 - El problema no es el acoplamiento en sí, sino el acoplamiento con **elementos inestables**. Céntrate en lo que realmente puede variar, sin flexibilidad de más.
 - Kent Beck: *el acoplamiento propaga el cambio*. Dos elementos están acoplados respecto a un cambio si cambiar uno obliga a cambiar el otro.
 
+<!--ej-->
+\`\`\`java
+// Más acoplamiento: Register conoce Payment, Sale y la relación entre ellos
+class Register {
+    void makePayment(double cantidad) {
+        Payment p = new Payment(cantidad);
+        sale.addPayment(p);
+    }
+}
+
+// Menos acoplamiento: Register solo habla con Sale; Sale ya conocía Payment
+class Register {
+    void makePayment(double cantidad) { sale.makePayment(cantidad); }
+}
+class Sale {
+    void makePayment(double cantidad) { payment = new Payment(cantidad); }
+}
+\`\`\`
+
 ### Alta cohesión
 
 > Asignar la responsabilidad de forma que la cohesión **permanezca alta**.
 
 La **cohesión** mide cuánto se relacionan las responsabilidades de un elemento. Baja cohesión → la clase hace demasiadas cosas sin relación: difícil de entender, reutilizar y mantener, y siempre afectada por los cambios. La mejor es la **cohesión funcional** (todo contribuye a una única tarea). Beck: la cohesión sirve para **«barrer el acoplamiento a un solo montón»** y limitar su propagación.
+
+<!--ej-->
+\`\`\`java
+// Baja cohesión: hace cosas sin relación
+class GestorTienda {
+    double calcularTotal(Sale s) { … }
+    void enviarEmail(String txt) { … }
+    void guardarEnBD(Object o) { … }
+    void imprimirTicket(Sale s) { … }
+}
+
+// Alta cohesión: cada clase, una tarea
+class Sale        { double getTotal() { … } }
+class Notificador { void enviarEmail(String txt) { … } }
+class Impresora   { void imprimirTicket(Sale s) { … } }
+\`\`\`
 
 ### Suficiente, completa y primitiva (Booch)
 
@@ -724,11 +1251,45 @@ Cualidades de la interfaz de una clase:
 - **Completa**: representa todas las características de la abstracción, para que la pueda usar cualquier cliente. Subjetivo y peligroso.
 - **Primitiva**: cada operación necesita acceder a la representación interna. \`añadir\` es primitiva; \`añadirVarios\` no (se hace con \`añadir\`).
 
+<!--ej-->
+\`\`\`java
+interface Conjunto<T> {
+    void anadir(T e);              // primitiva
+    void eliminar(T e);            // primitiva
+    boolean contiene(T e);         // primitiva
+    // suficiente: sin anadir() no serviría para nada
+}
+
+// anadirVarios NO es primitiva: se construye con anadir
+static <T> void anadirVarios(Conjunto<T> c, List<T> elementos) {
+    for (T e : elementos) c.anadir(e);
+}
+\`\`\`
+
 ### Controlador
 
 > ¿Quién gestiona un evento de entrada al sistema? Una clase que represente **el sistema, un dispositivo o un subsistema** (*controlador de fachada*: \`Register\`, \`POSSystem\`) o **el escenario de caso de uso** (\`ProcessSaleHandler\`).
 
 La ventana (\`SaleJFrame\`) **no** debe llamar a \`makeLineItem\` del dominio; debe delegar en el controlador (\`register.enterItem(id, qty)\`). Así la lógica de negocio no se mete en la presentación.
+
+<!--ej-->
+\`\`\`java
+// La ventana no conoce el dominio: delega el evento en el controlador
+class SaleJFrame extends JFrame {
+    private Register register;                         // controlador de fachada
+    void botonAñadirPulsado() {
+        register.enterItem(idProducto(), cantidad());
+    }
+}
+
+class Register {
+    private Sale sale;
+    void enterItem(String id, int cantidad) {          // aquí empieza la lógica de negocio
+        ProductSpecification p = catalogo.buscar(id);
+        sale.makeLineItem(p, cantidad);
+    }
+}
+\`\`\`
 
 ### Polimorfismo
 
@@ -738,11 +1299,42 @@ Si un programa usa lógica condicional según el tipo, cada variante nueva oblig
 
 > Uncle Bob: la OO escondió el «goto indirecto» detrás del polimorfismo. Su regla **«ONE SWITCH»**: como mucho un \`switch\` por tipo, y solo para crear los objetos polimórficos (en una factoría); el resto del sistema no lo ve.
 
+<!--ej-->
+\`\`\`java
+// SIN polimorfismo: lógica condicional por tipo
+void caer(Jugador j, Casilla c) {
+    switch (c.tipo) {
+        case IMPUESTO: j.pagar(200); break;
+        case CARCEL:   j.irACarcel(); break;
+        case SALIDA:   j.cobrar(200); break;
+    }
+}
+
+// CON polimorfismo: cada tipo hace lo suyo
+interface Casilla { void landedOn(Jugador j); }
+class CasillaImpuesto implements Casilla { public void landedOn(Jugador j) { j.pagar(200); } }
+class CasillaCarcel   implements Casilla { public void landedOn(Jugador j) { j.irACarcel(); } }
+
+casilla.landedOn(jugador);   // ningún switch
+\`\`\`
+
 ### Fabricación pura
 
 > Cuando ningún objeto del dominio puede asumir una responsabilidad sin romper la cohesión o el acoplamiento, **inventa una clase artificial** muy cohesiva.
 
 Ejemplo: \`PersistentStorage\` con \`insert(Object)\` y \`update(Object)\`. No es un concepto del dominio (el dependiente de la tienda no sabe qué es), pero libera a \`Sale\` de la persistencia.
+
+<!--ej-->
+\`\`\`java
+// Clase inventada: no existe en el dominio de la tienda, pero es muy cohesiva
+class PersistentStorage {
+    void insert(Object o) { /* SQL INSERT */ }
+    void update(Object o) { /* SQL UPDATE */ }
+}
+
+class Sale { double getTotal() { … } }          // Sale ya no sabe nada de la base de datos
+storage.insert(sale);
+\`\`\`
 
 ### Indirección
 
@@ -750,11 +1342,41 @@ Ejemplo: \`PersistentStorage\` con \`insert(Object)\` y \`update(Object)\`. No e
 
 *«La mayoría de los problemas en informática se resuelven con otro nivel de indirección»* (David Wheeler).
 
+<!--ej-->
+\`\`\`java
+// Directo: la tienda depende de la API de un banco concreto
+class Tienda { void cobrar(double c) { new BancoSantanderAPI().cargo(c); } }
+
+// Con un intermediario: la tienda solo conoce la pasarela
+interface PasarelaPago { void cobrar(double cantidad); }
+class PasarelaSantander implements PasarelaPago {
+    public void cobrar(double c) { new BancoSantanderAPI().cargo(c); }
+}
+class Tienda {
+    private PasarelaPago pasarela;
+    void cobrar(double c) { pasarela.cobrar(c); }
+}
+\`\`\`
+
 ### Variaciones protegidas
 
 > Identifica los puntos de **variación o inestabilidad previsibles** y crea una **interfaz estable** alrededor de ellos.
 
 Es decir, **encapsular y aislar el concepto que varía**. Mecanismos: el principio abierto-cerrado, la ocultación de la información y el polimorfismo.
+
+<!--ej-->
+\`\`\`java
+// Lo que puede variar: cómo se calculan los impuestos (cambia por país o por ley)
+interface CalculadoraImpuestos { double impuestos(Sale s); }      // interfaz estable
+
+class ImpuestosEspaña   implements CalculadoraImpuestos { … }
+class ImpuestosPortugal implements CalculadoraImpuestos { … }
+
+class Sale {
+    private CalculadoraImpuestos calculadora;   // Sale está protegida frente a ese cambio
+    double total() { return subtotal() + calculadora.impuestos(this); }
+}
+\`\`\`
 `
   },
   {
@@ -769,6 +1391,23 @@ Diseñar software OO es difícil; diseñar software OO **reutilizable** lo es to
 
 Los diseñadores expertos **reutilizan soluciones que les funcionaron antes**: eso es lo que los hace expertos. Los novatos se pierden entre tantas opciones y vuelven a técnicas no OO. Los patrones sirven para **documentar y comunicar esa experiencia**, para no reinventar la rueda en el diseño.
 
+<!--ej-->
+**El novato y el experto ante el mismo problema** («hay que calcular el envío de varias formas»):
+
+\`\`\`java
+// Novato: vuelve a técnicas no OO
+double envio(String tipo, double peso) {
+    if (tipo.equals("normal"))  return peso * 1.0;
+    if (tipo.equals("urgente")) return peso * 2.5;
+    throw new IllegalArgumentException();
+}
+
+// Experto: reconoce el problema y reutiliza una solución que ya le funcionó (Strategy)
+interface TarifaEnvio { double calcular(double peso); }
+class Normal  implements TarifaEnvio { public double calcular(double p) { return p * 1.0; } }
+class Urgente implements TarifaEnvio { public double calcular(double p) { return p * 2.5; } }
+\`\`\`
+
 ## Qué es un patrón
 
 > «Cada patrón describe un problema que se repite una y otra vez en nuestro entorno, y describe el núcleo de la solución a dicho problema, de modo que pueda usarse esta solución millones de veces, aunque siempre de forma ligeramente distinta.» — **Christopher Alexander** (1977)
@@ -778,6 +1417,23 @@ Alexander era **arquitecto** (de edificios). En *A Pattern Language* (1977) reco
 Ejemplo de Alexander, *Window Place*: en una habitación sin un sitio cómodo junto a la ventana, la persona está dividida entre dos **fuerzas**: quiere sentarse cómoda y se siente atraída por la luz. Solución: haz que al menos una ventana sea un «lugar».
 
 Historia en software: Ward Cunningham y Kent Beck (los primeros en aplicarlos), y Erich Gamma y la «Banda de los Cuatro».
+
+<!--ej-->
+**«La misma solución, siempre de forma ligeramente distinta»:** el mismo patrón (Strategy) en dos problemas que no tienen nada que ver.
+
+\`\`\`java
+// 1) Ordenar con distintos criterios
+interface Comparador { int comparar(Alumno a, Alumno b); }
+class PorNota   implements Comparador { … }
+class PorNombre implements Comparador { … }
+
+// 2) Comprimir con distintos algoritmos
+interface Compresor { byte[] comprimir(byte[] datos); }
+class Zip  implements Compresor { … }
+class Gzip implements Compresor { … }
+\`\`\`
+
+Las clases y los nombres cambian; la estructura (un contexto que delega en una interfaz con varias implementaciones) es la misma.
 
 ## Elementos de un patrón
 
@@ -791,6 +1447,27 @@ Historia en software: Ward Cunningham y Kent Beck (los primeros en aplicarlos), 
 
 Un patrón es un **esquema**, no un artefacto implementado para usar tal cual. **No hay dos implementaciones idénticas**: se reconocen la estructura y los roles, pero ajustados a cada problema.
 
+<!--ej-->
+**Contexto, problema y solución en un caso concreto:**
+
+\`\`\`java
+// CONTEXTO: una aplicación con una vista que muestra un modelo de datos.
+// PROBLEMA: cambiar la interfaz gráfica no debe afectar al núcleo (fuerza 1),
+//           pero la vista tiene que enterarse de los cambios del modelo (fuerza 2).
+// SOLUCIÓN (estructura): el modelo solo conoce una interfaz de observador.
+interface ObservadorModelo { void modeloCambiado(); }
+
+class Modelo {
+    private List<ObservadorModelo> observadores = new ArrayList<>();
+    void suscribir(ObservadorModelo o) { observadores.add(o); }
+    void setDato(int d) {
+        dato = d;
+        // SOLUCIÓN (comportamiento): al cambiar, avisa a todos
+        for (ObservadorModelo o : observadores) o.modeloCambiado();
+    }
+}
+\`\`\`
+
 ## Niveles de abstracción
 
 | Nivel | Qué describe | Ejemplo |
@@ -800,6 +1477,28 @@ Un patrón es un **esquema**, no un artefacto implementado para usar tal cual. *
 | **De implementación (modismos, *idioms*)** | Específicos de un lenguaje. Dan un estilo consistente; distinguen a quien domina el lenguaje de quien solo conoce su sintaxis. | Iterar con \`for-each\` en Java |
 
 **MVC**: el **modelo** encapsula el estado y notifica a las vistas sus cambios; la **vista** lo representa y envía los gestos del usuario al controlador; el **controlador** traduce acciones del usuario en cambios del modelo y elige la vista. Internamente usa Observer (vistas observando al modelo), Strategy (controlador como estrategia de la vista) y Composite (vistas anidadas).
+
+<!--ej-->
+**Arquitectónico (MVC), muy simplificado:**
+
+\`\`\`java
+class Modelo      { int valor; void incrementar() { valor++; notificar(); } … }
+class Vista implements ObservadorModelo {
+    public void modeloCambiado() { System.out.println("Valor: " + modelo.valor); }
+}
+class Controlador {
+    void botonPulsado() { modelo.incrementar(); }   // traduce la acción del usuario
+}
+\`\`\`
+
+**De diseño:** cualquiera de los 23 del GoF (Observer está dentro del MVC de arriba).
+
+**Modismo (de implementación), propio de Java:**
+
+\`\`\`java
+for (int i = 0; i < lista.size(); i++) procesar(lista.get(i));   // funciona…
+for (Elemento e : lista) procesar(e);                            // …pero así escribe Java quien lo domina
+\`\`\`
 
 ## Propiedades de los patrones
 
@@ -814,6 +1513,20 @@ Un patrón es un **esquema**, no un artefacto implementado para usar tal cual. *
 - Ayudan a **gestionar la complejidad**.
 
 Un **catálogo** de patrones reduce la **curva de aprendizaje** del diseño: no es para el experto, sino para que el novato adquiera rápido su experiencia.
+
+<!--ej-->
+**El vocabulario común en la práctica:** el nombre del patrón en el código ya explica el diseño.
+
+\`\`\`java
+// «El precio se calcula con un Strategy y el carrito avisa con un Observer»
+class Carrito {
+    private EstrategiaPrecio estrategia;                 // Strategy
+    private List<CarritoListener> listeners;             // Observer
+    …
+}
+\`\`\`
+
+Quien conoce los patrones entiende esta clase sin leer el resto del código.
 
 ## El GoF y las secciones de un patrón
 
@@ -834,6 +1547,21 @@ Un **catálogo** de patrones reduce la **curva de aprendizaje** del diseño: no 
 | **Código de ejemplo** | Fragmentos (en el libro, C++ o Smalltalk). |
 | **Usos conocidos** | Al menos dos sistemas reales de ámbitos distintos. |
 | **Patrones relacionados** | Con cuáles se parece, en qué se diferencia, con cuáles se combina. |
+
+<!--ej-->
+**La sección «Código de ejemplo»** muestra una implementación mínima. En Java, la de Strategy sería:
+
+\`\`\`java
+interface Strategy { int execute(int a, int b); }          // Strategy
+class Suma implements Strategy {                            // ConcreteStrategy
+    public int execute(int a, int b) { return a + b; }
+}
+class Context {                                             // Context
+    private Strategy strategy;
+    Context(Strategy s) { strategy = s; }
+    int ejecutar(int a, int b) { return strategy.execute(a, b); }
+}
+\`\`\`
 
 ## Clasificación de los 23 patrones
 
@@ -857,6 +1585,30 @@ Un **catálogo** de patrones reduce la **curva de aprendizaje** del diseño: no 
 
 Otras relaciones: algunos patrones se usan juntos (Composite con Iterator o Visitor), otros son alternativos (Prototype frente a Factory Method) y otros tienen estructuras parecidas con intenciones distintas (Composite y Decorator).
 
+<!--ej-->
+**Un ejemplo de cada propósito:**
+
+\`\`\`java
+// DE CREACIÓN (Factory Method): cómo se crean los objetos
+abstract class PizzaStore { protected abstract Pizza createPizza(String tipo); }
+
+// ESTRUCTURAL (Composite): cómo se componen
+class Picture implements Graphic { private List<Graphic> hijos; … }
+
+// DE COMPORTAMIENTO (Observer): cómo se comunican
+interface Observer { void update(Subject s); }
+\`\`\`
+
+**Ámbito de clases frente a ámbito de objetos:**
+
+\`\`\`java
+// DE CLASES: se fija en compilación, con herencia
+class NYPizzaStore extends PizzaStore { … }        // la tienda de NY siempre crea pizzas de NY
+
+// DE OBJETOS: se decide en ejecución, con composición
+Aplicacion app = new Aplicacion(new MotifWidgetFactory());   // se puede pasar otra factoría
+\`\`\`
+
 ## Diseñar para el cambio: causas de rediseño
 
 Cada patrón permite que **un aspecto del sistema varíe independientemente** de los demás. Causas típicas de rediseño y patrones que las evitan:
@@ -872,6 +1624,22 @@ Cada patrón permite que **un aspecto del sistema varíe independientemente** de
 | **Extender la funcionalidad mediante herencia** | Composite, Decorator, Observer, Strategy, Bridge, Chain of Responsibility |
 | **No se puede modificar una clase** (no hay código fuente o hay demasiadas subclases) | Adapter, Decorator, Visitor |
 
+<!--ej-->
+**Ejemplo de la primera causa:** crear un objeto especificando su clase.
+
+\`\`\`java
+// Causa de rediseño: el informe queda atado a PDF
+class Informe {
+    void exportar() { Exportador e = new ExportadorPDF(); e.exportar(this); }
+}
+
+// Con una factoría, cambiar de formato no obliga a tocar Informe
+class Informe {
+    private FabricaExportadores fabrica;
+    void exportar() { fabrica.crearExportador().exportar(this); }
+}
+\`\`\`
+
 ## Los dos principios del GoF
 
 ### 1. Favorecer la composición de objetos frente a la herencia de clases
@@ -885,9 +1653,32 @@ Cada patrón permite que **un aspecto del sistema varíe independientemente** de
 
 La **delegación** es la forma de composición que permite combinar comportamientos de forma flexible.
 
+<!--ej-->
+\`\`\`java
+// HERENCIA: el comportamiento queda fijo en compilación
+class PatoDeGoma extends PatoQueNoVuela { … }        // no puede empezar a volar nunca
+
+// COMPOSICIÓN: el comportamiento es un objeto que se cambia en ejecución
+class Pato {
+    private FlyBehaviour vuelo;                        // delegación
+    void setVuelo(FlyBehaviour v) { vuelo = v; }
+    void volar() { vuelo.fly(); }
+}
+pato.setVuelo(new FlyWithRocket());                    // ahora vuela con un cohete
+\`\`\`
+
 ### 2. Programar para una interfaz, no para una implementación
 
 Lo mismo que el DIP: los clientes solo conocen los tipos abstractos, no las clases concretas.
+
+<!--ej-->
+\`\`\`java
+ArrayList<String> nombres = new ArrayList<>();   // para una implementación
+List<String> nombres = new ArrayList<>();        // para una interfaz: luego se puede usar LinkedList
+
+void imprimir(ArrayList<String> l) { … }         // solo acepta ArrayList
+void imprimir(List<String> l) { … }              // acepta cualquier lista
+\`\`\`
 
 ## Cómo elegir un patrón
 
@@ -897,6 +1688,22 @@ Lo mismo que el DIP: los clientes solo conocen los tipos abstractos, no las clas
 4. Estudiar **patrones con propósitos parecidos** (las comparativas al final de cada capítulo del GoF).
 5. Examinar las **causas de rediseño** y ver si tu problema tiene que ver con alguna.
 6. Considerar **qué es lo más probable que cambie** en tu diseño y **encapsular el concepto que varía**.
+
+<!--ej-->
+**Paso 6 en código: encapsular el concepto que varía.** Si lo que cambia a menudo es la forma de notificar al usuario:
+
+\`\`\`java
+// Lo que varía, detrás de una interfaz…
+interface Notificador { void enviar(String msg); }
+class PorEmail implements Notificador { … }
+class PorSMS   implements Notificador { … }
+
+// …y lo estable, usándola sin saber cuál es
+class Pedido {
+    private Notificador notificador;
+    void confirmar() { notificador.enviar("Pedido confirmado"); }
+}
+\`\`\`
 `
   },
   {
@@ -914,6 +1721,31 @@ Una clase \`Duck\` con \`quack()\`, \`swim()\` y \`display()\` abstracto. Piden 
 Con herencia vamos redefiniendo: \`RubberDuck\` hace \`squeak\` y no vuela; \`DecoyDuck\` (de reclamo) ni grazna ni vuela; factorizamos en \`NotFlyingDuck\`; luego aparece un \`SilentDuck\` que vuela… y necesitaríamos herencia múltiple, que Java no tiene. Al final: **explosión de subclases** (\`NotFlyingSqueakingDuck\`, \`FlyingWithAPoleQuackingDuck\`…).
 
 Volar y graznar no son comunes a todas las clases ni específicos de cada una: son **varios comportamientos compartidos** entre clases. Y además van a cambiar (¿y si algunos vuelan en cohete?).
+
+<!--ej-->
+**El problema con herencia, en código:**
+
+\`\`\`java
+abstract class Duck {
+    public void quack() { System.out.println("¡Cuac!"); }
+    public void swim()  { System.out.println("Nado"); }
+    public void fly()   { System.out.println("Vuelo con mis alas"); }   // ← añadido: ¡todos vuelan!
+    public abstract void display();
+}
+
+class RubberDuck extends Duck {
+    public void quack() { System.out.println("¡Chiflido!"); }   // redefinir…
+    public void fly()   { }                                     // …y redefinir
+    public void display() { … }
+}
+class DecoyDuck extends Duck {
+    public void quack() { }                                     // otra vez
+    public void fly()   { }                                     // código repetido con RubberDuck
+    public void display() { … }
+}
+// Y si se factoriza en NotFlyingDuck, SqueakingDuck, NotFlyingSqueakingDuck…
+// aparece la explosión de subclases.
+\`\`\`
 
 ## La solución: sacar fuera lo que varía
 
@@ -951,11 +1783,72 @@ Se han aplicado tres principios:
 2. **Favorecer la composición** frente a la herencia.
 3. **Programar para una interfaz**: \`Duck\` solo conoce \`FlyBehaviour\` y \`QuackBehaviour\`, no quiénes son.
 
+<!--ej-->
+**La solución completa en Java:**
+
+\`\`\`java
+interface QuackBehaviour { void quack(); }
+class Quack     implements QuackBehaviour { public void quack() { System.out.println("¡Cuac!"); } }
+class Squeak    implements QuackBehaviour { public void quack() { System.out.println("¡Chiflido!"); } }
+class Mute      implements QuackBehaviour { public void quack() { } }
+
+interface FlyBehaviour { void fly(); }
+class FlyWithWings implements FlyBehaviour { public void fly() { System.out.println("Vuelo con mis alas"); } }
+class NoFly        implements FlyBehaviour { public void fly() { } }   // «no volar» es otra forma de volar
+
+abstract class Duck {
+    private QuackBehaviour quackBehaviour;
+    private FlyBehaviour flyBehaviour;
+    protected Duck(QuackBehaviour q, FlyBehaviour f) { quackBehaviour = q; flyBehaviour = f; }
+
+    public void quack() { quackBehaviour.quack(); }    // delega
+    public void fly()   { flyBehaviour.fly(); }        // delega
+    public void swim()  { System.out.println("Nado"); }
+    public abstract void display();
+
+    public void setFlyBehaviour(FlyBehaviour f)     { flyBehaviour = f; }
+    public void setQuackBehaviour(QuackBehaviour q) { quackBehaviour = q; }
+}
+
+class MallardDuck extends Duck {
+    public MallardDuck() { super(new Quack(), new FlyWithWings()); }
+    public void display() { System.out.println("Ánade real"); }
+}
+class RubberDuck extends Duck {
+    public RubberDuck() { super(new Squeak(), new NoFly()); }
+    public void display() { System.out.println("Pato de goma"); }
+}
+class DecoyDuck extends Duck {
+    public DecoyDuck() { super(new Mute(), new NoFly()); }
+    public void display() { System.out.println("Pato de reclamo"); }
+}
+\`\`\`
+
+**Uso:**
+
+\`\`\`java
+Duck goma = new RubberDuck();
+goma.quack();                              // ¡Chiflido!
+goma.fly();                                // (nada)
+goma.setFlyBehaviour(() -> System.out.println("¡Vuelo con un cohete!"));
+goma.fly();                                // ¡Vuelo con un cohete!  (nuevo comportamiento sin tocar Duck)
+\`\`\`
+
 ## Ficha del patrón
 
 - **Clasificación**: de comportamiento, de objetos.
 - **Intención**: *define una familia de algoritmos, encapsula cada uno de ellos y los hace intercambiables. Permite que el algoritmo varíe independientemente de los clientes que lo usan.*
 - **También conocido como**: *Policy*.
+
+<!--ej-->
+**La intención en código:** una familia de algoritmos (\`Strategy\`) intercambiables dentro del mismo contexto.
+
+\`\`\`java
+Context c = new Context(new ConcreteStrategyA());
+c.contextInterface();                   // usa A
+c.setStrategy(new ConcreteStrategyB());
+c.contextInterface();                   // mismo contexto, ahora con B
+\`\`\`
 
 ### Motivación
 
@@ -975,6 +1868,27 @@ classDiagram
   note for Composition "traverse()\\nrepair() { compositor.compose() }"
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+interface Compositor {                       // Strategy
+    List<Linea> compose(List<Palabra> texto, int anchoLinea);
+}
+class SimpleCompositor implements Compositor { … }   // línea a línea
+class TeXCompositor    implements Compositor { … }   // por párrafos, como TeX
+class ArrayCompositor  implements Compositor { … }   // número fijo de elementos por línea
+
+class Composition {                          // Context
+    private Compositor compositor;
+    private List<Palabra> texto;
+    Composition(Compositor c) { compositor = c; }
+
+    void repair() {
+        List<Linea> lineas = compositor.compose(texto, 80);   // sin switch por tipo de algoritmo
+        mostrar(lineas);
+    }
+}
+\`\`\`
+
 ### Aplicabilidad
 
 Úsese Strategy cuando:
@@ -984,6 +1898,29 @@ classDiagram
 - Un algoritmo usa **datos que el contexto no debería conocer** (se evita exponer estructuras específicas de cada algoritmo).
 - Los distintos comportamientos aparecen como **múltiples sentencias condicionales**: cada rama pasa a su propia clase.
 - Además (no lo dice el libro, sí el profesor): una clase tiene **dos o más aspectos que varían** (con herencia → explosión de subclases), o se quiere **cambiar el comportamiento en tiempo de ejecución**.
+
+<!--ej-->
+**El caso de las «múltiples sentencias condicionales»:**
+
+\`\`\`java
+// Antes
+double precio(Producto p, String tipoCliente) {
+    switch (tipoCliente) {
+        case "normal":   return p.precio();
+        case "socio":    return p.precio() * 0.9;
+        case "empleado": return p.precio() * 0.7;
+        default: throw new IllegalArgumentException();
+    }
+}
+
+// Después: cada rama es una estrategia
+interface Tarifa { double aplicar(double precio); }
+class TarifaNormal   implements Tarifa { public double aplicar(double p) { return p; } }
+class TarifaSocio    implements Tarifa { public double aplicar(double p) { return p * 0.9; } }
+class TarifaEmpleado implements Tarifa { public double aplicar(double p) { return p * 0.7; } }
+
+double precio(Producto p, Tarifa t) { return t.aplicar(p.precio()); }
+\`\`\`
 
 ### Estructura
 
@@ -1004,11 +1941,41 @@ classDiagram
   note for Context "strategy.algorithmInterface()"
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+interface Strategy { void algorithmInterface(); }
+
+class ConcreteStrategyA implements Strategy { public void algorithmInterface() { /* algoritmo A */ } }
+class ConcreteStrategyB implements Strategy { public void algorithmInterface() { /* algoritmo B */ } }
+
+class Context {
+    private Strategy strategy;
+    public Context(Strategy s) { strategy = s; }
+    public void setStrategy(Strategy s) { strategy = s; }
+    public void contextInterface() { strategy.algorithmInterface(); }
+}
+\`\`\`
+
 ### Participantes
 
 - **Strategy** (\`Compositor\`): declara una interfaz común a todos los algoritmos. El contexto la usa para llamar al algoritmo.
 - **ConcreteStrategy** (\`SimpleCompositor\`, \`TeXCompositor\`, \`ArrayCompositor\`): implementa un algoritmo.
 - **Context** (\`Composition\`): se configura con una estrategia concreta y mantiene una referencia a ella. Puede definir operaciones para que la estrategia acceda a sus datos.
+
+<!--ej-->
+\`\`\`java
+interface Compositor { List<Linea> compose(List<Palabra> t, int ancho); }   // Strategy
+
+class TeXCompositor implements Compositor {                                 // ConcreteStrategy
+    public List<Linea> compose(List<Palabra> t, int ancho) { /* algoritmo de TeX */ }
+}
+
+class Composition {                                                          // Context
+    private Compositor compositor;                                           // referencia a la estrategia
+    public void setCompositor(Compositor c) { compositor = c; }
+    public void repair() { compositor.compose(texto, ancho); }
+}
+\`\`\`
 
 ### Colaboraciones
 
@@ -1028,6 +1995,19 @@ sequenceDiagram
   S-->>Ctx: resultado
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+// 1. El cliente crea la estrategia concreta y se la pasa al contexto
+Composition doc = new Composition(new TeXCompositor());
+
+// 2. Después solo habla con el contexto
+doc.repair();     // el contexto reenvía a compositor.compose(...)
+
+// Las dos formas de pasar la información a la estrategia:
+lineas = compositor.compose(texto, ancho);   // a) el contexto pasa los datos
+lineas = compositor.compose(this);           // b) el contexto se pasa a sí mismo
+\`\`\`
+
 ### Consecuencias
 
 Frente a heredar del contexto para cada comportamiento:
@@ -1042,6 +2022,24 @@ Frente a heredar del contexto para cada comportamiento:
 | **Elimina las sentencias condicionales** (el \`switch\` de \`Composition::Repair()\` pasa a ser \`compositor->Compose()\`). | |
 | Ofrece **varias implementaciones** del mismo comportamiento. | |
 | (Del profesor, clave) **Se pueden añadir estrategias nuevas sin que el contexto se entere: cumple el OCP.** | |
+
+<!--ej-->
+**Ventajas clave en código:**
+
+\`\`\`java
+// Cambio dinámico, en ejecución
+doc.setCompositor(new SimpleCompositor());
+
+// OCP: una estrategia nueva no modifica Composition
+class JustificadoCompositor implements Compositor { … }
+doc.setCompositor(new JustificadoCompositor());
+\`\`\`
+
+**Inconveniente: el cliente tiene que conocer las estrategias para elegir una.**
+
+\`\`\`java
+Composition doc = new Composition(new TeXCompositor());   // el cliente sabe que existe TeXCompositor
+\`\`\`
 
 ### Implementación
 
@@ -1061,9 +2059,44 @@ class Composition {
 }
 \`\`\`
 
+<!--ej-->
+**El contexto se pasa a sí mismo** (la estrategia pide solo lo que necesita):
+
+\`\`\`java
+interface Compositor { List<Linea> compose(Composition c); }
+
+class SimpleCompositor implements Compositor {
+    public List<Linea> compose(Composition c) {
+        int ancho = c.getAnchoLinea();          // la Composition tiene que ofrecer estos métodos
+        List<Palabra> palabras = c.getPalabras();
+        …
+    }
+}
+\`\`\`
+
+**Estrategias sin estado compartidas** (para no crear tantos objetos):
+
+\`\`\`java
+class Tarifas {
+    static final Tarifa NORMAL = new TarifaNormal();   // una sola instancia para todos los contextos
+    static final Tarifa SOCIO  = new TarifaSocio();
+}
+\`\`\`
+
 ### Usos conocidos
 
 Optimizadores de código del sistema RTL, *allocators* de las colecciones de C++ (\`Collection<Item, PoolAllocator>\`), algoritmos de enrutado (\`ShortestPathRouter\`, \`CongestionAwareRouter\`), los comparadores de Java (\`Comparator\`), los \`LayoutManager\` de Swing.
+
+<!--ej-->
+**Un uso conocido en Java: \`Comparator\`.** \`Collections.sort\` es el contexto y el comparador es la estrategia.
+
+\`\`\`java
+List<Alumno> alumnos = …;
+alumnos.sort(Comparator.comparing(Alumno::getNota));      // estrategia: por nota
+alumnos.sort(Comparator.comparing(Alumno::getNombre));    // estrategia: por nombre
+\`\`\`
+
+En Swing, el \`LayoutManager\` de un panel también es una estrategia: \`panel.setLayout(new FlowLayout())\` o \`new BorderLayout()\`.
 
 ## Strategy frente a State (pregunta de examen)
 
@@ -1077,11 +2110,42 @@ Tienen **el mismo diagrama de clases**; se diferencian en todo lo demás:
 | **Transiciones** | Las estrategias son **independientes** entre sí. | Hay **transiciones**: normalmente cada estado decide el siguiente. |
 | **Visibilidad para el cliente** | **El cliente la elige y la configura** (y la cambia en ejecución). | **Transparente**: el cliente no sabe que hay estados. *Probablemente la diferencia más importante.* |
 
+<!--ej-->
+\`\`\`java
+// STRATEGY: un método, el cliente elige, sin transiciones
+interface Ordenacion { void ordenar(int[] v); }
+lista.setOrdenacion(new QuickSort());             // el cliente decide
+
+// STATE: varios métodos (los del contexto), transiciones internas, el cliente no lo ve
+interface EstadoPuerta { void abrir(Puerta p); void cerrar(Puerta p); void bloquear(Puerta p); }
+class Cerrada implements EstadoPuerta {
+    public void abrir(Puerta p)    { p.setEstado(new Abierta()); }     // el estado elige el siguiente
+    public void cerrar(Puerta p)   { /* ya está cerrada */ }
+    public void bloquear(Puerta p) { p.setEstado(new Bloqueada()); }
+}
+puerta.abrir();                                   // el cliente no sabe que hay estados
+\`\`\`
+
 ## Strategy frente a Decorator
 
 - **Intención**: la estrategia **cambia** la funcionalidad existente (otra forma de hacer lo mismo); el decorador **añade** funcionalidad.
 - **Estructura**: la estrategia cambia **«las tripas»** del objeto (el contexto conoce y llama a su estrategia); el decorador cambia **«la piel»** (envuelve al objeto desde fuera y este no sabe nada).
 - En casos concretos pueden ser alternativas: una **lista de estrategias** recorrida por el contexto puede hacer lo mismo que una cadena de decoradores (lo verás en Decorator).
+
+<!--ej-->
+\`\`\`java
+// STRATEGY: cambia «las tripas»; el contexto conoce y llama a su estrategia
+class Texto {
+    private Formateador formato;                  // otra forma de hacer lo mismo
+    String mostrar() { return formato.formatear(contenido); }
+}
+
+// DECORATOR: cambia «la piel»; envuelve al objeto sin que este lo sepa
+class TextoEnNegrita implements Mostrable {
+    private Mostrable envuelto;
+    public String mostrar() { return "<b>" + envuelto.mostrar() + "</b>"; }   // añade algo
+}
+\`\`\`
 `
   },
   {
@@ -1138,6 +2202,41 @@ Ahora la aplicación solo conoce \`Shape\` y la factoría. (Ejemplo de *Agile So
 
 **Variante con método parametrizado** (\`createShape(String type)\`): no hace falta un método por figura, pero hay que añadir una rama, **se pierde la comprobación estática de tipos** y, si los constructores reciben parámetros distintos, se complica.
 
+<!--ej-->
+**La factoría de figuras en código** (un método por producto):
+
+\`\`\`java
+interface ShapeFactory {
+    Shape makeCircle(Point centro, int radio);
+    Shape makeSquare(Point esquina, int lado);
+}
+class ShapeFactoryImpl implements ShapeFactory {
+    public Shape makeCircle(Point c, int r) { return new Circle(c, r); }
+    public Shape makeSquare(Point e, int l) { return new Square(e, l); }
+}
+
+class SomeApp {
+    private ShapeFactory factory;                // solo conoce Shape y la factoría
+    SomeApp(ShapeFactory f) { factory = f; }
+    void dibujar() {
+        Shape s = factory.makeCircle(origen, 150);   // ningún new Circle aquí
+        s.draw();
+    }
+}
+\`\`\`
+
+**Variante parametrizada** (un único método):
+
+\`\`\`java
+Shape make(String tipo) {
+    switch (tipo) {
+        case "circle": return new Circle();
+        case "square": return new Square();
+        default: throw new IllegalArgumentException(tipo);   // un error de tipo solo se ve en ejecución
+    }
+}
+\`\`\`
+
 ### El ejemplo de las pizzas (Head First)
 
 \`orderPizza(type)\` mezcla lo que **cambia** (qué pizzas hay) con lo que **no** (preparar, hornear, cortar, empaquetar). Se saca la creación a una \`SimplePizzaFactory\`:
@@ -1189,6 +2288,20 @@ class NYPizzaStore extends PizzaStore {
 - **Intención**: *define una interfaz para crear un objeto, pero deja que sean las subclases quienes decidan qué clase instanciar. Permite que una clase delegue en sus subclases la creación de objetos.*
 - **También conocido como**: *Virtual Constructor* (constructor «polimórfico»).
 
+<!--ej-->
+**La intención en código:** una interfaz para crear (\`createPizza\`) y las subclases deciden qué clase instanciar.
+
+\`\`\`java
+abstract class PizzaStore {
+    public Pizza orderPizza(String tipo) {
+        Pizza p = createPizza(tipo);               // usa el factory method
+        p.prepare(); p.bake(); p.cut(); p.box();
+        return p;
+    }
+    protected abstract Pizza createPizza(String tipo);   // el factory method
+}
+\`\`\`
+
 ### Motivación
 
 Un framework de editores con dos abstracciones, \`Application\` y \`Document\`. La aplicación sabe **cuándo** crear un documento (Nuevo, Abrir) pero no **de qué tipo**: el framework debe instanciar clases y solo conoce abstracciones.
@@ -1217,10 +2330,51 @@ classDiagram
   note for Application "newDocument():\\ndoc = createDocument()\\ndocs.add(doc)\\ndoc.open()"
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+abstract class Application {                         // Creator: sabe CUÁNDO crear
+    private List<Document> docs = new ArrayList<>();
+    public void newDocument() {
+        Document doc = createDocument();             // pero no QUÉ crear
+        docs.add(doc);
+        doc.open();
+    }
+    protected abstract Document createDocument();    // factory method
+}
+
+class DrawingApplication extends Application {       // ConcreteCreator
+    protected Document createDocument() { return new DrawingDocument(); }
+}
+class TextApplication extends Application {
+    protected Document createDocument() { return new TextDocument(); }
+}
+\`\`\`
+
+El framework (\`Application\`, \`Document\`) se escribe **antes** de que existan \`DrawingDocument\` o \`TextDocument\`.
+
 ### Aplicabilidad
 
 - Una clase **no puede anticipar** la clase de objetos que debe crear.
 - Una clase quiere que **sus subclases especifiquen** los objetos a crear.
+
+<!--ej-->
+**«Una clase no puede anticipar qué objetos crear»:** un framework de juegos crea enemigos sin conocer los del juego concreto.
+
+\`\`\`java
+abstract class Nivel {                                 // en el framework
+    void generarOleada() {
+        for (int i = 0; i < 10; i++) enemigos.add(crearEnemigo());
+    }
+    protected abstract Enemigo crearEnemigo();
+}
+
+class NivelBosque extends Nivel {                      // en el juego
+    protected Enemigo crearEnemigo() { return new Lobo(); }
+}
+class NivelCastillo extends Nivel {
+    protected Enemigo crearEnemigo() { return new Esqueleto(); }
+}
+\`\`\`
 
 ### Estructura y participantes
 
@@ -1250,6 +2404,24 @@ classDiagram
 - **ConcreteCreator** (\`MyApplication\`): redefine el método para devolver un \`ConcreteProduct\`.
 
 **Colaboraciones**: el creador se apoya en sus subclases para que el método de fabricación devuelva el objeto adecuado.
+
+<!--ej-->
+\`\`\`java
+interface Product { void usar(); }                              // Product (Document)
+class ConcreteProduct implements Product { public void usar() { … } }   // ConcreteProduct (MyDocument)
+
+abstract class Creator {                                        // Creator (Application)
+    public void anOperation() {
+        Product p = factoryMethod();                            // lo llama para crear el producto
+        p.usar();
+    }
+    protected abstract Product factoryMethod();
+}
+
+class ConcreteCreator extends Creator {                         // ConcreteCreator (MyApplication)
+    protected Product factoryMethod() { return new ConcreteProduct(); }
+}
+\`\`\`
 
 ### Consecuencias
 
@@ -1281,12 +2453,77 @@ classDiagram
   Star ..> StarManipulator : crea
 \`\`\`
 
+<!--ej-->
+**Gancho (*hook*): implementación por defecto que las subclases pueden redefinir.**
+
+\`\`\`java
+class Document {
+    protected FileDialog createFileDialog() { return new FileDialog(); }   // por defecto
+}
+class ImageDocument extends Document {
+    protected FileDialog createFileDialog() { return new ImageFileDialog(); }  // con vista previa
+}
+\`\`\`
+
+**Jerarquías paralelas:** cada figura sabe qué manipulador le corresponde.
+
+\`\`\`java
+interface Figure { Manipulator createManipulator(); }
+class LineFigure implements Figure {
+    public Manipulator createManipulator() { return new LineManipulator(this); }
+}
+class TextFigure implements Figure {
+    public Manipulator createManipulator() { return new TextManipulator(this); }
+}
+
+Manipulator m = figuraSeleccionada.createManipulator();   // la herramienta no sabe de qué tipo es
+\`\`\`
+
 ### Implementación
 
 - **Dos variantes**: (1) \`Creator\` abstracto sin implementación del método; (2) \`Creator\` concreto con una implementación por defecto.
 - **Métodos de fabricación parametrizados**: un parámetro indica qué producto crear.
 - **Aprovechar el lenguaje**: en Smalltalk un método puede devolver la *clase* a instanciar (\`self documentClass new\`); en Java, con reflexión, si todos los productos tienen el mismo constructor.
 - **Convenios de nombrado**: \`DoMakeClass()\` en MacApp; en Java, \`createX\`, \`newX\`, \`valueOf\`, \`getInstance\`, \`newInstance\`, \`EnumSet.of(…)\`.
+
+<!--ej-->
+**Variante con implementación por defecto** (el creador no es abstracto):
+
+\`\`\`java
+class Application {
+    protected Document createDocument() { return new TextDocument(); }   // por defecto
+}
+\`\`\`
+
+**Factory method parametrizado:**
+
+\`\`\`java
+class Creator {
+    protected Product create(String id) {
+        if (id.equals("MINE"))  return new MyProduct();
+        if (id.equals("YOURS")) return new YourProduct();
+        return null;
+    }
+}
+class MyCreator extends Creator {
+    protected Product create(String id) {
+        if (id.equals("YOURS")) return new MyProduct();   // cambia un producto…
+        if (id.equals("THEIRS")) return new TheirProduct(); // …y añade otro
+        return super.create(id);                          // el resto, como el padre
+    }
+}
+\`\`\`
+
+**Con reflexión en Java** (si todos los productos tienen constructor sin parámetros):
+
+\`\`\`java
+class Application {
+    private Class<? extends Document> documentClass;
+    Document createDocument() throws ReflectiveOperationException {
+        return documentClass.getDeclaredConstructor().newInstance();
+    }
+}
+\`\`\`
 
 ### Ejemplo del proyecto fin de carrera del profesor (SmallScript)
 
@@ -1317,6 +2554,17 @@ instance = theClass.newInstance();   // sea cual sea la clase
 - **Clasificación**: de creación, de objetos.
 - **Intención**: *proporciona una interfaz para crear familias de objetos relacionados o que dependen entre sí, sin especificar sus clases concretas.*
 - **También conocido como**: *Kit*.
+
+<!--ej-->
+**La intención en código:** una interfaz para crear una familia entera sin nombrar ninguna clase concreta.
+
+\`\`\`java
+interface WidgetFactory {
+    Window    createWindow();
+    ScrollBar createScrollBar();
+    Button    createButton();
+}
+\`\`\`
 
 ### Motivación
 
@@ -1353,12 +2601,47 @@ classDiagram
 
 Solo por usar el patrón ya se garantiza que una barra de Motif solo se use con una ventana de Motif: **familias de objetos relacionados**.
 
+<!--ej-->
+\`\`\`java
+class MotifWidgetFactory implements WidgetFactory {
+    public Window    createWindow()    { return new MotifWindow(); }
+    public ScrollBar createScrollBar() { return new MotifScrollBar(); }
+    public Button    createButton()    { return new MotifButton(); }
+}
+class PMWidgetFactory implements WidgetFactory {
+    public Window    createWindow()    { return new PMWindow(); }
+    public ScrollBar createScrollBar() { return new PMScrollBar(); }
+    public Button    createButton()    { return new PMButton(); }
+}
+
+class Editor {                                   // cliente: solo conoce interfaces
+    Editor(WidgetFactory f) {
+        Window w = f.createWindow();
+        w.add(f.createScrollBar());              // seguro que es de la misma familia que la ventana
+        w.add(f.createButton());
+    }
+}
+
+new Editor(new MotifWidgetFactory());            // todo Motif
+new Editor(new PMWidgetFactory());               // todo Presentation Manager
+\`\`\`
+
 ### Aplicabilidad
 
 - Un sistema debe ser **independiente de cómo se crean, componen y representan sus productos**.
 - Un sistema debe **configurarse con una de varias familias** de productos.
 - Una familia de productos está pensada para **usarse junta** y hay que imponer esa restricción.
 - Se quiere ofrecer una biblioteca de productos **revelando solo sus interfaces**.
+
+<!--ej-->
+**«Configurar el sistema con una de varias familias»:** la familia se elige una sola vez, al arrancar.
+
+\`\`\`java
+WidgetFactory fabrica = System.getProperty("os.name").startsWith("Windows")
+        ? new WindowsWidgetFactory()
+        : new LinuxWidgetFactory();
+Aplicacion app = new Aplicacion(fabrica);     // el resto del programa no vuelve a preguntar
+\`\`\`
 
 ### Participantes
 
@@ -1370,6 +2653,19 @@ Solo por usar el patrón ya se garantiza que una barra de Motif solo se use con 
 
 **Colaboraciones**: normalmente hay **una única fábrica concreta** en ejecución; para otra familia, otra fábrica. La fábrica abstracta delega la creación en sus subclases.
 
+<!--ej-->
+\`\`\`java
+interface WidgetFactory { Window createWindow(); ScrollBar createScrollBar(); }   // AbstractFactory
+class MotifWidgetFactory implements WidgetFactory { … }                           // ConcreteFactory
+
+interface Window { void dibujar(); }                                              // AbstractProduct
+class MotifWindow implements Window { public void dibujar() { … } }               // ConcreteProduct
+
+class Client {                                                                    // Client
+    Client(WidgetFactory f) { Window w = f.createWindow(); w.dibujar(); }
+}
+\`\`\`
+
 ### Consecuencias
 
 | Ventajas | Inconvenientes |
@@ -1377,6 +2673,20 @@ Solo por usar el patrón ya se garantiza que una barra de Motif solo se use con 
 | **Aísla las clases concretas**: sus nombres solo aparecen dentro de las fábricas. | **Difícil añadir nuevos tipos de producto**: hay que cambiar la interfaz \`AbstractFactory\` y todas sus implementaciones. |
 | **Cambiar de familia es fácil**: la fábrica concreta aparece una sola vez, al crearla. | |
 | **Consistencia entre productos**: no se pueden mezclar familias. | |
+
+<!--ej-->
+**El inconveniente en código:** añadir un tipo de producto nuevo (por ejemplo, un menú) obliga a cambiar la interfaz y **todas** las fábricas.
+
+\`\`\`java
+interface WidgetFactory {
+    Window createWindow();
+    ScrollBar createScrollBar();
+    Menu createMenu();                 // ← nuevo
+}
+class MotifWidgetFactory implements WidgetFactory { … public Menu createMenu() { return new MotifMenu(); } }
+class PMWidgetFactory    implements WidgetFactory { … public Menu createMenu() { return new PMMenu(); } }
+// …y así con cada familia que exista
+\`\`\`
 
 ### Implementación
 
@@ -1393,6 +2703,16 @@ DbCommand command = factory.CreateCommand();
 DbParameter parameter = factory.CreateParameter();
 \`\`\`
 
+<!--ej-->
+**Fábrica extensible con una sola operación** (más flexible, menos segura):
+
+\`\`\`java
+interface WidgetFactory { Widget make(String tipo); }
+
+Widget w = fabrica.make("scrollbar");
+ScrollBar sb = (ScrollBar) w;           // hay que hacer un cast: el compilador ya no lo comprueba
+\`\`\`
+
 ## Comparativa (Kerievsky)
 
 | | Qué es | Quién decide la clase concreta |
@@ -1401,11 +2721,51 @@ DbParameter parameter = factory.CreateParameter();
 | **Factory Method** | Un método (normalmente protegido) en una clase que también hace otras cosas. | Las **subclases** del creador (herencia). |
 | **Abstract Factory** | Un objeto cuya única responsabilidad es crear **una familia** de productos. | La **fábrica concreta** con la que se configura el cliente (composición). |
 
+<!--ej-->
+**Las tres, una al lado de otra:**
+
+\`\`\`java
+// FACTORÍA SIMPLE: decide la propia factoría
+Pizza p = new SimplePizzaFactory().createPizza("cheese");
+
+// FACTORY METHOD: decide la subclase del creador (herencia)
+PizzaStore tienda = new NYPizzaStore();
+Pizza p = tienda.orderPizza("cheese");        // dentro llama a createPizza()
+
+// ABSTRACT FACTORY: decide la fábrica con la que se configura el cliente (composición)
+PizzaIngredientFactory ing = new NYPizzaIngredientFactory();
+Pizza p = new CheesePizza(ing);               // la pizza pide masa, salsa y queso a la fábrica
+\`\`\`
+
 ## Refactorizaciones de *Refactoring to Patterns*
 
 - **Encapsulate Classes with Factory**: los clientes instancian directamente clases de un paquete que implementan una interfaz común → constructores no públicos y métodos de creación (\`AttributeDescriptor.forBoolean(…)\`). Ejemplo en la API: **\`EnumSet\`** solo tiene métodos estáticos y devuelve \`RegularEnumSet\` (≤ 64 elementos, un \`long\`) o \`JumboEnumSet\` (un array), invisibles para el cliente.
 - **Replace Constructors with Creation Methods**: muchos constructores y no se sabe cuál usar → métodos de creación con nombres que revelan la intención (\`Loan.createTermLoan\`, \`createRevolver\`, \`createRCTL\`). Ejemplo en Java: \`BigInteger.probablePrime(int, Random)\` frente al constructor \`BigInteger(int, int, Random)\`.
 - **Move Creation Knowledge to Factory**: la lógica de creación está repartida → llevarla a una clase factoría (\`LoanCreator\`).
+
+<!--ej-->
+**Replace Constructors with Creation Methods:**
+
+\`\`\`java
+// Antes: ¿qué constructor crea cada tipo de préstamo?
+new Loan(compromiso, riesgo, vencimiento);
+new Loan(compromiso, riesgo, vencimiento, expiracion);
+
+// Después: el nombre dice lo que se crea
+Loan.createTermLoan(compromiso, riesgo, vencimiento);
+Loan.createRevolver(compromiso, riesgo, expiracion);
+\`\`\`
+
+**Encapsulate Classes with Factory** (como hace \`EnumSet\`):
+
+\`\`\`java
+public abstract class EnumSet<E> {
+    public static <E extends Enum<E>> EnumSet<E> noneOf(Class<E> tipo) {
+        return tamaño(tipo) <= 64 ? new RegularEnumSet<>(tipo) : new JumboEnumSet<>(tipo);
+    }
+}
+EnumSet<Dia> dias = EnumSet.noneOf(Dia.class);   // el cliente nunca ve RegularEnumSet ni JumboEnumSet
+\`\`\`
 `
   },
   {
@@ -1418,6 +2778,19 @@ DbParameter parameter = factory.CreateParameter();
 
 - **Clasificación**: estructural, de objetos.
 - **Intención**: *compone objetos en estructuras de árbol para representar jerarquías de todo-parte, de modo que los clientes puedan tratar de manera uniforme a los objetos individuales y a los compuestos.*
+
+<!--ej-->
+**En código, la idea en tres líneas:** hoja y grupo implementan la misma interfaz, y el grupo reenvía la operación a sus hijos.
+
+\`\`\`java
+interface Graphic { void draw(); }                       // Component
+class Line implements Graphic { public void draw() { /* dibuja la línea */ } }   // Leaf
+class Picture implements Graphic {                        // Composite
+    private List<Graphic> graphics = new ArrayList<>();
+    public void add(Graphic g) { graphics.add(g); }
+    public void draw() { for (Graphic g : graphics) g.draw(); }
+}
+\`\`\`
 
 ## Motivación
 
@@ -1446,10 +2819,48 @@ classDiagram
 
 Un \`Picture\` **es** un \`Graphic\` (se puede meter en otro \`Picture\`) y **contiene** \`Graphic\`. Esa doble relación (hereda de y agrega a la misma interfaz) es la firma del patrón.
 
+<!--ej-->
+**Sin el patrón**, el cliente tiene que distinguir cada caso y recorrer él mismo los grupos:
+
+\`\`\`java
+void dibujarTodo(List<Object> elementos) {
+    for (Object o : elementos) {
+        if (o instanceof Line)           ((Line) o).draw();
+        else if (o instanceof Rectangle) ((Rectangle) o).draw();
+        else if (o instanceof Picture)   dibujarTodo(((Picture) o).getElementos()); // recursión a mano
+    }
+}
+\`\`\`
+
+Cada nuevo tipo de elemento obliga a añadir otro \`if\` aquí y en cualquier otro sitio que recorra el dibujo.
+
 ## Aplicabilidad
 
 - Queremos representar **jerarquías de parte-todo**.
 - Queremos que los clientes **traten igual** a los objetos individuales y a los compuestos.
+
+<!--ej-->
+Ejemplo típico de jerarquía parte-todo: **carpetas y archivos**. El tamaño de una carpeta es la suma del de sus hijos, y el cliente pide el tamaño igual a un archivo que a una carpeta.
+
+\`\`\`java
+interface Elemento { long tamaño(); }
+
+class Archivo implements Elemento {
+    private long bytes;
+    Archivo(long bytes) { this.bytes = bytes; }
+    public long tamaño() { return bytes; }
+}
+
+class Carpeta implements Elemento {
+    private List<Elemento> hijos = new ArrayList<>();
+    public void add(Elemento e) { hijos.add(e); }
+    public long tamaño() {
+        long total = 0;
+        for (Elemento e : hijos) total += e.tamaño();   // hoja o carpeta, da igual
+        return total;
+    }
+}
+\`\`\`
 
 ## Estructura
 
@@ -1480,12 +2891,62 @@ classDiagram
 
 En el GoF, \`add\`, \`remove\` y \`getChild\` aparecen también en \`Component\`.
 
+<!--ej-->
+La estructura traducida a Java (versión del profesor, con \`add\`/\`remove\` solo en el compuesto):
+
+\`\`\`java
+interface Component {
+    void operation();
+}
+
+class Leaf implements Component {
+    public void operation() { /* trabajo de la hoja */ }
+}
+
+class Composite implements Component {
+    private List<Component> children = new ArrayList<>();
+
+    public void add(Component c)       { children.add(c); }
+    public void remove(Component c)    { children.remove(c); }
+    public Component getChild(int i)   { return children.get(i); }
+
+    public void operation() {
+        for (Component c : children) c.operation();
+    }
+}
+\`\`\`
+
 ## Participantes
 
 - **Component** (\`Graphic\`): interfaz común de todos los objetos de la estructura. Según el libro también declara las operaciones para acceder a los hijos (y opcionalmente al padre).
 - **Leaf** (\`Line\`, \`Rectangle\`, \`Text\`): objetos hoja; no tienen hijos. Definen el comportamiento de los elementos primitivos.
 - **Composite** (\`Picture\`): comportamiento de los componentes con hijos; guarda sus hijos e implementa las operaciones relacionadas con ellos.
 - **Client**: manipula los objetos a través de la interfaz \`Component\`.
+
+<!--ej-->
+\`\`\`java
+interface Graphic { void draw(); }                 // Component
+
+class Line implements Graphic {                    // Leaf
+    public void draw() { System.out.println("línea"); }
+}
+class Text implements Graphic {                    // Leaf
+    private String texto;
+    Text(String t) { texto = t; }
+    public void draw() { System.out.println("texto: " + texto); }
+}
+
+class Picture implements Graphic {                 // Composite
+    private List<Graphic> graphics = new ArrayList<>();
+    public void add(Graphic g)    { graphics.add(g); }
+    public void remove(Graphic g) { graphics.remove(g); }
+    public void draw() { for (Graphic g : graphics) g.draw(); }
+}
+
+class Editor {                                     // Client: solo conoce Graphic
+    void imprimir(Graphic g) { g.draw(); }
+}
+\`\`\`
 
 ## Colaboraciones
 
@@ -1504,6 +2965,32 @@ sequenceDiagram
   Q->>R: draw()
 \`\`\`
 
+<!--ej-->
+El código que produce el diagrama de secuencia anterior:
+
+\`\`\`java
+Picture otra = new Picture();
+otra.add(new Rectangle());
+
+Picture dibujo = new Picture();
+dibujo.add(new Line());
+dibujo.add(otra);              // un compuesto dentro de otro
+
+dibujo.draw();
+// dibujo.draw() → line.draw()
+//               → otra.draw() → rectangle.draw()
+\`\`\`
+
+Un compuesto también puede **hacer algo antes o después** de reenviar:
+
+\`\`\`java
+public void draw() {
+    System.out.println("<grupo>");
+    for (Graphic g : graphics) g.draw();
+    System.out.println("</grupo>");
+}
+\`\`\`
+
 ## Consecuencias
 
 - **Define jerarquías** de objetos primitivos y compuestos, recursivamente. Donde el cliente espera un primitivo puede recibir un compuesto sin darse cuenta.
@@ -1511,6 +2998,29 @@ sequenceDiagram
 - **Facilita añadir nuevos tipos de componentes**: funcionan solos con las estructuras y clientes existentes (OCP).
 - **Posible desventaja (según el libro)**: el diseño puede quedar **demasiado general**. Es difícil restringir qué componentes admite un compuesto y habría que comprobarlo en ejecución.
   > ¿Seguro? Para el profesor, eso solo pasa si los componentes se añaden dinámicamente. Si se sabe a priori o se puede cambiar el diseño, suele bastar con introducir nuevos tipos.
+
+<!--ej-->
+**Añadir un tipo nuevo no toca nada de lo que ya existe (OCP):**
+
+\`\`\`java
+class Circle implements Graphic {
+    public void draw() { System.out.println("círculo"); }
+}
+
+dibujo.add(new Circle());   // Picture, Editor y el resto del código siguen igual
+\`\`\`
+
+**La desventaja (restringir hijos) solo se puede comprobar en ejecución:**
+
+\`\`\`java
+class Menu implements ElementoMenu {
+    public void add(ElementoMenu e) {
+        if (e instanceof Menu && profundidad() > 2)       // regla que el tipo no expresa
+            throw new IllegalArgumentException("Demasiados niveles");
+        hijos.add(e);
+    }
+}
+\`\`\`
 
 ## Implementación
 
@@ -1525,10 +3035,78 @@ sequenceDiagram
 | Pierde seguridad: un cliente puede intentar añadir hijos a una hoja (habrá que lanzar una excepción o no hacer nada). | Pierde transparencia: hojas y compuestos tienen interfaces distintas. |
 | Es lo que **prioriza el GoF**. | Es lo que **prefiere el profesor** normalmente. |
 
+<!--ej-->
+**Referencia al padre:**
+
+\`\`\`java
+abstract class Graphic {
+    private Picture parent;
+    Picture getParent()        { return parent; }
+    void setParent(Picture p)  { parent = p; }
+    abstract void draw();
+}
+// en Picture.add(g): graphics.add(g); g.setParent(this);
+\`\`\`
+
+**Opción transparencia (GoF): \`add\` en \`Component\`.** El cliente trata todo igual, pero se puede llamar a \`add\` sobre una hoja:
+
+\`\`\`java
+abstract class Graphic {
+    public abstract void draw();
+    public void add(Graphic g) { throw new UnsupportedOperationException(); }
+}
+class Line extends Graphic { public void draw() { … } }   // hereda el add que falla
+
+Graphic g = new Line();
+g.add(new Text("hola"));   // compila, pero falla en ejecución
+\`\`\`
+
+**Opción seguridad (profesor): \`add\` solo en \`Composite\`.**
+
+\`\`\`java
+interface Graphic { void draw(); }
+class Picture implements Graphic { public void add(Graphic g) { … } … }
+
+Graphic g = new Line();
+g.add(new Text("hola"));   // ERROR DE COMPILACIÓN: Graphic no tiene add
+Picture p = new Picture();
+p.add(new Text("hola"));   // correcto: para añadir hay que saber que es un Picture
+\`\`\`
+
 ## Patrones relacionados
 
 - **Decorator**: estructura parecida, propósito distinto. El decorador **añade responsabilidades a un objeto**; el compuesto **ensambla objetos** para representar jerarquías y aplica la misma operación a cada uno. Un decorador sería como un compuesto «degenerado» de un solo hijo, pero no está pensado para componer.
 - **Iterator** y **Visitor**: para recorrer la estructura o aplicarle operaciones.
+
+<!--ej-->
+**Composite frente a Decorator en código:** misma forma (implementan la interfaz y contienen objetos de ella), distinto propósito.
+
+\`\`\`java
+// Composite: MUCHOS hijos, aplica la operación a todos
+class Picture implements Graphic {
+    private List<Graphic> graphics;
+    public void draw() { for (Graphic g : graphics) g.draw(); }
+}
+
+// Decorator: UN solo componente, le AÑADE algo
+class ConBorde implements Graphic {
+    private Graphic componente;
+    ConBorde(Graphic c) { componente = c; }
+    public void draw() { componente.draw(); dibujarBorde(); }
+}
+\`\`\`
+
+**Con Visitor**, para añadir operaciones sobre el árbol sin tocar sus clases:
+
+\`\`\`java
+interface Graphic { void draw(); void accept(GraphicVisitor v); }
+class Picture implements Graphic {
+    public void accept(GraphicVisitor v) {
+        v.visitPicture(this);
+        for (Graphic g : graphics) g.accept(v);
+    }
+}
+\`\`\`
 `
   },
   {
@@ -1542,6 +3120,16 @@ sequenceDiagram
 - **Clasificación**: de comportamiento, de objetos.
 - **Intención**: *permite a un objeto alterar su comportamiento cuando cambia su estado interno. Parecerá como si el objeto hubiera cambiado su clase.*
 - **También conocido como**: *Objects for States* (estados como objetos).
+
+<!--ej-->
+**«Como si el objeto cambiara de clase»:**
+
+\`\`\`java
+TCPConnection c = new TCPConnection();   // estado inicial: cerrada
+c.open();       // se comporta como una conexión cerrada que se abre
+c.open();       // ahora responde como una conexión ya establecida (otro comportamiento)
+// c sigue siendo el mismo objeto de la misma clase; lo que ha cambiado es su objeto estado
+\`\`\`
 
 ## Motivación
 
@@ -1569,10 +3157,49 @@ classDiagram
   note for TCPConnection "open(): state.open(this)"
 \`\`\`
 
+<!--ej-->
+**Sin el patrón:** cada operación repite el mismo \`switch\` sobre el estado.
+
+\`\`\`java
+class TCPConnection {
+    private static final int CLOSED = 0, LISTEN = 1, ESTABLISHED = 2;
+    private int estado = CLOSED;
+
+    void open() {
+        switch (estado) {
+            case CLOSED:      enviarSYN(); estado = ESTABLISHED; break;
+            case LISTEN:      /* error */ break;
+            case ESTABLISHED: /* ya abierta */ break;
+        }
+    }
+    void close() {
+        switch (estado) {                       // el mismo switch, otra vez
+            case CLOSED:      break;
+            case LISTEN:      estado = CLOSED; break;
+            case ESTABLISHED: enviarFIN(); estado = CLOSED; break;
+        }
+    }
+    void acknowledge() { switch (estado) { … } } // y otra
+}
+\`\`\`
+
 ## Aplicabilidad
 
 - El comportamiento de un objeto **depende de su estado**, y este **cambia en ejecución**.
 - Las operaciones tienen **grandes sentencias condicionales** sobre el estado (normalmente constantes), a menudo **repetidas en varias operaciones**. El patrón mueve cada rama a su propia clase y convierte el estado en un objeto de pleno derecho.
+
+<!--ej-->
+**Señal típica:** constantes de estado y el mismo \`if\`/\`switch\` en varios métodos.
+
+\`\`\`java
+class Reproductor {
+    private String estado = "PARADO";
+    void play()  { if (estado.equals("PARADO")) … else if (estado.equals("PAUSA")) … }
+    void pause() { if (estado.equals("PARADO")) … else if (estado.equals("REPRODUCIENDO")) … }
+    void stop()  { if (estado.equals("PAUSA")) … else if (estado.equals("REPRODUCIENDO")) … }
+}
+// → candidato claro a State: Parado, Reproduciendo y EnPausa como clases
+\`\`\`
 
 ## Estructura
 
@@ -1600,11 +3227,66 @@ classDiagram
   note for Context "request1(): state.request1(this)\\n(otras operaciones no dependen del estado)"
 \`\`\`
 
+<!--ej-->
+**La versión del profesor en Java** (varias operaciones, misma signatura que el contexto, recibiendo el contexto):
+
+\`\`\`java
+interface State {
+    void open(Context c);
+    void close(Context c);
+    void acknowledge(Context c);
+}
+
+class Context {
+    private State state = new ConcreteStateA();
+    void setState(State s) { state = s; }
+
+    public void open()        { state.open(this); }        // delega
+    public void close()       { state.close(this); }
+    public void acknowledge() { state.acknowledge(this); }
+}
+
+class ConcreteStateA implements State {
+    public void open(Context c)        { …; c.setState(new ConcreteStateB()); }
+    public void close(Context c)       { … }
+    public void acknowledge(Context c) { … }
+}
+\`\`\`
+
 ## Participantes
 
 - **Context** (\`TCPConnection\`): la interfaz que interesa a los clientes. Mantiene una referencia al estado concreto actual.
 - **State** (\`TCPState\`): interfaz que encapsula el comportamiento asociado a un estado del contexto.
 - **ConcreteState** (\`TCPEstablished\`, \`TCPListen\`, \`TCPClosed\`): implementa ese comportamiento para su estado.
+
+<!--ej-->
+\`\`\`java
+interface TCPState {                                  // State
+    void open(TCPConnection c);
+    void close(TCPConnection c);
+    void acknowledge(TCPConnection c);
+}
+
+class TCPClosed implements TCPState {                 // ConcreteState
+    public void open(TCPConnection c)  { c.enviarSYN(); c.setState(new TCPEstablished()); }
+    public void close(TCPConnection c) { /* ya está cerrada */ }
+    public void acknowledge(TCPConnection c) { /* error */ }
+}
+class TCPEstablished implements TCPState {            // ConcreteState
+    public void open(TCPConnection c)  { /* ya está abierta */ }
+    public void close(TCPConnection c) { c.enviarFIN(); c.setState(new TCPClosed()); }
+    public void acknowledge(TCPConnection c) { c.enviarACK(); }
+}
+
+class TCPConnection {                                 // Context
+    private TCPState state = new TCPClosed();
+    void setState(TCPState s) { state = s; }
+    public void open()        { state.open(this); }
+    public void close()       { state.close(this); }
+    public void acknowledge() { state.acknowledge(this); }
+    void enviarSYN() { … } void enviarFIN() { … } void enviarACK() { … }
+}
+\`\`\`
 
 ## Colaboraciones
 
@@ -1626,12 +3308,43 @@ sequenceDiagram
   E2->>C: setState(TCPClosed)
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+TCPConnection conexion = new TCPConnection();   // el cliente solo conoce el contexto
+conexion.open();          // TCPClosed.open(conexion)       → pasa a TCPEstablished
+conexion.acknowledge();   // TCPEstablished.acknowledge(...)
+conexion.close();         // TCPEstablished.close(conexion) → pasa a TCPClosed
+// El cliente nunca ha visto TCPClosed ni TCPEstablished: el patrón es transparente.
+\`\`\`
+
 ## Consecuencias
 
 - **Localiza el comportamiento específico de cada estado y lo aísla en un objeto**. Añadir estados y transiciones es fácil (definiendo subclases), en vez de tener condicionales dispersos por varias operaciones. (*No siempre es tan fácil*: ver implementación.)
 - **Inconveniente**: reparte el comportamiento en varias clases; hay **más clases** y es menos compacto. Compensa si hay muchos estados (o pueden aparecer nuevos).
 - **Hace explícitas las transiciones**: cada estado es un objeto, lo que da estructura al código y deja clara su intención.
 - Los estados **pueden compartirse** (si no tienen estado propio, como *singletons*).
+
+<!--ej-->
+**Añadir un estado = añadir una clase** (y las transiciones que lleguen a él):
+
+\`\`\`java
+class TCPListen implements TCPState {
+    public void open(TCPConnection c)  { /* error: ya escucha */ }
+    public void close(TCPConnection c) { c.setState(new TCPClosed()); }
+    public void acknowledge(TCPConnection c) { c.enviarSYNACK(); c.setState(new TCPEstablished()); }
+}
+\`\`\`
+
+**Estados compartidos** (no guardan datos propios, así que basta una instancia):
+
+\`\`\`java
+class TCPClosed implements TCPState {
+    static final TCPClosed INSTANCIA = new TCPClosed();
+    private TCPClosed() { }
+    …
+}
+c.setState(TCPClosed.INSTANCIA);
+\`\`\`
 
 ## Implementación
 
@@ -1642,25 +3355,134 @@ El patrón no lo dice.
 - Si el criterio es fijo, **el propio contexto**.
 - Normalmente es más flexible que **cada estado decida su sucesor** y cuándo. Hace falta una operación en el contexto para cambiar el estado (\`setState\`). **Pega**: cada estado concreto conoce al menos a otro, lo que crea dependencias de implementación entre ellos.
 
+<!--ej-->
+\`\`\`java
+// a) Las define el CONTEXTO (criterio fijo)
+class Semaforo {
+    private EstadoSemaforo estado = Rojo.I;
+    void avanzar() {
+        if (estado == Rojo.I)          estado = Verde.I;
+        else if (estado == Verde.I)    estado = Ambar.I;
+        else                           estado = Rojo.I;
+    }
+}
+
+// b) Las define CADA ESTADO (más flexible; los estados se conocen entre sí)
+class Rojo implements EstadoSemaforo {
+    public void avanzar(Semaforo s) { s.setEstado(Verde.I); }
+}
+class Verde implements EstadoSemaforo {
+    public void avanzar(Semaforo s) { s.setEstado(Ambar.I); }
+}
+\`\`\`
+
 ### Alternativa con tablas
 
 Una tabla que asigna a cada (estado, entrada) un estado siguiente. Las transiciones se cambian con **datos**, no con código, pero si hay que ejecutar acciones en cada transición la tabla crece. *State modela el comportamiento de cada estado; las tablas se centran en las transiciones.*
+
+<!--ej-->
+\`\`\`java
+enum Estado  { CERRADA, ESCUCHANDO, ESTABLECIDA }
+enum Entrada { OPEN, CLOSE, ACK }
+
+Map<Estado, Map<Entrada, Estado>> tabla = Map.of(
+    Estado.CERRADA,     Map.of(Entrada.OPEN, Estado.ESTABLECIDA),
+    Estado.ESCUCHANDO,  Map.of(Entrada.ACK, Estado.ESTABLECIDA, Entrada.CLOSE, Estado.CERRADA),
+    Estado.ESTABLECIDA, Map.of(Entrada.CLOSE, Estado.CERRADA)
+);
+
+void recibir(Entrada e) {
+    Estado siguiente = tabla.get(estado).get(e);
+    if (siguiente != null) estado = siguiente;   // cambiar transiciones = cambiar datos
+}
+// Problema: ¿dónde va el código que hay que ejecutar en cada transición (enviar SYN, FIN…)?
+\`\`\`
 
 ### Herencia dinámica
 
 Los pocos lenguajes que permiten cambiar la clase de un objeto en ejecución lo harían de forma nativa.
 
+<!--ej-->
+Java no permite cambiar la clase de un objeto, por eso se **simula** con un atributo que apunta al objeto estado:
+
+\`\`\`java
+// Imposible en Java:   conexion.setClass(TCPEstablished.class);
+// Lo que hace State:   conexion.setState(new TCPEstablished());   // cambia el objeto al que delega
+\`\`\`
+
 ### Acciones de entrada y salida (no está en el libro)
 
 Como en los diagramas de estados de UML: añadir \`enter()\` y \`exit()\` a \`State\`. Al cambiar de estado el contexto llama a \`exit()\` en el actual y a \`enter()\` en el nuevo (inicializar al entrar; limpiar o registrar al salir).
+
+<!--ej-->
+\`\`\`java
+interface State {
+    default void enter(Context c) { }     // al entrar
+    default void exit(Context c)  { }     // al salir
+    void buttonPressed(Context c);
+}
+
+class Context {
+    private State state;
+    void setState(State nuevo) {
+        if (state != null) state.exit(this);
+        state = nuevo;
+        state.enter(this);                // así ningún estado olvida inicializarse
+    }
+}
+\`\`\`
 
 ### Ejemplo: el frontal (*Headlamp*)
 
 Un frontal con botón: apagado → luz constante nivel 1 (\`entry/ brillo 120\`) → nivel 2 (\`entry/ brillo 530\`) → apagado; con pulsación larga, modo reactivo. \`ButtonController\` recibe \`buttonPressed()\`/\`buttonLongPressed()\` y delega en el estado actual, que configura la \`Lamp\` en su acción de entrada y decide el siguiente estado.
 
+<!--ej-->
+\`\`\`java
+interface LampState {
+    default void enter(Headlamp h) { }
+    void buttonPressed(Headlamp h);
+    default void longPress(Headlamp h) { h.setState(new Reactive()); }
+}
+
+class Off implements LampState {
+    public void enter(Headlamp h)         { h.setBrightness(0); }
+    public void buttonPressed(Headlamp h) { h.setState(new Level1()); }
+}
+class Level1 implements LampState {
+    public void enter(Headlamp h)         { h.setBrightness(120); }   // entry/ brillo 120
+    public void buttonPressed(Headlamp h) { h.setState(new Level2()); }
+}
+class Level2 implements LampState {
+    public void enter(Headlamp h)         { h.setBrightness(530); }   // entry/ brillo 530
+    public void buttonPressed(Headlamp h) { h.setState(new Off()); }
+}
+
+class Headlamp {
+    private LampState state;
+    Headlamp() { setState(new Off()); }
+    void setState(LampState s) { state = s; state.enter(this); }
+    void buttonPressed() { state.buttonPressed(this); }
+    void longPress()     { state.longPress(this); }
+    void setBrightness(int lumens) { … }
+}
+\`\`\`
+
 ### Usos conocidos
 
 Las **herramientas** de los editores gráficos (HotDraw, Unidraw): el \`DrawingController\` delega los eventos del ratón en su \`currentTool\` (\`CreationTool\`, \`SelectionTool\`, \`TextTool\`), y el comportamiento cambia según la herramienta activa.
+
+<!--ej-->
+\`\`\`java
+class DrawingController {
+    private Tool currentTool = new SelectionTool();   // el estado actual
+    void setTool(Tool t) { currentTool = t; }
+
+    void mousePressed(Point p)  { currentTool.mousePressed(this, p); }
+    void mouseDragged(Point p)  { currentTool.mouseDragged(this, p); }
+    void mouseReleased(Point p) { currentTool.mouseReleased(this, p); }
+}
+// Con SelectionTool, arrastrar mueve figuras; con CreationTool, arrastrar dibuja una nueva.
+\`\`\`
 
 ## State frente a Strategy (pregunta recurrente)
 
@@ -1674,10 +3496,31 @@ Mismo diagrama de clases, distinto patrón. Ralph Johnson: *una estrategia es un
 | **Cambios** | Estrategias independientes entre sí. | **Transiciones**, normalmente decididas por los propios estados. |
 | **Cliente** | **Elige y configura** la estrategia. | **No sabe nada**: el patrón es **transparente**. *La diferencia más importante.* |
 
+<!--ej-->
+\`\`\`java
+// STRATEGY: el cliente la elige; un solo método; no hay transiciones
+Composition doc = new Composition(new TeXCompositor());
+doc.repair();
+
+// STATE: el cliente no sabe nada; varios métodos; los estados cambian solos
+TCPConnection c = new TCPConnection();
+c.open(); c.acknowledge(); c.close();   // por dentro ha pasado por varios estados
+\`\`\`
+
 ## Patrones relacionados
 
 - **Singleton**: los estados a veces pueden ser *singletons*.
 - **Strategy**: ver la tabla.
+
+<!--ej-->
+**State con Singleton** (estados sin datos propios):
+
+\`\`\`java
+enum EstadoPuerta implements EstadoPuertaI {     // un enum es la forma más sencilla de singleton en Java
+    ABIERTA { public void cerrar(Puerta p) { p.setEstado(CERRADA); } },
+    CERRADA { public void cerrar(Puerta p) { /* ya está cerrada */ } };
+}
+\`\`\`
 `
   },
   {
@@ -1690,6 +3533,35 @@ Mismo diagrama de clases, distinto patrón. Ralph Johnson: *una estrategia es un
 
 - **Clasificación**: de comportamiento, **de clases** (usa herencia).
 - **Intención**: *define el esqueleto de un algoritmo en una operación, difiriendo algunos pasos hasta las subclases. Permite que estas redefinan ciertos pasos del algoritmo sin cambiar su estructura.*
+
+<!--ej-->
+**El esqueleto fijo y los pasos diferidos, en un ejemplo cotidiano:**
+
+\`\`\`java
+abstract class Bebida {
+    public final void preparar() {      // método plantilla: el orden no cambia
+        hervirAgua();
+        infusionar();                    // paso que decide la subclase
+        servirEnTaza();
+        if (quiereExtras()) añadirExtras();   // gancho
+    }
+    protected abstract void infusionar();
+    protected abstract void añadirExtras();
+    protected boolean quiereExtras() { return true; }   // gancho con valor por defecto
+    private void hervirAgua()   { System.out.println("Hirviendo agua"); }
+    private void servirEnTaza() { System.out.println("Sirviendo"); }
+}
+
+class Te extends Bebida {
+    protected void infusionar()   { System.out.println("Reposando el té"); }
+    protected void añadirExtras() { System.out.println("Añadiendo limón"); }
+}
+class Cafe extends Bebida {
+    protected void infusionar()   { System.out.println("Pasando el agua por el café"); }
+    protected void añadirExtras() { System.out.println("Añadiendo leche"); }
+    protected boolean quiereExtras() { return false; }   // redefine el gancho
+}
+\`\`\`
 
 ## Motivación
 
@@ -1719,6 +3591,23 @@ public abstract class Application {
 - **Factorizar código común** a una clase base para evitar duplicados («refactorizar para generalizar»): identificar las diferencias, sacarlas a operaciones nuevas y sustituir el código por un método plantilla que las llame.
 - **Controlar cómo extienden las subclases** la clase base: solo pueden hacerlo en los puntos donde el método plantilla llama a operaciones gancho.
 
+<!--ej-->
+**«Refactorizar para generalizar»:** dos clases con el mismo algoritmo y alguna diferencia.
+
+\`\`\`java
+// Antes: casi todo repetido
+class InformePDF { void generar() { abrir(); cabecera(); cuerpoPDF(); pie(); cerrar(); } }
+class InformeCSV { void generar() { abrir(); cabecera(); cuerpoCSV(); pie(); cerrar(); } }
+
+// Después: la parte común sube a la clase base y la diferencia queda como paso abstracto
+abstract class Informe {
+    public final void generar() { abrir(); cabecera(); cuerpo(); pie(); cerrar(); }
+    protected abstract void cuerpo();
+}
+class InformePDF extends Informe { protected void cuerpo() { … } }
+class InformeCSV extends Informe { protected void cuerpo() { … } }
+\`\`\`
+
 ## Estructura
 
 \`\`\`mermaid
@@ -1737,6 +3626,24 @@ classDiagram
   note for AbstractClass "templateMethod():\\n...\\nprimitiveOperation1()\\n...\\nprimitiveOperation2()"
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+abstract class AbstractClass {
+    public final void templateMethod() {
+        primitiveOperation1();
+        // …pasos fijos…
+        primitiveOperation2();
+    }
+    protected abstract void primitiveOperation1();
+    protected abstract void primitiveOperation2();
+}
+
+class ConcreteClass extends AbstractClass {
+    protected void primitiveOperation1() { /* paso específico 1 */ }
+    protected void primitiveOperation2() { /* paso específico 2 */ }
+}
+\`\`\`
+
 ## Participantes
 
 - **AbstractClass** (\`Application\`): define las **operaciones primitivas** abstractas que redefinen las subclases e implementa el **método plantilla** con el esqueleto del algoritmo.
@@ -1744,10 +3651,41 @@ classDiagram
 
 **Colaboraciones**: \`ConcreteClass\` se apoya en \`AbstractClass\` para los pasos invariantes.
 
+<!--ej-->
+\`\`\`java
+abstract class Application {                                   // AbstractClass
+    public final void openDocument(String nombre) {            // método plantilla
+        if (!canOpenDocument(nombre)) return;
+        Document doc = createDocument();                       // primitiva (factory method)
+        docs.add(doc);
+        aboutToOpenDocument(doc);                              // gancho
+        doc.open();
+        doc.read();
+    }
+    protected boolean canOpenDocument(String n) { return true; }   // concreta, redefinible
+    protected abstract Document createDocument();                 // primitiva
+    protected void aboutToOpenDocument(Document d) { }            // gancho vacío
+}
+
+class MyApplication extends Application {                      // ConcreteClass
+    protected Document createDocument() { return new MyDocument(); }
+}
+\`\`\`
+
 ## Consecuencias
 
 - Técnica fundamental de **reutilización de código** (sobre todo en bibliotecas y frameworks).
 - Da lugar a una **inversión de control**: el **principio de Hollywood**, *«no nos llames, ya te llamaremos nosotros»*. Es la clase padre la que llama a las operaciones de la subclase, no al revés. Como dicen Johnson y Foote, el framework hace de programa principal y llama a los métodos que pone el usuario.
+
+<!--ej-->
+**Principio de Hollywood:** la subclase no llama al padre; el padre la llama a ella.
+
+\`\`\`java
+Application app = new MyApplication();
+app.openDocument("informe.txt");
+// Quien ejecuta createDocument() de MyApplication es openDocument() de Application.
+// MyApplication nunca decide CUÁNDO se ejecuta su código.
+\`\`\`
 
 ### Tipos de operaciones que llama un método plantilla
 
@@ -1758,6 +3696,20 @@ classDiagram
 | **Operaciones abstractas («primitivas»)** | Pasos que las subclases **deben** implementar. | \`createDocument()\` |
 | **Factory methods** | Caso especial de primitiva que crea un objeto. | \`createDocument()\` |
 | **Operaciones gancho (*hooks*)** | Vacías por defecto: la subclase **puede** inyectar código en ese punto, pero no tiene por qué. Mejor nombre en español: *métodos de extensión*. | \`aboutToOpenDocument()\` |
+
+<!--ej-->
+**Todos los tipos en un mismo método plantilla:**
+
+\`\`\`java
+public final void openDocument(String nombre) {
+    if (!canOpenDocument(nombre)) return;   // concreta de la clase abstracta (redefinible)
+    Document doc = createDocument();        // factory method (primitiva que crea)
+    docs.add(doc);                          // concreta de otra clase
+    aboutToOpenDocument(doc);               // gancho: vacío por defecto
+    doc.open();                             // concreta de otra clase
+    validar(doc);                           // privada
+}
+\`\`\`
 
 ## Implementación
 
@@ -1778,14 +3730,75 @@ void View::DoDisplay() { }
 
 **Usos conocidos**: casi cualquier clase abstracta; papel esencial en los **frameworks** (se personalizan sin tocar su código y mantienen el control del flujo).
 
+<!--ej-->
+**Control de acceso en Java:**
+
+\`\`\`java
+abstract class Application {
+    public final void openDocument(String n) { … }   // final: ninguna subclase cambia el orden
+    protected abstract Document createDocument();    // protected: solo para las subclases
+}
+
+class Mala extends Application {
+    public void openDocument(String n) { … }   // ERROR DE COMPILACIÓN: es final
+}
+\`\`\`
+
+**El ejemplo de NeXT en Java:**
+
+\`\`\`java
+abstract class View {
+    public final void display() {
+        setFocus();           // siempre antes
+        doDisplay();          // lo que cambia
+        resetFocus();         // siempre después
+    }
+    protected void doDisplay() { }   // gancho: cada vista dibuja lo suyo
+}
+class MyView extends View {
+    protected void doDisplay() { /* dibuja el contenido de la vista */ }
+}
+\`\`\`
+
 ## Relación con lo visto en Jerarquías
 
 Es exactamente el \`AbstractCantaor\` del tema 3: \`canta()\` hace la parte obligatoria (carraspear, esquivar tomates) y llama a \`protected abstract cuandoQuieraMaestro()\`.
+
+<!--ej-->
+\`\`\`java
+abstract class AbstractCantaor implements Cantaor {
+    public void canta() {                          // método plantilla
+        System.out.println("Carraspea");
+        cuandoQuieraMaestro();                     // operación primitiva
+        System.out.println("Esquiva tomates");
+    }
+    protected abstract void cuandoQuieraMaestro();
+}
+\`\`\`
 
 ## Patrones relacionados
 
 - **Factory Method**: casi siempre se llaman desde un *template method* (\`createDocument\` desde \`openDocument\`; \`createPizza\` desde \`orderPizza\`).
 - **Strategy**: Template Method usa **herencia** para variar **parte** de un algoritmo; Strategy usa **delegación** para variar el algoritmo **entero**.
+
+<!--ej-->
+**Template Method frente a Strategy:**
+
+\`\`\`java
+// TEMPLATE METHOD: herencia, varía UN PASO, se fija al crear la subclase
+abstract class Ordenador {
+    public final void ordenar(int[] v) { … if (antes(v[i], v[j])) … }
+    protected abstract boolean antes(int a, int b);
+}
+class Ascendente extends Ordenador { protected boolean antes(int a, int b) { return a < b; } }
+
+// STRATEGY: delegación, varía el ALGORITMO ENTERO, se cambia en ejecución
+class Lista {
+    private AlgoritmoOrdenacion algoritmo;               // QuickSort, MergeSort…
+    void setAlgoritmo(AlgoritmoOrdenacion a) { algoritmo = a; }
+    void ordenar() { algoritmo.ordenar(elementos); }
+}
+\`\`\`
 `
   },
   {
@@ -1800,11 +3813,45 @@ Es exactamente el \`AbstractCantaor\` del tema 3: \`canta()\` hace la parte obli
 - **Intención**: *convierte la interfaz de una clase en otra que es la que esperan los clientes. Permite que trabajen juntas clases que de otro modo no podrían por tener interfaces incompatibles.*
 - **También conocido como**: *Wrapper* (envoltorio).
 
+<!--ej-->
+**El ejemplo del enchufe en código:** el portátil espera un enchufe europeo y tenemos uno británico.
+
+\`\`\`java
+interface EnchufeEuropeo { void conectarDosPatas(); }        // Target
+class EnchufeBritanico { void conectarTresPatas() { … } }    // Adaptee (no se puede cambiar)
+
+class AdaptadorBritanico implements EnchufeEuropeo {         // Adapter
+    private EnchufeBritanico enchufe;
+    AdaptadorBritanico(EnchufeBritanico e) { enchufe = e; }
+    public void conectarDosPatas() { enchufe.conectarTresPatas(); }   // traduce la llamada
+}
+
+portatil.cargar(new AdaptadorBritanico(new EnchufeBritanico()));
+\`\`\`
+
 ## Motivación
 
 Un editor de dibujo trabaja con la interfaz \`Shape\` (\`boundingBox()\`, \`createManipulator()\`), con \`LineShape\`, \`PolygonShape\`… Hacer un \`TextShape\` es difícil, así que queremos usar la clase \`TextView\` de una **biblioteca externa**. Pero \`TextView\` no es un \`Shape\` (tiene \`getExtent()\`).
 
 ¿Cambiamos \`TextView\`? No se puede sin el código fuente y, aunque se pudiera, **no tendría sentido** que una biblioteca conociera los tipos de una aplicación concreta. Solución: un **adaptador** \`TextShape\`.
+
+<!--ej-->
+**El problema en código:**
+
+\`\`\`java
+interface Shape {                        // lo que espera el editor
+    Rectangle boundingBox();
+    Manipulator createManipulator();
+}
+
+class TextView {                         // biblioteca de terceros, sin código fuente
+    Point getOrigin()  { … }
+    Dimension getExtent() { … }
+    boolean isEmpty() { … }
+}
+
+editor.add(new TextView());              // ERROR: TextView no es un Shape
+\`\`\`
 
 ## Estructura: versión de objetos (composición)
 
@@ -1841,6 +3888,20 @@ class TextShape implements Shape {
 }
 \`\`\`
 
+<!--ej-->
+**Versión genérica:**
+
+\`\`\`java
+interface Target { void request(); }
+class Adaptee { void specificRequest() { … } }
+
+class Adapter implements Target {
+    private final Adaptee adaptee;                 // composición
+    Adapter(Adaptee a) { adaptee = a; }
+    public void request() { adaptee.specificRequest(); }
+}
+\`\`\`
+
 ## Estructura: versión de clases (herencia)
 
 \`\`\`mermaid
@@ -1871,11 +3932,35 @@ class TextShape extends TextView implements Shape {
 
 > Con interfaces en Java, la versión de clases es: **hereda del adaptado e implementa la interfaz objetivo**. (En C++ se usaba herencia múltiple, privada del adaptado.)
 
+<!--ej-->
+**Versión genérica:**
+
+\`\`\`java
+class Adapter extends Adaptee implements Target {   // herencia del adaptado
+    public void request() { specificRequest(); }    // llama al método heredado
+}
+\`\`\`
+
 ## Aplicabilidad
 
 - Queremos **usar una clase existente** cuya interfaz no coincide con la que necesitamos.
 - Queremos crear una **clase reutilizable que coopere con clases no relacionadas** (con interfaces incompatibles).
 - *(Solo versión de objetos)* Necesitamos usar **varias subclases existentes** sin crear un adaptador para cada una: un adaptador de objetos puede adaptar la interfaz de su clase padre.
+
+<!--ej-->
+**Varias subclases con un único adaptador de objetos:**
+
+\`\`\`java
+class TextView { … }
+class RichTextView extends TextView { … }
+class CodeView     extends TextView { … }
+
+editor.add(new TextShape(new TextView()));
+editor.add(new TextShape(new RichTextView()));   // el mismo adaptador vale para todas
+editor.add(new TextShape(new CodeView()));
+\`\`\`
+
+Con la versión de clases habría que hacer \`TextShape\`, \`RichTextShape\` y \`CodeShape\`.
 
 ## Participantes
 
@@ -1883,6 +3968,25 @@ class TextShape extends TextView implements Shape {
 - **Client** (\`DrawingEditor\`): colabora con objetos \`Target\`.
 - **Adaptee** (\`TextView\`): la clase existente cuya interfaz hay que adaptar.
 - **Adapter** (\`TextShape\`): adapta la interfaz de \`Adaptee\` a la de \`Target\`.
+
+<!--ej-->
+\`\`\`java
+interface Shape { Rectangle boundingBox(); }                     // Target
+
+class TextView { Point getOrigin() { … } Dimension getExtent() { … } }   // Adaptee
+
+class TextShape implements Shape {                               // Adapter
+    private TextView text;
+    TextShape(TextView t) { text = t; }
+    public Rectangle boundingBox() {
+        return new Rectangle(text.getOrigin(), text.getExtent());
+    }
+}
+
+class DrawingEditor {                                            // Client
+    void añadir(Shape s) { Rectangle r = s.boundingBox(); … }
+}
+\`\`\`
 
 ## Colaboraciones
 
@@ -1897,6 +4001,15 @@ sequenceDiagram
   A->>T: getExtent()
   T-->>A: extent
   A-->>E: rectángulo
+\`\`\`
+
+<!--ej-->
+\`\`\`java
+Shape s = new TextShape(new TextView());
+s.boundingBox();
+// DrawingEditor → TextShape.boundingBox()
+//              → TextView.getOrigin()
+//              → TextView.getExtent()
 \`\`\`
 
 ## Consecuencias: clases frente a objetos (pregunta de examen)
@@ -1923,14 +4036,74 @@ map.add(new MonumentMarker(colosseum));   // se envuelve en ejecución
 - **SRP**: separa el código de conversión de interfaces de la lógica de negocio.
 - **OCP**: se pueden añadir adaptadores nuevos sin cambiar el código existente.
 
+<!--ej-->
+**Las diferencias de la tabla, en código:**
+
+\`\`\`java
+// DE CLASES: es un TextView, así que sirve donde se espera un TextView…
+TextShapeDeClases ts = new TextShapeDeClases();
+visorDeTexto.mostrar(ts);                  // ✔ (mostrar espera un TextView)
+// …y puede redefinir su comportamiento
+class TextShapeDeClases extends TextView implements Shape {
+    @Override Point getOrigin() { return super.getOrigin().desplazar(5, 5); }
+}
+
+// DE OBJETOS: envuelve un objeto que ya existía
+TextView existente = documento.getTexto();
+editor.add(new TextShape(existente));     // ✔ en ejecución
+// visorDeTexto.mostrar(new TextShape(existente));  ✘ no es un TextView
+\`\`\`
+
+**Adaptación que implementa una operación nueva** (no existe nada parecido en \`TextView\`):
+
+\`\`\`java
+public Manipulator createManipulator() { return new TextManipulator(this); }
+\`\`\`
+
 ## Implementación
 
 **Adaptadores conectables (*pluggable*)**: la clase se diseña de antemano para adaptarse, con una interfaz estrecha que otros implementan (p. ej. un componente de árbol que pide a un objeto «cómo obtener los hijos de un nodo»).
+
+<!--ej-->
+**Adaptador conectable:** el componente define de antemano una interfaz estrecha y cada aplicación la adapta.
+
+\`\`\`java
+// Componente genérico de árbol (no sabe nada de carpetas ni de empleados)
+interface TreeAccessor<T> {
+    List<T> hijos(T nodo);
+    String etiqueta(T nodo);
+}
+class TreeDisplay<T> {
+    TreeDisplay(T raiz, TreeAccessor<T> accesor) { … }
+}
+
+// Adaptador para un sistema de archivos
+class CarpetaAccessor implements TreeAccessor<File> {
+    public List<File> hijos(File f) { return List.of(f.listFiles()); }
+    public String etiqueta(File f)  { return f.getName(); }
+}
+new TreeDisplay<>(new File("/"), new CarpetaAccessor());
+\`\`\`
 
 ## Patrones relacionados
 
 - **Decorator**: estructura parecida (envuelve un objeto), pero el decorador **añade responsabilidades sin cambiar la interfaz** y se puede **anidar recursivamente**; el adaptador **cambia la interfaz** y no está pensado para encadenarse.
 - **Observer**: en el ejemplo de la API de seguridad (tema 14), un \`SecurityAdapter\` adapta un \`SecurityMonitor\` existente para que haga de observador.
+
+<!--ej-->
+**Adapter frente a Decorator:**
+
+\`\`\`java
+// ADAPTER: cambia la interfaz (TextView → Shape)
+class TextShape implements Shape { private TextView t; … }
+
+// DECORATOR: mantiene la interfaz (Shape → Shape) y añade algo; se puede anidar
+class ShapeConSombra implements Shape {
+    private Shape s;
+    public Rectangle boundingBox() { return s.boundingBox().ampliar(3); }
+}
+Shape x = new ShapeConSombra(new ShapeConSombra(new TextShape(tv)));
+\`\`\`
 `
   },
   {
@@ -1944,6 +4117,18 @@ map.add(new MonumentMarker(colosseum));   // se envuelve en ejecución
 - **Clasificación**: de comportamiento, de objetos.
 - **Intención**: *encapsula una petición en un objeto, permitiendo parametrizar a los clientes con distintas peticiones, guardarlas en una cola o registrarlas, y permitir deshacer las operaciones.*
 - **También conocido como**: *Action*, *Transaction*.
+
+<!--ej-->
+**Una petición convertida en objeto:**
+
+\`\`\`java
+interface Command { void execute(); }
+
+Command apagar = () -> lampara.apagar();   // la petición ya es un objeto…
+cola.add(apagar);                          // …que se puede guardar,
+apagar.execute();                          // ejecutar cuando se quiera,
+historial.push(apagar);                    // o registrar para deshacer
+\`\`\`
 
 ## Motivación
 
@@ -1990,6 +4175,36 @@ classDiagram
 
 > El patrón **desacopla al objeto que invoca la operación del que sabe llevarla a cabo**. Así, un elemento de menú y un botón pueden compartir la misma acción, se pueden cambiar comandos en ejecución, etc.
 
+<!--ej-->
+\`\`\`java
+interface Command { void execute(); }
+
+class MenuItem {                                   // biblioteca: no sabe qué hace la aplicación
+    private Command command;
+    MenuItem(String texto, Command c) { command = c; }
+    void clicked() { command.execute(); }
+}
+
+class OpenCommand implements Command {             // aplicación: sabe qué hacer
+    private Application app;
+    OpenCommand(Application a) { app = a; }
+    public void execute() {
+        String nombre = pedirNombreAlUsuario();
+        Document doc = new Document(nombre);
+        app.add(doc);
+        doc.open();
+    }
+}
+class PasteCommand implements Command {
+    private Document doc;
+    PasteCommand(Document d) { doc = d; }
+    public void execute() { doc.paste(); }
+}
+
+menu.add(new MenuItem("Abrir", new OpenCommand(app)));
+menu.add(new MenuItem("Pegar", new PasteCommand(documento)));
+\`\`\`
+
 ## Aplicabilidad
 
 - **Parametrizar objetos con una acción** (como los \`MenuItem\`). En un lenguaje procedimental se haría con un *callback* (puntero a función). **Los comandos son el sustituto OO de los callbacks.**
@@ -1999,6 +4214,29 @@ classDiagram
 - **Estructurar un sistema en operaciones de alto nivel** construidas sobre primitivas (**transacciones**).
 
 > **Desacoplamiento temporal: la esencia del patrón.** Command no solo separa quién crea la petición (el cliente) de quién la lanza (el *invoker*), o a este de qué se ejecuta: sobre todo separa **cuándo** se ejecuta. Por eso sirve para ejecución diferida, deshacer, colas, etc.
+
+<!--ej-->
+**Deshacer con un historial:**
+
+\`\`\`java
+interface Command { void execute(); void undo(); }
+
+class Editor {
+    private Deque<Command> historial = new ArrayDeque<>();
+    void ejecutar(Command c) { c.execute(); historial.push(c); }
+    void deshacer() { if (!historial.isEmpty()) historial.pop().undo(); }
+}
+\`\`\`
+
+**Desacoplamiento temporal: crear ahora, ejecutar después** (una cola de tareas):
+
+\`\`\`java
+Queue<Command> tareas = new LinkedList<>();
+tareas.add(new EnviarEmailCommand(usuario, "Bienvenido"));   // se decide QUÉ hacer ahora
+tareas.add(new GenerarInformeCommand(mes));
+…
+while (!tareas.isEmpty()) tareas.poll().execute();            // CUÁNDO, más tarde (otro hilo, de noche…)
+\`\`\`
 
 ## Estructura
 
@@ -2024,6 +4262,30 @@ classDiagram
   note for ConcreteCommand "execute(): receiver.action()"
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+interface Command { void execute(); }
+
+class Receiver { void action() { … } }
+
+class ConcreteCommand implements Command {
+    private Receiver receiver;
+    ConcreteCommand(Receiver r) { receiver = r; }
+    public void execute() { receiver.action(); }
+}
+
+class Invoker {
+    private Command command;
+    void setCommand(Command c) { command = c; }
+    void invocar() { command.execute(); }
+}
+
+// Client
+Invoker boton = new Invoker();
+boton.setCommand(new ConcreteCommand(new Receiver()));
+boton.invocar();
+\`\`\`
+
 ## Participantes
 
 - **Command**: interfaz para ejecutar una operación.
@@ -2031,6 +4293,32 @@ classDiagram
 - **Client** (\`Application\`): crea el comando concreto, le asigna su receptor y lo guarda en el *invoker*.
 - **Invoker** (\`MenuItem\`): le pide al comando que se ejecute.
 - **Receiver** (\`Document\`, \`Application\`): sabe hacer las operaciones. Puede ser cualquier clase.
+
+<!--ej-->
+\`\`\`java
+interface Command { void execute(); }                         // Command
+
+class Document { void paste() { … } }                         // Receiver
+
+class PasteCommand implements Command {                       // ConcreteCommand
+    private Document doc;
+    PasteCommand(Document d) { doc = d; }
+    public void execute() { doc.paste(); }
+}
+
+class MenuItem {                                              // Invoker
+    private Command command;
+    void setCommand(Command c) { command = c; }
+    void clicked() { command.execute(); }
+}
+
+class Application {                                           // Client
+    void montarMenu(Document d) {
+        MenuItem pegar = new MenuItem();
+        pegar.setCommand(new PasteCommand(d));
+    }
+}
+\`\`\`
 
 ## Colaboraciones
 
@@ -2052,12 +4340,41 @@ sequenceDiagram
   Cm->>R: action()
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+// 1. El cliente crea el comando con su receptor (y los datos que necesitará después)
+Command c = new MoverFiguraCommand(figura, 10, 20);
+// 2. El invoker lo guarda
+botonMover.setCommand(c);
+// 3. Más tarde (cuando se pulse el botón), el invoker llama a execute()
+botonMover.clicked();
+// 4. El comando usa al receptor
+//    MoverFiguraCommand.execute() → figura.mover(10, 20)
+\`\`\`
+
 ## Consecuencias
 
 - **Desacopla** al objeto que invoca la operación del que sabe hacerla, y separa **qué** hay que hacer (decidido al crear el comando) de **cuándo** se hace (decidido por el invoker). Ejemplo: un \`Button\` (invoker) con un comando \`SetExposure\` que llama a \`Photo.setExposure()\` (receiver).
 - Los comandos son **objetos de primera clase**: se pasan como parámetro, se guardan y se tratan polimórficamente.
 - **Se pueden ensamblar**: con **Composite** se hacen comandos compuestos (macros, transacciones).
 - **Es fácil añadir acciones nuevas** sin cambiar las clases existentes (**OCP**).
+
+<!--ej-->
+**Comandos compuestos (macro) con Composite:**
+
+\`\`\`java
+class MacroCommand implements Command {
+    private List<Command> comandos = new ArrayList<>();
+    void add(Command c) { comandos.add(c); }
+    public void execute() { for (Command c : comandos) c.execute(); }
+}
+
+MacroCommand modoCine = new MacroCommand();
+modoCine.add(new ApagarLucesCommand(salon));
+modoCine.add(new EncenderTeleCommand(tele));
+modoCine.add(new BajarPersianaCommand(persiana));
+botonCine.setCommand(modoCine);          // un botón, tres acciones
+\`\`\`
 
 ## Implementación
 
@@ -2066,9 +4383,49 @@ sequenceDiagram
 - En un extremo, **tonto**: solo asocia receptor y acción (\`execute() { receiver.action(); }\`).
 - En el otro, **listo**: lo hace todo él, sin receptor. Útil cuando no existe una clase adecuada o la acción es independiente de las existentes.
 
+<!--ej-->
+\`\`\`java
+// Comando TONTO: solo une receptor y acción
+class GuardarCommand implements Command {
+    private Document doc;
+    public void execute() { doc.save(); }
+}
+
+// Comando LISTO: hace él todo el trabajo, sin receptor
+class MostrarAcercaDeCommand implements Command {
+    public void execute() {
+        JOptionPane.showMessageDialog(null, "Mi editor v1.0");
+    }
+}
+\`\`\`
+
 ### Deshacer y repetir
 
 Cada comando guarda lo necesario para revertirse: **el receptor**, **los parámetros** de la operación y **los valores originales** del receptor que cambien. El receptor debe ofrecer operaciones para volver al estado anterior. Puede hacer falta **copiar** el comando antes de meterlo en el historial (si su estado cambia entre invocaciones): esos comandos actúan como **prototipos**.
+
+<!--ej-->
+\`\`\`java
+class MoverCommand implements Command {
+    private Figura figura;          // el receptor
+    private int dx, dy;             // los parámetros
+    private Point posicionAnterior; // el valor original que cambia
+
+    MoverCommand(Figura f, int dx, int dy) { figura = f; this.dx = dx; this.dy = dy; }
+
+    public void execute() {
+        posicionAnterior = figura.getPosicion();
+        figura.mover(dx, dy);
+    }
+    public void undo() { figura.setPosicion(posicionAnterior); }
+}
+
+class Editor {
+    private Deque<Command> deshacer = new ArrayDeque<>(), rehacer = new ArrayDeque<>();
+    void ejecutar(Command c) { c.execute(); deshacer.push(c); rehacer.clear(); }
+    void undo() { Command c = deshacer.pop(); c.undo(); rehacer.push(c); }
+    void redo() { Command c = rehacer.pop(); c.execute(); deshacer.push(c); }
+}
+\`\`\`
 
 ### Ejemplo en Swing: las \`Action\`
 
@@ -2079,6 +4436,30 @@ cutAction = new CutAction("Cut", cutIcon, "Cut stuff onto the clipboard", ...);
 JMenuItem cutMenuItem = new JMenuItem(cutAction);
 editMenu.add(cutMenuItem);
 // el botón de la barra de herramientas usa la misma cutAction
+\`\`\`
+
+<!--ej-->
+**Sin comandos (mal):**
+
+\`\`\`java
+public void actionPerformed(ActionEvent e) {
+    if (e.getSource() == cutMenuItem || e.getSource() == cutButton) cortar();
+    else if (e.getSource() == copyMenuItem) copiar();
+    else if (e.getSource() == pasteMenuItem) pegar();
+}
+\`\`\`
+
+**Con comandos (bien):**
+
+\`\`\`java
+class CutAction extends AbstractAction {
+    CutAction() { super("Cortar"); }
+    public void actionPerformed(ActionEvent e) { textArea.cut(); }
+}
+Action cut = new CutAction();
+editMenu.add(new JMenuItem(cut));
+toolBar.add(new JButton(cut));
+cut.setEnabled(false);            // desactiva a la vez el menú y el botón
 \`\`\`
 
 ## Lo que NO es un Command
@@ -2092,11 +4473,54 @@ public void operation() {
 
 ¿Tiene sentido? **No.** Si el comando se crea, se ejecuta y se destruye en el acto, no se guarda para ejecutarlo más tarde: «para ese viaje no hacían falta tantas alforjas». Es lo mismo que \`aReceiver.action()\`, solo que más complicado. **Sin desacoplamiento temporal no hay Command.**
 
+<!--ej-->
+**La versión correcta:** si no se guarda, no se deshace ni se ejecuta más tarde, basta con llamar directamente.
+
+\`\`\`java
+public void operation() {
+    receiver.action();     // sin crear ningún comando
+}
+\`\`\`
+
+Command tiene sentido cuando el objeto **vive más allá** de ese momento:
+
+\`\`\`java
+public void operation() {
+    Command c = new AccionCommand(receiver);
+    historial.push(c);     // se guarda para deshacer…
+    cola.add(c);           // …o para ejecutarlo después
+}
+\`\`\`
+
 ## Patrones relacionados
 
 - **Composite**: comandos compuestos (macros, transacciones).
 - **Prototype**: un comando que se copia antes de guardarlo en el historial.
 - **Memento**: puede guardar el estado necesario para deshacer.
+
+<!--ej-->
+**Command con Prototype:** el menú tiene un comando «plantilla» y se guarda una copia en el historial, porque cada ejecución recuerda datos distintos para deshacerla.
+
+\`\`\`java
+class MenuItem {
+    private UndoableCommand prototipo;
+    void clicked() {
+        UndoableCommand c = prototipo.clone();   // copia
+        c.execute();
+        historial.push(c);
+    }
+}
+\`\`\`
+
+**Command con Memento:** el comando guarda una instantánea del receptor para deshacer.
+
+\`\`\`java
+class CambiarTextoCommand implements Command {
+    private Document doc; private Document.Memento antes;
+    public void execute() { antes = doc.crearMemento(); doc.setTexto(nuevo); }
+    public void undo()    { doc.restaurar(antes); }
+}
+\`\`\`
 `
   },
   {
@@ -2245,16 +4669,69 @@ En vez de un método central de control, Decorator **construye una cadena** envo
 - **Intención**: *añade responsabilidades adicionales a un objeto dinámicamente. Los decoradores proporcionan una alternativa flexible a la herencia para extender la funcionalidad.*
 - **También conocido como**: *Wrapper* (envoltorio).
 
+<!--ej-->
+**«Añadir responsabilidades dinámicamente»:**
+
+\`\`\`java
+VisualComponent v = new TextView();                 // sin nada
+v = new ScrollDecorator(v);                         // ahora con barra de desplazamiento
+v = new BorderDecorator(v, 2);                      // y además con borde
+v.draw();                                           // dibuja borde → scroll → texto
+\`\`\`
+
 ## Motivación
 
 A veces queremos añadir responsabilidades a **objetos individuales**, no a toda la clase. Por ejemplo, bordes o barras de desplazamiento a cualquier componente gráfico. Con herencia, la elección es **estática** y combinar bordes, sombras y barras da una **explosión de subclases** (\`ScrollableTextViewWithBorderAndShadow\`…).
 
 Con decoradores: \`aBorderDecorator → aScrollDecorator → aTextView\`. Cada decorador **tiene la misma interfaz** que el componente, así que es **transparente** para los clientes; delega en el componente y hace algo más antes o después. Se pueden **anidar recursivamente**.
 
+<!--ej-->
+\`\`\`java
+interface VisualComponent { void draw(); }
+
+class TextView implements VisualComponent {
+    public void draw() { System.out.println("texto"); }
+}
+
+abstract class Decorator implements VisualComponent {
+    protected final VisualComponent component;
+    Decorator(VisualComponent c) { component = c; }
+    public void draw() { component.draw(); }           // por defecto, solo reenvía
+}
+
+class BorderDecorator extends Decorator {
+    private int ancho;
+    BorderDecorator(VisualComponent c, int ancho) { super(c); this.ancho = ancho; }
+    public void draw() { super.draw(); drawBorder(ancho); }      // añade DESPUÉS
+    private void drawBorder(int w) { System.out.println("borde de " + w + "px"); }
+}
+
+class ScrollDecorator extends Decorator {
+    ScrollDecorator(VisualComponent c) { super(c); }
+    public void draw() { super.draw(); System.out.println("barra de scroll"); }
+}
+
+window.setContents(new BorderDecorator(new ScrollDecorator(new TextView()), 1));
+\`\`\`
+
 ## Aplicabilidad
 
 - Añadir responsabilidades a objetos **dinámicamente y de forma transparente** (sin afectar a otros objetos ni que los clientes lo noten).
 - Cuando **no se puede heredar o no es práctico** (p. ej. explosión de subclases para cubrir todas las combinaciones).
+
+<!--ej-->
+**Por qué no herencia: la explosión de subclases.**
+
+\`\`\`java
+// Con herencia hace falta una clase por combinación…
+class TextViewConBorde extends TextView { … }
+class TextViewConScroll extends TextView { … }
+class TextViewConBordeYScroll extends TextView { … }
+class TextViewConBordeScrollYSombra extends TextView { … }   // …y crece sin parar
+
+// Con decoradores, se combinan piezas
+new SombraDecorator(new BorderDecorator(new ScrollDecorator(new TextView()), 1));
+\`\`\`
 
 ## Estructura
 
@@ -2299,6 +4776,33 @@ Claves del diagrama:
 - Cada componente puede usarse solo o envuelto.
 - Los decoradores pueden **ampliar el estado** y añadir métodos, aunque lo normal es añadir comportamiento **antes o después** de llamar al método del componente.
 
+<!--ej-->
+\`\`\`java
+interface Component { void operation(); }
+
+class ConcreteComponent implements Component {
+    public void operation() { /* comportamiento base */ }
+}
+
+abstract class Decorator implements Component {     // ES un Component…
+    protected final Component component;            // …y TIENE un Component
+    Decorator(Component c) { component = c; }
+    public void operation() { component.operation(); }
+}
+
+class ConcreteDecoratorA extends Decorator {
+    private String addedState;                       // puede ampliar el estado
+    ConcreteDecoratorA(Component c) { super(c); }
+    public void operation() { super.operation(); addedState = "hecho"; }
+}
+
+class ConcreteDecoratorB extends Decorator {
+    ConcreteDecoratorB(Component c) { super(c); }
+    public void operation() { addedBehavior(); super.operation(); }   // añade ANTES
+    void addedBehavior() { … }
+}
+\`\`\`
+
 ## Participantes
 
 - **Component** (\`VisualComponent\`): interfaz de los objetos a los que se pueden añadir responsabilidades.
@@ -2308,6 +4812,18 @@ Claves del diagrama:
 
 **Colaboraciones**: el decorador reenvía las peticiones a su componente y puede hacer acciones adicionales antes o después.
 
+<!--ej-->
+\`\`\`java
+interface VisualComponent { void draw(); }                       // Component
+class TextView implements VisualComponent { … }                   // ConcreteComponent
+abstract class Decorator implements VisualComponent {             // Decorator
+    protected VisualComponent component;
+    …
+}
+class BorderDecorator extends Decorator { … }                     // ConcreteDecorator
+class ScrollDecorator extends Decorator { … }                     // ConcreteDecorator
+\`\`\`
+
 ## Consecuencias
 
 - **Más flexible que la herencia estática**: responsabilidades que se añaden y quitan en ejecución, sin una clase por combinación. Permite incluso añadir lo mismo **dos veces** (¿tiene sentido un borde doble? A veces no es deseable).
@@ -2316,9 +4832,59 @@ Claves del diagrama:
 - **Transparente para el componente**: el componente no sabe nada de sus decoradores.
 - (El GoF añade como inconvenientes: un decorador y su componente **no son el mismo objeto** —cuidado con comparar identidades— y aparecen **muchos objetos pequeños** parecidos, más difíciles de depurar.)
 
+<!--ej-->
+**Una misma responsabilidad dos veces** (doble borde), imposible con herencia:
+
+\`\`\`java
+VisualComponent v = new BorderDecorator(new BorderDecorator(new TextView(), 1), 3);
+\`\`\`
+
+**Transparente para el cliente:**
+
+\`\`\`java
+void imprimir(VisualComponent v) { v.draw(); }   // le da igual si está decorado o no
+imprimir(new TextView());
+imprimir(new BorderDecorator(new TextView(), 1));
+\`\`\`
+
+**Cuidado con la identidad:**
+
+\`\`\`java
+TextView t = new TextView();
+VisualComponent d = new BorderDecorator(t, 1);
+System.out.println(d == t);   // false: el decorador NO es el mismo objeto que el componente
+\`\`\`
+
 ## Implementación
 
 **Se puede omitir la clase abstracta \`Decorator\`** si no hay código repetido. Es útil cuando solo se decoran algunos métodos: da una implementación por defecto que simplemente delega en el componente.
+
+<!--ej-->
+**Sin clase \`Decorator\` abstracta** (un solo decorador, nada repetido):
+
+\`\`\`java
+class BorderDecorator implements VisualComponent {
+    private final VisualComponent component;
+    BorderDecorator(VisualComponent c) { component = c; }
+    public void draw() { component.draw(); dibujarBorde(); }
+}
+\`\`\`
+
+**Con la clase abstracta** cuando la interfaz tiene muchos métodos y solo se decoran algunos:
+
+\`\`\`java
+interface VisualComponent { void draw(); void resize(int w, int h); Rect bounds(); }
+
+abstract class Decorator implements VisualComponent {
+    protected VisualComponent c;
+    public void draw()               { c.draw(); }        // reenvíos por defecto
+    public void resize(int w, int h) { c.resize(w, h); }
+    public Rect bounds()             { return c.bounds(); }
+}
+class BorderDecorator extends Decorator {
+    public void draw() { c.draw(); dibujarBorde(); }      // solo redefine draw
+}
+\`\`\`
 
 ## Usos conocidos
 
@@ -2330,6 +4896,24 @@ Reader in = new BufferedReader(new InputStreamReader(System.in));
 
 \`FilterInputStream\` es el decorador abstracto de \`InputStream\`; \`BufferedInputStream\`, \`DataInputStream\`, \`PushbackInputStream\` y \`LineNumberInputStream\` son decoradores concretos de \`FileInputStream\`, \`ByteArrayInputStream\`…
 
+<!--ej-->
+**Un decorador propio de \`InputStream\`** (cuenta los bytes leídos):
+
+\`\`\`java
+class ContadorInputStream extends FilterInputStream {      // FilterInputStream = Decorator
+    private long leidos;
+    ContadorInputStream(InputStream in) { super(in); }
+    @Override public int read() throws IOException {
+        int b = super.read();
+        if (b != -1) leidos++;
+        return b;
+    }
+    long getLeidos() { return leidos; }
+}
+
+InputStream in = new BufferedInputStream(new ContadorInputStream(new FileInputStream("datos.bin")));
+\`\`\`
+
 ## Decorator frente a Strategy
 
 | | Decorator | Strategy |
@@ -2338,19 +4922,61 @@ Reader in = new BufferedReader(new InputStreamReader(System.in));
 | **Estructura** | Cambia **«la piel»**: envuelve al objeto desde fuera. | Cambia **«las tripas»**: el contexto delega parte de su comportamiento. |
 | **Conocimiento** | El componente **no sabe nada** de sus decoradores. | El contexto **conoce** a su estrategia (tiene una referencia). |
 
+<!--ej-->
+\`\`\`java
+// DECORATOR: el texto no sabe que lo decoran
+VisualComponent v = new BorderDecorator(new TextView());
+
+// STRATEGY: el TextView conoce y usa su estrategia de borde
+class TextView {
+    private BorderStrategy borde = new SinBorde();
+    void setBorde(BorderStrategy b) { borde = b; }
+    void draw() { dibujarTexto(); borde.dibujar(this); }
+}
+\`\`\`
+
 ### Decorator frente a lista de estrategias
 
 Conceptualmente parecen la misma cadena, pero **no lo son** en ejecución. En la lista de estrategias **el contexto** recorre la lista y llama a cada una (quizá pasándole el resultado de la anterior); **las estrategias no se conocen entre sí**. El decorador **sabe que forma parte de una cadena** y quién le sigue: puede hacer algo antes o después de llamar al siguiente, **o incluso cortar la cadena** y no llamarlo.
+
+<!--ej-->
+\`\`\`java
+// LISTA DE ESTRATEGIAS: el contexto controla el recorrido
+for (Header h : headers) h.print();
+printBody();
+for (Footer f : footers) f.print();
+
+// DECORADORES: no hay recorrido central; cada uno llama al siguiente
+new Header1(new Header2(new Footer1(new SalesTicket()))).printTicket();
+\`\`\`
 
 ## Decorator, Adapter y Composite
 
 - **Adapter**: el decorador cambia las **responsabilidades** de un objeto, no su **interfaz**; el adaptador le da una **interfaz nueva**.
 - **Composite**: se podría ver un decorador como un compuesto degenerado con un solo hijo, pero el decorador **añade responsabilidades**; no está pensado para agregar objetos.
 
+<!--ej-->
+\`\`\`java
+class X implements Shape   { private Shape s;        … }   // DECORATOR: misma interfaz, un objeto, añade
+class Y implements Shape   { private TextView t;     … }   // ADAPTER: cambia la interfaz
+class Z implements Shape   { private List<Shape> hs; … }   // COMPOSITE: muchos hijos, la misma operación a todos
+\`\`\`
+
 ## Epílogo
 
 - Al mantener una interfaz mínima en el componente, promueve el **principio de segregación de interfaces**.
 - Encarna de forma elegante el **principio abierto-cerrado**: se añade funcionalidad sin tocar el componente.
+
+<!--ej-->
+**OCP con decoradores:** una funcionalidad nueva es una clase nueva, sin tocar \`SalesTicket\` ni los demás decoradores.
+
+\`\`\`java
+class FooterCodigoQR extends TicketDecorator {
+    FooterCodigoQR(Component c) { super(c); }
+    public void printTicket() { super.printTicket(); System.out.println("[QR]"); }
+}
+Component t = new Header1(new FooterCodigoQR(new SalesTicket()));
+\`\`\`
 `
   },
   {
@@ -2387,11 +5013,58 @@ classDiagram
 - \`SecurityClient\`: una clase del cliente que implementa \`SecurityObserver\`.
 - \`SecurityMonitor\`: una clase **que ya existía** en el software del cliente y no implementa la interfaz. El cliente escribe un **\`SecurityAdapter\`** (patrón Adapter) cuyo \`update\` llama al método adecuado del monitor, sin modificarlo.
 
+<!--ej-->
+\`\`\`java
+interface SecurityObserver {
+    int ALARM = 1, LOW_POWER = 2, DIAGNOSTIC = 3;
+    void update(int dispositivo, int evento);
+}
+
+class SecurityNotifier {                                  // el sujeto (nuestra API)
+    private List<SecurityObserver> observers = new ArrayList<>();
+    public void addObserver(SecurityObserver o)    { observers.add(o); }
+    public void removeObserver(SecurityObserver o) { observers.remove(o); }
+    void notifyObservers(int dispositivo, int evento) {
+        for (SecurityObserver o : observers) o.update(dispositivo, evento);
+    }
+}
+
+class SecurityClient implements SecurityObserver {       // clase nueva del cliente
+    public void update(int dispositivo, int evento) {
+        if (evento == ALARM) llamarAlaPolicia(dispositivo);
+    }
+}
+
+class SecurityMonitor {                                   // ya existía y no se puede cambiar
+    void securityAlert(int dispositivo) { … }
+    void lowPower(int dispositivo) { … }
+}
+class SecurityAdapter implements SecurityObserver {       // Adapter para que observe
+    private SecurityMonitor monitor = new SecurityMonitor();
+    public void update(int dispositivo, int evento) {
+        if (evento == ALARM)     monitor.securityAlert(dispositivo);
+        if (evento == LOW_POWER) monitor.lowPower(dispositivo);
+    }
+}
+
+notifier.addObserver(new SecurityClient());
+notifier.addObserver(new SecurityAdapter());
+\`\`\`
+
 ## Ficha del patrón
 
 - **Clasificación**: de comportamiento, de objetos.
 - **Intención**: *define una dependencia de uno a muchos entre objetos, de forma que cuando un objeto cambie de estado se notifique y se actualicen automáticamente todos los objetos que dependen de él.*
 - **También conocido como**: *Dependents* (dependientes), *Publish-Subscribe* (publicar-suscribir).
+
+<!--ej-->
+**«Dependencia uno a muchos»:** un canal de YouTube y sus suscriptores.
+
+\`\`\`java
+canal.suscribir(ana);
+canal.suscribir(luis);
+canal.subirVideo("Patrón Observer");   // ana y luis reciben el aviso automáticamente
+\`\`\`
 
 ## Motivación
 
@@ -2399,11 +5072,46 @@ Partir un sistema en objetos que colaboran obliga a **mantener la consistencia**
 
 Elementos clave: el **sujeto** (observado) y los **observadores**. El sujeto puede tener cualquier número de observadores; cuando cambia, **los notifica a todos** y cada uno consulta al sujeto para sincronizarse. El sujeto **publica** sin saber quién está suscrito.
 
+<!--ej-->
+**Sin Observer, el modelo conoce a todas sus vistas** (acoplamiento fuerte):
+
+\`\`\`java
+class DatosVentas {
+    private HojaCalculo hoja; private GraficoBarras barras; private GraficoTarta tarta;
+    void setVentas(double[] v) {
+        ventas = v;
+        hoja.refrescar(v); barras.refrescar(v); tarta.refrescar(v);   // añadir una vista = tocar esta clase
+    }
+}
+\`\`\`
+
+**Con Observer, solo conoce una interfaz:**
+
+\`\`\`java
+class DatosVentas {
+    private List<Observer> observers = new ArrayList<>();
+    void attach(Observer o) { observers.add(o); }
+    void setVentas(double[] v) { ventas = v; notifyObservers(); }
+    private void notifyObservers() { for (Observer o : observers) o.update(this); }
+}
+\`\`\`
+
 ## Aplicabilidad
 
 - Una abstracción tiene **dos aspectos, uno dependiente del otro**: separarlos permite variarlos y reutilizarlos de forma independiente.
 - Un cambio en un objeto obliga a cambiar otros **y no se sabe cuántos**.
 - Un objeto debe **notificar a otros sin hacer suposiciones sobre quiénes son** (no queremos acoplarlos).
+
+<!--ej-->
+**«Un cambio obliga a cambiar otros y no se sabe cuántos»:**
+
+\`\`\`java
+Termostato t = new Termostato();
+t.attach(new PantallaSalon());
+t.attach(new AppMovil());
+t.attach(new RegistroHistorico());   // mañana se añade otro sin tocar Termostato
+t.setTemperatura(22.5);              // los tres se enteran
+\`\`\`
 
 ## Estructura
 
@@ -2440,6 +5148,31 @@ classDiagram
 
 En la práctica es más común **no tener una clase \`Subject\` aparte**: el objeto observado incorpora directamente \`attach\`, \`detach\` y \`notify\`.
 
+<!--ej-->
+\`\`\`java
+interface Observer { void update(Subject s); }
+
+abstract class Subject {
+    private List<Observer> observers = new ArrayList<>();
+    public void attach(Observer o) { observers.add(o); }
+    public void detach(Observer o) { observers.remove(o); }
+    protected void notifyObservers() { for (Observer o : observers) o.update(this); }
+}
+
+class ConcreteSubject extends Subject {
+    private int state;
+    public int getState() { return state; }
+    public void setState(int s) { state = s; notifyObservers(); }
+}
+
+class ConcreteObserver implements Observer {
+    private int observerState;
+    public void update(Subject s) {
+        observerState = ((ConcreteSubject) s).getState();   // se sincroniza con el sujeto
+    }
+}
+\`\`\`
+
 ## Participantes
 
 - **Subject**: conoce a sus observadores (cualquier número) y ofrece una interfaz para suscribirlos y darlos de baja.
@@ -2448,6 +5181,28 @@ En la práctica es más común **no tener una clase \`Subject\` aparte**: el obj
 - **ConcreteObserver**: implementa \`Observer\`, mantiene una referencia al sujeto y hace algo en respuesta a sus cambios (sincroniza su estado con el del sujeto).
 
 Normalmente el sujeto pasa **datos de contexto** en la notificación, o **se pasa a sí mismo** para que el observador consulte lo que necesite.
+
+<!--ej-->
+\`\`\`java
+interface Observer { void update(Reloj r); }              // Observer
+
+class Reloj {                                             // Subject + ConcreteSubject (en la misma clase)
+    private List<Observer> observers = new ArrayList<>();
+    private int hora, minuto;
+    public void attach(Observer o) { observers.add(o); }
+    public void detach(Observer o) { observers.remove(o); }
+    public void tic() { minuto++; …; for (Observer o : observers) o.update(this); }
+    public int getHora() { return hora; }
+    public int getMinuto() { return minuto; }
+}
+
+class RelojDigital implements Observer {                  // ConcreteObserver
+    public void update(Reloj r) { System.out.printf("%02d:%02d%n", r.getHora(), r.getMinuto()); }
+}
+class RelojAnalogico implements Observer {                // ConcreteObserver
+    public void update(Reloj r) { moverAgujas(r.getHora(), r.getMinuto()); }
+}
+\`\`\`
 
 ## Colaboraciones
 
@@ -2472,12 +5227,34 @@ sequenceDiagram
   O2->>S: getState()
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+Reloj reloj = new Reloj();
+reloj.attach(new RelojDigital());     // 1. se suscriben
+reloj.attach(new RelojAnalogico());
+reloj.tic();                          // 2. cambia el estado
+// 3. tic() llama a update(this) en cada observador
+// 4. cada observador pide lo que necesita: r.getHora(), r.getMinuto()
+\`\`\`
+
 ## Consecuencias
 
 - **Sujetos y observadores varían de forma independiente**: se reutilizan por separado y se pueden **añadir observadores sin tocar ninguna clase existente** (OCP).
 - **Acoplamiento abstracto y mínimo**: el sujeto solo sabe que tiene una lista de objetos que cumplen la interfaz \`Observer\`; no conoce sus clases. Pueden estar en **capas distintas** o incluso en aplicaciones distintas.
 - **Comunicación por difusión (*broadcast*)**: la notificación no tiene un destinatario concreto, va a todos los suscritos. Al sujeto no le importa cuántos hay ni de qué tipo; se pueden añadir y quitar en cualquier momento, y cada observador decide si procesa o ignora el aviso.
 - **Actualizaciones inesperadas** (inconveniente): como los observadores no se conocen entre sí, no ven el coste total de cambiar el sujeto. Una operación aparentemente simple puede provocar una **cascada de actualizaciones** muy ineficiente.
+
+<!--ej-->
+**Actualizaciones inesperadas:** un observador que modifica el sujeto provoca una cascada.
+
+\`\`\`java
+class Normalizador implements Observer {
+    public void update(Subject s) {
+        Termostato t = (Termostato) s;
+        if (t.getTemperatura() > 30) t.setTemperatura(30);   // ¡vuelve a notificar a todos!
+    }
+}
+\`\`\`
 
 ## Implementación
 
@@ -2491,11 +5268,66 @@ sequenceDiagram
   - ***Pull***: el sujeto solo avisa (quizá pasándose a sí mismo) y **cada observador pide lo que necesita**. Refuerza que el sujeto no sabe nada de sus observadores (puede ser menos eficiente).
 - **Especificar los cambios de interés**: los observadores se suscriben solo a ciertos eventos (\`addObserver(observer, eventType)\` con un mapa evento → lista) o hay **interfaces distintas por tipo de evento** (\`MouseListener\`, \`MouseMotionListener\`).
 
+<!--ej-->
+**Push frente a pull:**
+
+\`\`\`java
+// PUSH: el sujeto manda los datos (decide qué necesitan los observadores)
+interface ObservadorPush { void update(double temperatura, double humedad); }
+
+// PULL: el sujeto solo avisa; cada observador pide lo que quiera
+interface ObservadorPull { void update(EstacionMeteo origen); }
+class Pantalla implements ObservadorPull {
+    public void update(EstacionMeteo e) { mostrar(e.getTemperatura()); }   // solo pide lo que usa
+}
+\`\`\`
+
+**Suscribirse solo a ciertos eventos:**
+
+\`\`\`java
+class Sujeto {
+    private Map<String, List<Observer>> porEvento = new HashMap<>();
+    void addObserver(Observer o, String evento) {
+        porEvento.computeIfAbsent(evento, k -> new ArrayList<>()).add(o);
+    }
+    void notify(String evento) {
+        for (Observer o : porEvento.getOrDefault(evento, List.of())) o.update(this);
+    }
+}
+\`\`\`
+
+**¿Quién llama a notify? Los clientes, para evitar notificaciones intermedias:**
+
+\`\`\`java
+documento.setTitulo("Nuevo");     // sin notificar
+documento.setAutor("Ana");        // sin notificar
+documento.notifyObservers();      // una sola notificación (si el cliente no se olvida)
+\`\`\`
+
 ## Usos conocidos
 
 ### Modelo-Vista-Controlador
 
 El ejemplo más conocido: el **modelo** es el sujeto y las **vistas** son observadores. El modelo notifica los cambios y cada vista le pide el estado para representarse.
+
+<!--ej-->
+\`\`\`java
+class ContadorModel {                                   // modelo = sujeto
+    private int valor;
+    private List<ContadorView> vistas = new ArrayList<>();
+    void addView(ContadorView v) { vistas.add(v); }
+    void incrementar() { valor++; for (ContadorView v : vistas) v.modelChanged(this); }
+    int getValor() { return valor; }
+}
+interface ContadorView { void modelChanged(ContadorModel m); }   // vistas = observadores
+
+class EtiquetaView implements ContadorView {
+    public void modelChanged(ContadorModel m) { label.setText("" + m.getValor()); }
+}
+class ControladorBoton {                                // controlador: cambia el modelo
+    void botonPulsado() { modelo.incrementar(); }
+}
+\`\`\`
 
 ### Eventos en Java
 
@@ -2518,11 +5350,52 @@ public class TemperatureSensor {
 }
 \`\`\`
 
+<!--ej-->
+**El modelo de delegación desde el lado del cliente** (Swing):
+
+\`\`\`java
+JButton boton = new JButton("Guardar");                          // sujeto
+boton.addActionListener(e -> guardar());                         // observador 1
+boton.addActionListener(e -> System.out.println("Guardado"));    // observador 2
+// Al pulsar, el botón llama a actionPerformed(e) en todos sus ActionListener
+\`\`\`
+
+**El sensor completo con oyentes propios:**
+
+\`\`\`java
+interface TemperatureListener { void temperatureChanged(TemperatureEvent e); }
+
+class TemperatureSensor {
+    private List<TemperatureListener> listeners = new ArrayList<>();
+    public void addTemperatureListener(TemperatureListener l)    { listeners.add(l); }
+    public void removeTemperatureListener(TemperatureListener l) { listeners.remove(l); }
+    void nuevaLectura(double grados) {
+        TemperatureEvent e = new TemperatureEvent(this, grados);
+        for (TemperatureListener l : listeners) l.temperatureChanged(e);
+    }
+}
+\`\`\`
+
 ## Patrones relacionados
 
 - **Mediator**: un gestor de cambios intermedio puede encapsular actualizaciones complejas entre sujetos y observadores.
 - **Singleton**: ese gestor puede ser único.
 - **Adapter**: para que una clase existente haga de observador (el \`SecurityAdapter\`).
+
+<!--ej-->
+**Observer con Mediator (gestor de cambios):** los sujetos no notifican directamente; avisan al gestor, que decide a quién y en qué orden.
+
+\`\`\`java
+class ChangeManager {                                     // Mediator (a menudo Singleton)
+    static final ChangeManager INSTANCIA = new ChangeManager();
+    private Map<Subject, List<Observer>> registro = new HashMap<>();
+    void registrar(Subject s, Observer o) { registro.computeIfAbsent(s, k -> new ArrayList<>()).add(o); }
+    void notify(Subject s) {
+        // puede evitar avisar dos veces al mismo observador, ordenar las actualizaciones…
+        for (Observer o : registro.getOrDefault(s, List.of())) o.update(s);
+    }
+}
+\`\`\`
 `
   },
   {
@@ -2536,6 +5409,16 @@ public class TemperatureSensor {
 - **Clasificación**: de comportamiento, de objetos.
 - **Intención**: *representa una operación a realizar sobre los elementos de una estructura de objetos. Permite definir nuevas operaciones sin cambiar las clases de los elementos sobre los que opera.*
 
+<!--ej-->
+**«Nuevas operaciones sin cambiar las clases»:**
+
+\`\`\`java
+Node programa = parser.parse("a = 3; print a;");
+programa.accept(new TypeCheckingVisitor());   // operación 1
+programa.accept(new PrettyPrintVisitor());    // operación 2
+programa.accept(new ExecutionVisitor());      // operación 3: los nodos no han cambiado
+\`\`\`
+
 ## Motivación: el árbol sintáctico de un compilador
 
 Un compilador representa el programa como un **AST**, con una clase por tipo de nodo (\`Program\`, \`Assignment\`, \`Print\`, \`Sum\`, \`Variable\`, \`IntegerLiteral\`). Sobre él hay que hacer muchas operaciones: **resaltado de sintaxis, análisis semántico, comprobación de tipos, generación de código**…
@@ -2547,6 +5430,35 @@ El enfoque OO típico (el del patrón **Interpreter**, el de la práctica de la 
 - **Añadir una operación nueva** obliga a cambiar la interfaz raíz y **todas** las clases.
 
 **Solución**: sacar cada operación de los nodos a una clase aparte, el **visitante**, con un método \`visit\` por tipo de nodo (\`PrettyPrintVisitor\`, \`CodeGenerationVisitor\`, \`TypeCheckingVisitor\`).
+
+<!--ej-->
+**Enfoque Interpreter: cada operación repartida por todos los nodos.**
+
+\`\`\`java
+abstract class Node {
+    abstract void typeCheck();
+    abstract String prettyPrint();
+    abstract void generateCode();
+    abstract Object execute();          // añadir otra operación = tocar TODAS las clases
+}
+class Sum extends Node {
+    Node left, right;
+    void typeCheck()        { … }
+    String prettyPrint()    { return left.prettyPrint() + " + " + right.prettyPrint(); }
+    void generateCode()     { … }
+    Object execute()        { return (int) left.execute() + (int) right.execute(); }
+}
+\`\`\`
+
+**Con Visitor: cada operación en su clase.**
+
+\`\`\`java
+class PrettyPrintVisitor implements Visitor {
+    public String visit(Sum s)      { return s.left.accept(this) + " + " + s.right.accept(this); }
+    public String visit(Variable v) { return v.name; }
+    …
+}
+\`\`\`
 
 ## El problema: Java solo tiene despacho simple
 
@@ -2567,6 +5479,19 @@ public class IdealPrint {
 \`\`\`
 
 **No compila**: \`a.expression()\` devuelve una \`Expression\` y no hay ningún \`visit(Expression)\`. En Java, C# y casi todos los lenguajes **el enlace dinámico solo se aplica al receptor** del mensaje (lo que hay a la izquierda del punto), **no a los parámetros**: para la sobrecarga solo cuenta el **tipo estático** de la referencia. No hay «polimorfismo de parámetros».
+
+<!--ej-->
+**Por qué falla la sobrecarga:** se elige en compilación según el tipo **declarado**.
+
+\`\`\`java
+class Impresora {
+    void imprimir(Figura f)     { System.out.println("figura genérica"); }
+    void imprimir(Circulo c)    { System.out.println("círculo"); }
+}
+
+Figura f = new Circulo();
+new Impresora().imprimir(f);   // imprime «figura genérica»: f está declarada como Figura
+\`\`\`
 
 ### Ejemplo de figuras e impresoras
 
@@ -2598,11 +5523,52 @@ for (Figure figure : figures)
 
 Primer despacho: \`figure.printIn(…)\` elige el método según la clase **de la figura**. Segundo despacho: \`printer.print(this)\` elige según la clase **de la impresora**, y como dentro de \`Rectangle\` el tipo estático de \`this\` es \`Rectangle\`, la sobrecarga correcta se elige en compilación. Esto **simula el despacho doble**, y en eso se basa el Visitor: \`printIn\` es el \`accept\` y \`print\` es el \`visit\`.
 
+<!--ej-->
+**El ejemplo completo con despacho doble:**
+
+\`\`\`java
+interface Printer {
+    void print(Rectangle r);
+    void print(Circle c);
+}
+class LaserPrinter implements Printer {
+    public void print(Rectangle r) { System.out.println("Láser: rectángulo"); }
+    public void print(Circle c)    { System.out.println("Láser: círculo"); }
+}
+class InkjetPrinter implements Printer {
+    public void print(Rectangle r) { System.out.println("Tinta: rectángulo"); }
+    public void print(Circle c)    { System.out.println("Tinta: círculo"); }
+}
+
+interface Figure { void printIn(Printer p); }
+class Rectangle implements Figure { public void printIn(Printer p) { p.print(this); } }  // this es Rectangle
+class Circle    implements Figure { public void printIn(Printer p) { p.print(this); } }  // this es Circle
+
+Printer impresora = new InkjetPrinter();
+for (Figure f : List.of(new Rectangle(), new Circle()))
+    f.printIn(impresora);   // Tinta: rectángulo / Tinta: círculo
+\`\`\`
+
 ## Aplicabilidad
 
 - Una estructura tiene objetos de **distintas clases** y queremos hacer operaciones que **dependen de su clase concreta**.
 - Hay que hacer **muchas operaciones distintas y no relacionadas** sobre la estructura y no queremos «contaminar» sus clases. El visitante agrupa las operaciones relacionadas en una clase.
 - **Las clases de la estructura casi nunca cambian, pero se añaden operaciones a menudo.** Si las clases cambian con frecuencia, mejor definir las operaciones en ellas (cambiar la estructura obliga a cambiar todos los visitantes).
+
+<!--ej-->
+**Estructura estable, operaciones que cambian a menudo:** un sistema de nóminas con pocos tipos de empleado y muchos informes.
+
+\`\`\`java
+interface Empleado { <R> R accept(EmpleadoVisitor<R> v); }
+class Fijo     implements Empleado { public <R> R accept(EmpleadoVisitor<R> v) { return v.visit(this); } }
+class Temporal implements Empleado { public <R> R accept(EmpleadoVisitor<R> v) { return v.visit(this); } }
+
+interface EmpleadoVisitor<R> { R visit(Fijo f); R visit(Temporal t); }
+
+class CalculoNomina   implements EmpleadoVisitor<Double> { … }
+class InformeHacienda implements EmpleadoVisitor<String> { … }
+class ExportarXML     implements EmpleadoVisitor<String> { … }   // nuevas operaciones, sin tocar Fijo ni Temporal
+\`\`\`
 
 ## Estructura
 
@@ -2638,6 +5604,40 @@ classDiagram
 
 **Versión genérica** (la de las prácticas): \`visit(ConcreteElementA, Object param): Object\` y \`accept(Visitor, Object): Object\`, para pasar información hacia abajo y devolver resultados.
 
+<!--ej-->
+\`\`\`java
+interface Visitor {
+    void visit(ConcreteElementA a);
+    void visit(ConcreteElementB b);
+}
+
+interface Element { void accept(Visitor v); }
+
+class ConcreteElementA implements Element {
+    public void accept(Visitor v) { v.visit(this); }
+    void operationA() { … }
+}
+class ConcreteElementB implements Element {
+    public void accept(Visitor v) { v.visit(this); }
+    void operationB() { … }
+}
+
+class ConcreteVisitor1 implements Visitor {
+    public void visit(ConcreteElementA a) { a.operationA(); }
+    public void visit(ConcreteElementB b) { b.operationB(); }
+}
+\`\`\`
+
+**Versión genérica de las prácticas:**
+
+\`\`\`java
+interface Visitor { Object visit(Assignment a, Object param); Object visit(Variable v, Object param); }
+interface Node    { Object accept(Visitor v, Object param); }
+class Variable implements Node {
+    public Object accept(Visitor v, Object param) { return v.visit(this, param); }
+}
+\`\`\`
+
 ## Participantes
 
 - **Visitor**: declara un \`visit\` por cada clase de elemento concreto. Así el visitante accede al elemento por su interfaz particular.
@@ -2645,6 +5645,28 @@ classDiagram
 - **Element** (\`Node\`): define \`accept(Visitor)\`.
 - **ConcreteElement** (\`Assignment\`, \`Variable\`): implementa \`accept\` delegando en el \`visit\` del visitante y **pasándose a sí mismo**.
 - **ObjectStructure** (\`Program\`): permite enumerar sus elementos (puede ser un Composite o una colección).
+
+<!--ej-->
+\`\`\`java
+interface Visitor {                                           // Visitor
+    void visit(Assignment a);
+    void visit(Variable v);
+}
+class PrettyPrintVisitor implements Visitor {                 // ConcreteVisitor
+    public void visit(Assignment a) { a.getVariable().accept(this); System.out.print(" = "); a.getExpr().accept(this); }
+    public void visit(Variable v)   { System.out.print(v.getName()); }
+}
+
+interface Node { void accept(Visitor v); }                    // Element
+class Variable implements Node {                              // ConcreteElement
+    public void accept(Visitor v) { v.visit(this); }
+}
+
+class Program {                                               // ObjectStructure
+    private List<Node> sentencias;
+    void accept(Visitor v) { for (Node n : sentencias) n.accept(v); }
+}
+\`\`\`
 
 ## Colaboraciones
 
@@ -2666,6 +5688,31 @@ sequenceDiagram
 
 Ejemplo del intérprete con \`a = 3; print a;\`: \`Program.accept\` → \`visit(Program)\` → cada sentencia \`accept\` → \`visit(Assignment)\` (pide el nombre \`"a"\`, visita el \`Number\` 3, \`store("a", 3)\`) → \`visit(Print)\` → \`visit(VarRef)\` → \`load("a")\` → imprime 3.
 
+<!--ej-->
+**El intérprete de \`a = 3; print a;\` en código:**
+
+\`\`\`java
+class ExecutionVisitor implements Visitor {
+    private Map<String, Integer> memoria = new HashMap<>();
+
+    public Object visit(Program p, Object param) {
+        for (Statement s : p.getStatements()) s.accept(this, null);
+        return null;
+    }
+    public Object visit(Assignment a, Object param) {
+        int valor = (Integer) a.getExpression().accept(this, null);
+        memoria.put(a.getVariable().getName(), valor);
+        return null;
+    }
+    public Object visit(Print p, Object param) {
+        System.out.println(p.getExpression().accept(this, null));
+        return null;
+    }
+    public Object visit(IntegerLiteral l, Object param) { return l.getValue(); }
+    public Object visit(Variable v, Object param)       { return memoria.get(v.getName()); }
+}
+\`\`\`
+
 ## Consecuencias
 
 | Ventajas | Inconvenientes |
@@ -2677,14 +5724,62 @@ Ejemplo del intérprete con \`a = 3; print a;\`: \`Program.accept\` → \`visit(
 
 > **La pregunta clave**: ¿qué es más probable que cambie, **los algoritmos** sobre la estructura o **las clases** de la estructura? Visitor deja el diseño **cerrado frente a nuevas operaciones** (OCP en ese eje). Eso no impide usarlo si ocasionalmente aparecen elementos nuevos.
 
+<!--ej-->
+**Añadir una operación: fácil.**
+
+\`\`\`java
+class ContarVariablesVisitor implements Visitor {   // clase nueva; los nodos no se tocan
+    int total;
+    public void visit(Variable v)   { total++; }
+    public void visit(Assignment a) { a.getVariable().accept(this); a.getExpr().accept(this); }
+}
+\`\`\`
+
+**Añadir un tipo de nodo: difícil, pero el compilador avisa.**
+
+\`\`\`java
+class Multiplicacion implements Node { public void accept(Visitor v) { v.visit(this); } }
+interface Visitor { …; void visit(Multiplicacion m); }   // nuevo método en la interfaz
+// → error de compilación en TODOS los visitantes hasta que lo implementen (no se olvida ninguno)
+\`\`\`
+
 ## Implementación: despacho doble
 
 Visitor añade operaciones a clases sin cambiarlas mediante el **despacho doble**: la operación que se ejecuta depende del tipo **de dos receptores** (el visitante y el elemento). Algunos lenguajes lo tienen de forma nativa (**CLOS**, multimétodos); ahí el patrón sigue siendo aplicable pero sobra el método \`accept\`.
+
+<!--ej-->
+\`\`\`java
+Node n = new Variable("a");          // tipo declarado: Node
+Visitor v = new PrettyPrintVisitor(); // tipo declarado: Visitor
+
+n.accept(v);
+// 1er despacho (enlace dinámico sobre n): se ejecuta Variable.accept
+// dentro, v.visit(this): this es Variable en compilación → se elige visit(Variable)
+// 2º despacho (enlace dinámico sobre v): se ejecuta PrettyPrintVisitor.visit(Variable)
+\`\`\`
 
 ## Patrones relacionados
 
 - **Composite**: el Visitor se usa para aplicar operaciones sobre una estructura Composite.
 - **Interpreter**: el Visitor es otra forma de ejecutar un programa representado como árbol (lo que se hizo en la práctica de la máquina virtual).
+
+<!--ej-->
+**Visitor sobre un Composite:**
+
+\`\`\`java
+class Picture implements Graphic {
+    private List<Graphic> hijos;
+    public void accept(GraphicVisitor v) {
+        v.visit(this);
+        for (Graphic g : hijos) g.accept(v);   // el compuesto propaga la visita
+    }
+}
+class AreaTotalVisitor implements GraphicVisitor {
+    double total;
+    public void visit(Circle c)  { total += c.area(); }
+    public void visit(Picture p) { }            // nada: sus hijos ya se visitan
+}
+\`\`\`
 `
   },
   {
@@ -2699,10 +5794,36 @@ En una herramienta de diagramas (OmniGraffle) crear un rectángulo, un círculo�
 
 El programa no conoce esos tipos: se crean en ejecución y son infinitos. Hay que **guardarlos** y luego **crear figuras nuevas a partir de ellos** igual que con las predefinidas. Para eso **deben saber clonarse**.
 
+<!--ej-->
+**Por qué no basta con \`new\`:** la figura del usuario no es ninguna clase del programa.
+
+\`\`\`java
+// Tipos predefinidos: cada uno, una clase
+Figure f = new Rectangle(p1, p2);
+
+// Figura del usuario: «estrella roja con texto»; existe solo en ejecución
+Group estrella = new Group();
+estrella.add(new Polygon(puntosEstrella));
+estrella.add(new Text("¡Nuevo!"));
+estrella.setColor(Color.RED);
+paleta.registrar("Estrella", estrella);     // se guarda como prototipo…
+
+Figure otra = paleta.get("Estrella").clone();   // …y se crean más copiándola
+\`\`\`
+
 ## Ficha del patrón
 
 - **Clasificación**: de creación, de objetos.
 - **Intención**: *especifica los tipos de objetos a crear usando una instancia prototípica, y crea nuevos objetos copiando dicho prototipo.*
+
+<!--ej-->
+**«Crear copiando una instancia prototípica»:**
+
+\`\`\`java
+Figure prototipo = new Circle(10, Color.BLUE);   // la instancia que sirve de modelo
+Figure nueva1 = prototipo.clone();               // un círculo azul de radio 10
+Figure nueva2 = prototipo.clone();               // otro, independiente del primero
+\`\`\`
 
 ## Motivación
 
@@ -2736,6 +5857,26 @@ classDiagram
   note for GraphicTool "manipulate():\\np = prototype.clone()\\nmientras se arrastra: p.draw(pos)\\ndrawing.add(p)"
 \`\`\`
 
+<!--ej-->
+**Una sola clase de herramienta, configurada con distintos prototipos:**
+
+\`\`\`java
+class GraphicTool implements Tool {
+    private Graphic prototype;
+    GraphicTool(Graphic prototype) { this.prototype = prototype; }
+    public void click(Point p) {
+        Graphic g = prototype.clone();      // no sabe si es una nota, una clave o un pentagrama
+        g.moveTo(p);
+        partitura.add(g);
+    }
+}
+
+paleta.add(new GraphicTool(new WholeNote()));   // redonda
+paleta.add(new GraphicTool(new HalfNote()));    // blanca
+paleta.add(new GraphicTool(new Staff()));       // pentagrama
+// Con Factory Method harían falta WholeNoteTool, HalfNoteTool, StaffTool…
+\`\`\`
+
 ## Aplicabilidad
 
 Úsese cuando un sistema deba ser **independiente de cómo se crean, componen y representan sus productos** y además:
@@ -2743,6 +5884,17 @@ classDiagram
 - Las clases a instanciar se **definen en ejecución** (las figuras de usuario).
 - Para **evitar una jerarquía paralela de factorías** de productos (si esas clases no hacen falta por otros motivos).
 - Las instancias de una clase solo pueden tener **unos pocos estados**: es más cómodo tener un prototipo de cada uno y clonarlo que instanciar y configurar cada vez.
+
+<!--ej-->
+**«Unos pocos estados»:** en vez de construir y configurar cada vez, se clona el que ya está configurado.
+
+\`\`\`java
+Enemigo orcoBase   = new Enemigo("Orco", 100, 15, Arma.HACHA);
+Enemigo orcoJefe   = new Enemigo("Orco jefe", 300, 40, Arma.MAZA);
+
+for (int i = 0; i < 20; i++) mapa.add(orcoBase.clone());   // 20 orcos normales
+mapa.add(orcoJefe.clone());                                // y un jefe
+\`\`\`
 
 ## Estructura
 
@@ -2764,6 +5916,24 @@ classDiagram
   note for ConcretePrototype1 "clone(): return copia de sí mismo"
 \`\`\`
 
+<!--ej-->
+\`\`\`java
+interface Prototype { Prototype clone(); }
+
+class ConcretePrototype1 implements Prototype {
+    private int dato;
+    ConcretePrototype1(int d) { dato = d; }
+    private ConcretePrototype1(ConcretePrototype1 otro) { dato = otro.dato; }   // constructor de copia
+    public Prototype clone() { return new ConcretePrototype1(this); }
+}
+
+class Client {
+    private Prototype prototype;
+    Client(Prototype p) { prototype = p; }
+    Prototype operation() { return prototype.clone(); }
+}
+\`\`\`
+
 ## Participantes
 
 - **Prototype** (\`Graphic\`): declara la interfaz para clonarse.
@@ -2771,6 +5941,22 @@ classDiagram
 - **Client** (\`GraphicTool\`): crea objetos nuevos pidiéndole al prototipo que se clone.
 
 **Colaboraciones**: el cliente le pide al prototipo que se clone.
+
+<!--ej-->
+\`\`\`java
+interface Graphic { Graphic clone(); void draw(); }          // Prototype
+
+class HalfNote implements Graphic {                           // ConcretePrototype
+    private int duracion = 2;
+    public Graphic clone() { HalfNote h = new HalfNote(); h.duracion = duracion; return h; }
+    public void draw() { … }
+}
+
+class GraphicTool {                                           // Client
+    private Graphic prototype;
+    Graphic crear() { return prototype.clone(); }
+}
+\`\`\`
 
 ## Consecuencias
 
@@ -2788,6 +5974,32 @@ Ventajas propias:
 Inconveniente principal:
 
 - **Hay que implementar la clonación en todas las clases**, y no siempre es fácil: copia **profunda** o **superficial**, **referencias circulares**…
+
+<!--ej-->
+**Añadir un producto en ejecución = registrar un prototipo** (sin clases nuevas):
+
+\`\`\`java
+Map<String, Figure> prototipos = new HashMap<>();
+prototipos.put("rectángulo", new Rectangle());
+prototipos.put("círculo", new Circle());
+prototipos.put("logo empresa", logoQueHaDibujadoElUsuario);   // nuevo «tipo» sin escribir código
+
+Figure f = prototipos.get(elegido).clone();
+\`\`\`
+
+**El inconveniente: implementar bien \`clone\`.**
+
+\`\`\`java
+class Circle implements Figure {
+    private Point centro;                 // objeto mutable
+    public Figure clone() {
+        Circle c = new Circle();
+        c.centro = centro;                // ✘ copia superficial: los dos círculos comparten el centro
+        c.centro = new Point(centro);     // ✔ copia profunda
+        return c;
+    }
+}
+\`\`\`
 
 ## Implementación
 
@@ -2832,11 +6044,46 @@ class Group implements Figure {
 }
 \`\`\`
 
+<!--ej-->
+**Gestor de prototipos:**
+
+\`\`\`java
+class PrototypeManager {
+    private Map<String, Figure> prototipos = new HashMap<>();
+    void registrar(String clave, Figure p) { prototipos.put(clave, p); }
+    void eliminar(String clave)            { prototipos.remove(clave); }
+    Figure crear(String clave)             { return prototipos.get(clave).clone(); }
+}
+\`\`\`
+
+**Inicializar el clon** después de copiarlo:
+
+\`\`\`java
+Figure f = prototipo.clone();
+f.moveTo(puntoDelRaton);     // cada clon en su sitio
+f.resize(ancho, alto);
+\`\`\`
+
 ## Patrones relacionados
 
 - **Factory Method**: Prototype y Factory Method son a menudo **alternativos**. Por eso un **Abstract Factory** se puede implementar con prototipos en vez de con *factory methods*.
 - **Composite** y **Decorator**: los diseños que los usan mucho suelen beneficiarse de Prototype.
 - **Command**: un comando que se copia antes de guardarlo en el historial actúa como prototipo.
+
+<!--ej-->
+**Abstract Factory implementada con prototipos:**
+
+\`\`\`java
+class PrototypeWidgetFactory implements WidgetFactory {
+    private Window ventana; private ScrollBar barra;
+    PrototypeWidgetFactory(Window v, ScrollBar b) { ventana = v; barra = b; }
+    public Window createWindow()       { return ventana.clone(); }
+    public ScrollBar createScrollBar() { return barra.clone(); }
+}
+
+// Una familia nueva = otros prototipos, sin crear una subclase de fábrica
+WidgetFactory oscura = new PrototypeWidgetFactory(new DarkWindow(), new DarkScrollBar());
+\`\`\`
 
 ## Para el examen de 2016: CreationTool sin condicionales
 
@@ -2846,6 +6093,43 @@ Te dan un \`CreationTool\` con un \`enum FigureType\` y un \`if/else\` que hace 
 - **Prototype**: un único \`CreationTool(Figure prototype)\` cuyo \`releasedOn\` hace \`prototype.clone()\`. **Sin subclases de herramienta**, y admite figuras definidas en ejecución.
 
 La solución completa está en «Exámenes resueltos».
+
+<!--ej-->
+**El código de partida y las dos soluciones, resumidas:**
+
+\`\`\`java
+// Partida: lógica condicional
+class CreationTool implements Tool {
+    private FigureType tipo;
+    public void releasedOn(Point a, Point b) {
+        Figure f;
+        if (tipo == FigureType.RECTANGLE)   f = new Rectangle(a, b);
+        else if (tipo == FigureType.CIRCLE) f = new Circle(a, b);
+        else                                f = new Triangle(a, b);
+        drawing.add(f);
+    }
+}
+
+// Factory Method
+abstract class CreationTool implements Tool {
+    public void releasedOn(Point a, Point b) { drawing.add(createFigure(a, b)); }
+    protected abstract Figure createFigure(Point a, Point b);
+}
+class RectangleCreationTool extends CreationTool {
+    protected Figure createFigure(Point a, Point b) { return new Rectangle(a, b); }
+}
+
+// Prototype
+class CreationTool implements Tool {
+    private Figure prototype;
+    CreationTool(Figure p) { prototype = p; }
+    public void releasedOn(Point a, Point b) {
+        Figure f = prototype.clone();
+        f.setBounds(a, b);
+        drawing.add(f);
+    }
+}
+\`\`\`
 `
   },
   {
@@ -2869,6 +6153,17 @@ La solución completa está en «Exámenes resueltos».
 | Observer (con diagrama de secuencia) | ✔ | | |
 
 Los exámenes de 2022 y 2023 son **prácticamente el mismo**: si te sabes esas cuatro preguntas, tienes mucho ganado.
+
+<!--ej-->
+**El patrón de casi todas las preguntas de aplicar código:** quitar un \`if\`/\`instanceof\` delegando en objetos.
+
+\`\`\`java
+// Lo que suelen darte
+if (x instanceof A) … else if (x instanceof B) … else if (x instanceof C) …
+
+// Lo que suelen pedir: que cada clase haga lo suyo (polimorfismo + el patrón que toque)
+x.operacion();
+\`\`\`
 
 ## 1. Facturas con varias cabeceras y pies (2022 y 2023)
 
@@ -3075,6 +6370,30 @@ classDiagram
 
 Comunes: **SRP** (separa la conversión de interfaces de la lógica de negocio) y **OCP** (adaptadores nuevos sin tocar el código existente). La cantidad de trabajo del adaptador va de una simple traducción de llamadas a implementar operaciones nuevas.
 
+<!--ej-->
+**Las dos versiones en código, para acompañar al diagrama:**
+
+\`\`\`java
+interface Target { void request(); }
+class Adaptee { public void specificRequest() { System.out.println("adaptado"); } }
+
+// Versión de CLASES (herencia)
+class ClassAdapter extends Adaptee implements Target {
+    public void request() { specificRequest(); }
+}
+
+// Versión de OBJETOS (composición)
+class ObjectAdapter implements Target {
+    private final Adaptee adaptee;
+    public ObjectAdapter(Adaptee adaptee) { this.adaptee = adaptee; }
+    public void request() { adaptee.specificRequest(); }
+}
+
+// Uso
+Target t1 = new ClassAdapter();
+Target t2 = new ObjectAdapter(adapteeQueYaExistia);   // solo la de objetos envuelve uno existente
+\`\`\`
+
 ## 3. ¿Es correcto el diagrama? (2022 y 2023)
 
 \`\`\`mermaid
@@ -3201,6 +6520,25 @@ classDiagram
 | **Importancia** | Fundamental: es el enlace dinámico, lo que permite eliminar la lógica condicional. | Comodidad (un mero «cortar y pegar»). |
 | **Operaciones** | Añaden operaciones a las de sus ancestros. | Implementan las de sus ancestros y añaden operaciones de implementaciones parciales. |
 | **Importancia de los cambios** | Alta: es un contrato que afecta a varios programadores. | Baja: la interfaz hace de cortafuegos. |
+
+<!--ej-->
+**La tabla, fila a fila, en un ejemplo:**
+
+\`\`\`java
+// Interfaz: nace porque Reproductor necesita delegar «reproducir». Es la raíz.
+interface Reproducible { void reproducir(); }
+class Reproductor { void play(Reproducible r) { r.reproducir(); } }
+
+// Clase abstracta: la crea el programador para no repetir código; cuelga de la interfaz,
+// implementa reproducir() y añade una implementación parcial (protected abstract).
+abstract class AbstractCancion implements Reproducible {
+    public void reproducir() { abrirAudio(); decodificar(); cerrarAudio(); }
+    protected abstract void decodificar();
+    private void abrirAudio() { … }
+    private void cerrarAudio() { … }
+}
+class CancionMP3 extends AbstractCancion { protected void decodificar() { … } }
+\`\`\`
 
 ## 6. DIP: botón y lámpara (2016)
 
@@ -3364,6 +6702,28 @@ Mira el apunte de Strategy. Resumen para el examen:
 - **Frente a State**: misma estructura; Strategy = formas de hacer lo mismo, un método cohesivo, sin transiciones, **elegida por el cliente**; State = comportamientos distintos, varios métodos con la signatura del contexto, transiciones entre estados, **transparente** para el cliente.
 - **Frente a Decorator**: la estrategia **cambia** cómo se hace algo (las tripas, el contexto la conoce); el decorador **añade** funcionalidad desde fuera (la piel, el componente no lo sabe).
 
+<!--ej-->
+**Esqueleto para escribir en el examen:**
+
+\`\`\`java
+interface Strategy { int algorithmInterface(int[] datos); }
+
+class ConcreteStrategyA implements Strategy { public int algorithmInterface(int[] d) { /* algoritmo A */ } }
+class ConcreteStrategyB implements Strategy { public int algorithmInterface(int[] d) { /* algoritmo B */ } }
+
+class Context {
+    private Strategy strategy;
+    public Context(Strategy s) { strategy = s; }
+    public void setStrategy(Strategy s) { strategy = s; }        // se cambia en ejecución
+    public int contextInterface(int[] d) { return strategy.algorithmInterface(d); }
+}
+
+// El cliente elige la estrategia
+Context c = new Context(new ConcreteStrategyA());
+c.contextInterface(datos);
+c.setStrategy(new ConcreteStrategyB());
+\`\`\`
+
 ## 9. Observer completo (2016)
 
 Mira el apunte de Observer. Resumen:
@@ -3373,6 +6733,39 @@ Mira el apunte de Observer. Resumen:
 - **Qué se consigue**: acoplamiento abstracto y mínimo, sujeto y observadores varían por separado, difusión, observadores nuevos sin tocar nada (OCP). Pega: actualizaciones inesperadas en cascada.
 - **Participantes**: \`Subject\` (\`attach\`, \`detach\`, \`notify\`), \`Observer\` (\`update\`), \`ConcreteSubject\` (estado, \`getState\`/\`setState\`, notifica al cambiar), \`ConcreteObserver\` (referencia al sujeto, \`update\` consulta \`getState\`).
 - **Diagrama de secuencia**: \`attach(o1)\`, \`attach(o2)\` → \`setState()\` → \`notify()\` → \`o1.update()\` → \`getState()\` → \`o2.update()\` → \`getState()\`.
+
+<!--ej-->
+**Esqueleto para escribir en el examen** (coincide con el diagrama de secuencia):
+
+\`\`\`java
+interface Observer { void update(); }
+
+abstract class Subject {
+    private List<Observer> observers = new ArrayList<>();
+    public void attach(Observer o) { observers.add(o); }
+    public void detach(Observer o) { observers.remove(o); }
+    public void notifyObservers()  { for (Observer o : observers) o.update(); }
+}
+
+class ConcreteSubject extends Subject {
+    private int state;
+    public int getState() { return state; }
+    public void setState(int s) { state = s; notifyObservers(); }
+}
+
+class ConcreteObserver implements Observer {
+    private final ConcreteSubject subject;
+    private int observerState;
+    public ConcreteObserver(ConcreteSubject s) { subject = s; }
+    public void update() { observerState = subject.getState(); }   // pull
+}
+
+// Secuencia: attach(o1), attach(o2), setState(5) → notify → o1.update → getState → o2.update → getState
+ConcreteSubject s = new ConcreteSubject();
+s.attach(new ConcreteObserver(s));
+s.attach(new ConcreteObserver(s));
+s.setState(5);
+\`\`\`
 `
   },
   {
@@ -3398,6 +6791,24 @@ Mira el apunte de Observer. Resumen:
 | **Abstract Factory** | Creación, objetos | Crear familias de productos relacionados. | Productos que deben ser de la misma familia. |
 | **Prototype** | Creación, objetos | Crear copiando un prototipo. | Tipos definidos en ejecución; evitar subclases de creadores. |
 
+<!--ej-->
+**La línea de código que delata a cada patrón:**
+
+\`\`\`java
+contexto.setStrategy(new Rapida());                 // Strategy: el cliente elige
+conexion.open();  /* y por dentro cambia de estado */ // State
+public final void plantilla() { paso1(); paso2(); } // Template Method
+historial.push(comando); comando.execute();         // Command
+sujeto.attach(observador);                          // Observer
+nodo.accept(visitante);                             // Visitor
+grupo.add(hoja); grupo.add(otroGrupo);              // Composite
+new Negrita(new Cursiva(new Texto("hola")));        // Decorator
+Target t = new Adapter(new Adaptee());              // Adapter
+protected abstract Product factoryMethod();         // Factory Method
+fabrica.createWindow(); fabrica.createButton();     // Abstract Factory
+Figure f = prototipo.clone();                       // Prototype
+\`\`\`
+
 ## Strategy, State y Template Method
 
 | | Strategy | State | Template Method |
@@ -3408,6 +6819,26 @@ Mira el apunte de Observer. Resumen:
 | ¿Cambia en ejecución? | Sí, si el cliente la cambia | Sí, solo | No |
 | Visible para el cliente | Sí | No (transparente) | No |
 
+<!--ej-->
+**El mismo problema («calcular el precio») con los tres:**
+
+\`\`\`java
+// STRATEGY: el cliente elige el algoritmo entero
+carrito.setTarifa(new TarifaSocio());
+carrito.total();
+
+// STATE: el pedido cambia solo de estado y cada estado responde distinto
+pedido.pagar();     // Pendiente → Pagado
+pedido.cancelar();  // en Pagado: hay que devolver el dinero; en Pendiente: solo se anula
+
+// TEMPLATE METHOD: el padre fija los pasos y la subclase rellena uno
+abstract class Factura {
+    public final double total() { return base() + impuestos(base()); }
+    protected abstract double impuestos(double base);
+}
+class FacturaCanarias extends Factura { protected double impuestos(double b) { return b * 0.07; } }
+\`\`\`
+
 ## Decorator, Adapter y Composite (todos «envuelven»)
 
 | | Decorator | Adapter | Composite |
@@ -3417,6 +6848,14 @@ Mira el apunte de Observer. Resumen:
 | Número de envueltos | Uno | Uno | **Muchos** (hijos) |
 | ¿Se anida? | Sí, en cadena | No está pensado para ello | Sí, en árbol |
 
+<!--ej-->
+\`\`\`java
+class Decorator implements Shape { private Shape c;            public void draw() { c.draw(); extra(); } }
+class Adapter   implements Shape { private TextView t;         public void draw() { t.render(); } }
+class Composite implements Shape { private List<Shape> hijos;  public void draw() { for (Shape s : hijos) s.draw(); } }
+//                 misma interfaz      UNO de la misma interfaz / UNO de OTRA interfaz / MUCHOS de la misma
+\`\`\`
+
 ## Decorator frente a Strategy
 
 | | Decorator | Strategy |
@@ -3425,6 +6864,16 @@ Mira el apunte de Observer. Resumen:
 | Metáfora | Cambia la **piel** | Cambia las **tripas** |
 | ¿El objeto lo conoce? | No: el componente no sabe nada de sus decoradores | Sí: el contexto guarda y llama a la estrategia |
 | Lista / cadena | Cada decorador conoce al siguiente y puede cortar la cadena | Si hay varias, **el contexto** las recorre; no se conocen entre sí |
+
+<!--ej-->
+\`\`\`java
+// DECORATOR: desde fuera; el texto no se entera
+Mostrable m = new Negrita(new Texto("hola"));
+
+// STRATEGY: desde dentro; el texto conoce su estrategia
+Texto t = new Texto("hola");
+t.setFormato(new FormatoNegrita());
+\`\`\`
 
 ## Factorías y Prototype
 
@@ -3436,13 +6885,44 @@ Mira el apunte de Observer. Resumen:
 | Pega principal | Puede repetir condicionales | Una subclase de creador por producto | Difícil añadir tipos de producto | Implementar \`clone\` en todo |
 | Añadir tipos en ejecución | No | No | No | **Sí** |
 
+<!--ej-->
+\`\`\`java
+Pizza a = factoria.createPizza("cheese");          // factoría simple: decide la factoría
+Pizza b = new NYPizzaStore().orderPizza("cheese");  // Factory Method: decide la subclase
+Pizza c = new CheesePizza(new NYIngredientes());    // Abstract Factory: decide la fábrica (familia)
+Pizza d = pizzaDeLaCasa.clone();                    // Prototype: se copia un modelo
+\`\`\`
+
 ## Command frente a Strategy
 
 Los dos encapsulan comportamiento en un objeto. La **estrategia** es una forma de hacer algo que el contexto usa **cuando la necesita**; el **comando** es una petición concreta (receptor + acción) que se guarda para ejecutarla **más tarde**, deshacerla o registrarla. Sin desacoplamiento temporal no hay Command.
 
+<!--ej-->
+\`\`\`java
+// STRATEGY: el contexto la usa cuando la necesita, sin guardarla en ningún historial
+class Mapa { private Ruta ruta; void calcular(Punto a, Punto b) { ruta.calcular(a, b); } }
+
+// COMMAND: una petición concreta con su receptor y sus datos, lista para ejecutar luego
+Command c = new MoverCommand(figura, 10, 0);
+historial.push(c);
+c.execute();
+c.undo();
+\`\`\`
+
 ## Observer frente a Command
 
 Los dos desacoplan quien lanza algo de quien lo hace. En **Observer** el sujeto avisa a **todos** sus suscritos de que **ha cambiado**; en **Command** un invoker ejecuta **una** petición concreta en un receptor.
+
+<!--ej-->
+\`\`\`java
+// OBSERVER: «he cambiado» → a TODOS los suscritos
+termostato.attach(pantalla); termostato.attach(app);
+termostato.setTemperatura(22);   // avisa a pantalla y a app
+
+// COMMAND: «haz esto» → UNA petición a UN receptor
+boton.setCommand(new EncenderCalefaccionCommand(caldera));
+boton.pulsar();                  // solo la caldera
+\`\`\`
 `
   }
 ]);
