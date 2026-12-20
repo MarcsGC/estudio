@@ -3368,12 +3368,33 @@ class Semaforo {
 }
 
 // b) Las define CADA ESTADO (más flexible; los estados se conocen entre sí)
+interface EstadoSemaforo { void avanzar(Semaforo s); }
+
+class Semaforo {
+    private EstadoSemaforo estado = Rojo.I;          // el «estado» es el OBJETO al que apunta
+    void setEstado(EstadoSemaforo e) { estado = e; }
+    void avanzar() { estado.avanzar(this); }          // sin if: enlace dinámico
+}
+
+// I = la única instancia de cada estado (Singleton: no tienen atributos, sobra con una)
 class Rojo implements EstadoSemaforo {
-    public void avanzar(Semaforo s) { s.setEstado(Verde.I); }
+    static final Rojo I = new Rojo();
+    public void avanzar(Semaforo s) { s.setEstado(Verde.I); }   // Rojo solo sabe que le sigue Verde
 }
 class Verde implements EstadoSemaforo {
+    static final Verde I = new Verde();
     public void avanzar(Semaforo s) { s.setEstado(Ambar.I); }
 }
+class Ambar implements EstadoSemaforo {
+    static final Ambar I = new Ambar();
+    public void avanzar(Semaforo s) { s.setEstado(Rojo.I); }
+}
+
+// Traza
+Semaforo s = new Semaforo();  // estado → Rojo.I
+s.avanzar();                  // ejecuta Rojo.avanzar  → estado → Verde.I
+s.avanzar();                  // ejecuta Verde.avanzar → estado → Ambar.I
+s.avanzar();                  // ejecuta Ambar.avanzar → estado → Rojo.I
 \`\`\`
 
 ### Alternativa con tablas
