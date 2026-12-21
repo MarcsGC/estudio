@@ -79,7 +79,7 @@ Los exámenes de teoría que tenemos (2016, diciembre 2017, 2018 y 2019, uno sin
 3. **Diseñar para un enunciado**: p. ej. facturas con varias cabeceras y pies en orden variable → Decorator (o lista de estrategias); un mapa que debe mostrar monumentos, fotos y restaurantes → Adapter; un intérprete de expresiones → Visitor.
 4. **Preguntas de criterio**: «¿es correcto este diagrama?» (jerarquía de figuras), tabla interfaces vs. clases abstractas, DIP aplicado a un botón y una lámpara, principio abierto-cerrado, diferencias Strategy/State/Decorator y Decorator/Composite.
 
-Todas están resueltas en el apunte **«Exámenes resueltos»** y como preguntas cortas en la web.
+Para practicar, el apunte **«Exámenes por convocatoria»** tiene cada examen completo, ejercicio a ejercicio, con la solución plegada para que la abras después de intentarlo. Las mismas soluciones están agrupadas por tipo de pregunta en **«Exámenes resueltos»**, y también como preguntas cortas en la web.
 
 <!--ej-->
 **Ejemplo del tipo 2 («aplica un patrón a este código»):**
@@ -6643,6 +6643,2157 @@ class CreationTool implements Tool {
     }
 }
 \`\`\`
+`
+  },
+  {
+    id: "examenes-convocatoria",
+    num: "✎",
+    tema: "",
+    titulo: "Exámenes por convocatoria",
+    resumen: "Cada examen tal como se puso, ejercicio a ejercicio. La solución está plegada: intenta responder primero y ábrela después.",
+    md: `Cada examen aparece **completo y en orden**. Para estudiar: lee el ejercicio, **respóndelo en papel** (diagrama, código y explicación, como en el examen) y solo entonces pulsa **«Ver solución»** para corregirte.
+
+Las mismas soluciones están agrupadas por tipo de pregunta en el apunte **Exámenes resueltos**.
+
+## Mayo 2023
+
+### Ejercicio 1 (3 puntos): facturas con cabeceras y pies
+
+> Una tienda necesita imprimir facturas de las compras realizadas por los clientes. Ahora algunas facturas necesitan una cabecera y un pie. Necesitamos imprimir más de un tipo de cabecera o pie en una misma factura y su orden puede cambiar.
+>
+> - ¿Qué **dos patrones** solucionarían este problema? UML de cada uno con métodos, atributos, constructores…
+> - **Diagrama de secuencia** de cada uno para el segundo ejemplo.
+> - **Código** para crear y configurar un ticket para el segundo ejemplo.
+
+Ejemplo de factura:
+
+\`\`\`
+HEADER 1
+HEADER 2
+SALES TICKET
+FOOTER 1
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+#### Patrón 1: Decorator
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Ticket {
+    <<interface>>
+    +printTicket()
+  }
+  class SalesTicket {
+    +printTicket()
+  }
+  class TicketDecorator {
+    <<abstract>>
+    #ticket: Ticket
+    +TicketDecorator(Ticket)
+    +printTicket()
+  }
+  class Header1 {
+    +Header1(Ticket)
+    +printTicket()
+    -printHeader()
+  }
+  class Header2 {
+    +Header2(Ticket)
+    +printTicket()
+    -printHeader()
+  }
+  class Footer1 {
+    +Footer1(Ticket)
+    +printTicket()
+    -printFooter()
+  }
+  SalesOrder --> Ticket
+  Ticket <|.. SalesTicket
+  Ticket <|.. TicketDecorator
+  TicketDecorator o--> Ticket : ticket
+  TicketDecorator <|-- Header1
+  TicketDecorator <|-- Header2
+  TicketDecorator <|-- Footer1
+  note for Header1 "printTicket():\\nprintHeader()\\nticket.printTicket()"
+  note for Footer1 "printTicket():\\nticket.printTicket()\\nprintFooter()"
+\`\`\`
+
+\`\`\`java
+public interface Ticket { void printTicket(); }
+
+public class SalesTicket implements Ticket {
+    public void printTicket() { System.out.println("SALES TICKET"); }
+}
+
+public abstract class TicketDecorator implements Ticket {
+    protected Ticket ticket;
+    public TicketDecorator(Ticket ticket) { this.ticket = ticket; }
+    public void printTicket() { ticket.printTicket(); }
+}
+
+public class Header1 extends TicketDecorator {
+    public Header1(Ticket ticket) { super(ticket); }
+    public void printTicket() { printHeader(); ticket.printTicket(); }
+    private void printHeader() { System.out.println("HEADER 1"); }
+}
+// Header2 igual que Header1 con "HEADER 2"
+
+public class Footer1 extends TicketDecorator {
+    public Footer1(Ticket ticket) { super(ticket); }
+    public void printTicket() { ticket.printTicket(); printFooter(); }
+    private void printFooter() { System.out.println("FOOTER 1"); }
+}
+
+// Configurar el segundo ejemplo: HEADER 1, HEADER 2, SALES TICKET, FOOTER 1
+Ticket ticket = new Header1(new Header2(new Footer1(new SalesTicket())));
+ticket.printTicket();
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  participant SO as :SalesOrder
+  participant H1 as :Header1
+  participant H2 as :Header2
+  participant F1 as :Footer1
+  participant T as :SalesTicket
+  SO->>H1: printTicket()
+  H1->>H1: printHeader()
+  H1->>H2: printTicket()
+  H2->>H2: printHeader()
+  H2->>F1: printTicket()
+  F1->>T: printTicket()
+  F1->>F1: printFooter()
+\`\`\`
+
+#### Patrón 2: Strategy (una lista de estrategias para cabeceras y otra para pies)
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class SalesTicket {
+    -headers: List~Header~
+    -footers: List~Footer~
+    +SalesTicket()
+    +addHeader(Header)
+    +addFooter(Footer)
+    +printTicket()
+  }
+  class Header {
+    <<interface>>
+    +printHeader()
+  }
+  class Footer {
+    <<interface>>
+    +printFooter()
+  }
+  SalesTicket o--> "*" Header : headers
+  SalesTicket o--> "*" Footer : footers
+  Header <|.. Header1
+  Header <|.. Header2
+  Footer <|.. Footer1
+  note for SalesTicket "printTicket():\\nfor h in headers: h.printHeader()\\nimprimir cuerpo\\nfor f in footers: f.printFooter()"
+\`\`\`
+
+\`\`\`java
+public class SalesTicket {
+    private List<Header> headers = new ArrayList<>();
+    private List<Footer> footers = new ArrayList<>();
+
+    public void addHeader(Header h) { headers.add(h); }
+    public void addFooter(Footer f) { footers.add(f); }
+
+    public void printTicket() {
+        for (Header h : headers) h.printHeader();
+        System.out.println("SALES TICKET");
+        for (Footer f : footers) f.printFooter();
+    }
+}
+
+SalesTicket ticket = new SalesTicket();
+ticket.addHeader(new Header1());
+ticket.addHeader(new Header2());
+ticket.addFooter(new Footer1());
+ticket.printTicket();
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  participant SO as :SalesOrder
+  participant T as :SalesTicket
+  participant H1 as :Header1
+  participant H2 as :Header2
+  participant F1 as :Footer1
+  SO->>T: printTicket()
+  T->>H1: printHeader()
+  T->>H2: printHeader()
+  T->>T: imprimir cuerpo
+  T->>F1: printFooter()
+\`\`\`
+
+**Qué comentar para sacar nota**: con decoradores la cadena se construye fuera y el ticket no sabe nada de sus decoradores (cambian «la piel»); cada decorador sabe quién le sigue y puede actuar antes o después o cortar la cadena. Con la lista de estrategias es **el contexto** quien recorre la lista y las estrategias no se conocen (cambian «las tripas»). Ambas cumplen el OCP: añadir una cabecera nueva es añadir una clase.
+
+> Un **Composite** no es la respuesta: aunque el ticket «contenga» cabeceras, no hay una jerarquía todo-parte de elementos tratados igual.
+
+</details>
+
+### Ejercicio 2: patrón Adapter
+
+> Patrón **Adapter**. Definición (propósito), diagrama UML de la versión de **clases** y de **objetos**, y consecuencias de aplicar una y otra (ventajas e inconvenientes).
+
+<details class="solucion"><summary>Ver solución</summary>
+
+- **Propósito**: convertir la interfaz de una clase en otra que esperan los clientes, para que trabajen juntas clases con interfaces incompatibles. También conocido como *Wrapper*. Estructural, de clases y de objetos.
+- **Participantes**: \`Target\` (interfaz que usa el cliente), \`Client\`, \`Adaptee\` (clase existente), \`Adapter\` (la adapta).
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Target {
+    <<interface>>
+    +request()
+  }
+  class Adaptee {
+    +specificRequest()
+  }
+  class ClassAdapter {
+    +request()
+  }
+  class ObjectAdapter {
+    -adaptee: Adaptee
+    +ObjectAdapter(Adaptee)
+    +request()
+  }
+  Client --> Target
+  Target <|.. ClassAdapter
+  Adaptee <|-- ClassAdapter
+  Target <|.. ObjectAdapter
+  ObjectAdapter --> Adaptee : adaptee
+  note for ClassAdapter "versión de clases:\\nrequest(): specificRequest()"
+  note for ObjectAdapter "versión de objetos:\\nrequest(): adaptee.specificRequest()"
+\`\`\`
+
+| | Versión de **clases** (herencia) | Versión de **objetos** (composición) |
+|---|---|---|
+| Ventajas | Es del mismo tipo que el adaptado (vale donde se espere un \`Adaptee\`). Puede redefinir comportamiento del adaptado. Un solo objeto. | Adapta al adaptado **y a todas sus subclases**. **Puede envolver objetos ya existentes** en ejecución (\`map.add(new MonumentMarker(colosseum))\`). |
+| Inconvenientes | Solo adapta **una clase concreta**, no sus subclases. La adaptación se decide al crear el objeto: hay que cambiar los \`new\`. | No es del tipo del adaptado. Redefinir comportamiento del adaptado es más difícil. Un objeto más. |
+
+Comunes: **SRP** (separa la conversión de interfaces de la lógica de negocio) y **OCP** (adaptadores nuevos sin tocar el código existente). La cantidad de trabajo del adaptador va de una simple traducción de llamadas a implementar operaciones nuevas.
+
+<!--ej-->
+**Las dos versiones en código, para acompañar al diagrama:**
+
+\`\`\`java
+interface Target { void request(); }
+class Adaptee { public void specificRequest() { System.out.println("adaptado"); } }
+
+// Versión de CLASES (herencia)
+class ClassAdapter extends Adaptee implements Target {
+    public void request() { specificRequest(); }
+}
+
+// Versión de OBJETOS (composición)
+class ObjectAdapter implements Target {
+    private final Adaptee adaptee;
+    public ObjectAdapter(Adaptee adaptee) { this.adaptee = adaptee; }
+    public void request() { adaptee.specificRequest(); }
+}
+
+// Uso
+Target t1 = new ClassAdapter();
+Target t2 = new ObjectAdapter(adapteeQueYaExistia);   // solo la de objetos envuelve uno existente
+\`\`\`
+
+</details>
+
+### Ejercicio 3: ¿es correcto el diagrama?
+
+> ¿Es correcto el diagrama? Razona la respuesta y pon un ejemplo de código que ilustre el razonamiento.
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Figura {
+    <<interface>>
+  }
+  class FiguraSinVertice {
+    <<interface>>
+  }
+  class FiguraConVertice {
+    <<interface>>
+  }
+  Figura <|-- FiguraSinVertice
+  Figura <|-- FiguraConVertice
+  FiguraSinVertice <|.. Circulo
+  FiguraConVertice <|.. Triangulo
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Respuesta: depende.** Las interfaces surgen porque **un cliente necesita delegar unas responsabilidades**; una jerarquía nunca debe surgir como **mera clasificación** ni para conseguir un árbol «equilibrado». Hay que comprobar que **cada interfaz tenga al menos un cliente que la use**.
+
+- Si solo hay un \`Dibujo\` que trabaja con \`Figura\` (\`figura.dibujar()\`), las interfaces intermedias **sobran**.
+- \`FiguraConVertice\` estaría justificada si existe un cliente que trabaja solo con figuras con vértices:
+
+\`\`\`java
+class Dibujo {
+    private List<Figura> figuras;
+    void dibujar() { for (Figura f : figuras) f.dibujar(); }
+}
+
+class HerramientaVertices {                      // cliente que justifica la interfaz
+    void manipula(FiguraConVertice figura) {
+        List<Punto> vertices = figura.getVertices();
+        ...
+    }
+}
+\`\`\`
+
+- Aun así, que \`FiguraConVertice\` tenga sentido **no obliga** a crear \`FiguraSinVertice\` por simetría. Si nadie la usa, sobra.
+
+(Detalle de notación: una interfaz que extiende otra se dibuja con **generalización**, línea continua, no con la discontinua de realización.)
+
+</details>
+
+### Ejercicio 4: quitar la lógica condicional del reproductor
+
+> ¿Cómo podríamos eliminar la lógica condicional que se encarga de elegir entre un tipo de reproductor y otro? ¿Qué patrón sería? ¿Cómo quedaría el código después de aplicar el patrón (las líneas en negrita)? Diagrama UML con la solución y correspondencia de participantes y métodos.
+
+\`\`\`java
+public class ListaDeReproduccion {
+    private List<Elemento> elementos;
+    public void reproducir() {
+        for (Elemento elemento : elementos) {
+            Reproductor reproductor;
+            if (elemento instanceof Video)                  // ← líneas en negrita
+                reproductor = new ReproductorDeVideo();     // ←
+            else if (elemento instanceof Cancion)           // ←
+                reproductor = new ReproductorDeAudio();     // ←
+            reproductor.reproducir(elemento);
+        }
+    }
+}
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
+
+\`\`\`java
+public interface Elemento {
+    Reproductor crearReproductor();          // factory method
+}
+public class Video implements Elemento {
+    public Reproductor crearReproductor() { return new ReproductorDeVideo(); }
+}
+public class Cancion implements Elemento {
+    public Reproductor crearReproductor() { return new ReproductorDeAudio(); }
+}
+
+public class ListaDeReproduccion {
+    public void reproducir() {
+        for (Elemento elemento : elementos) {
+            Reproductor reproductor = elemento.crearReproductor();   // sin if
+            reproductor.reproducir(elemento);
+        }
+    }
+}
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Elemento {
+    <<interface>>
+    +crearReproductor() Reproductor
+  }
+  class Reproductor {
+    <<interface>>
+    +reproducir(Elemento)
+  }
+  ListaDeReproduccion o--> "*" Elemento : elementos
+  ListaDeReproduccion ..> Reproductor
+  Elemento <|.. Video
+  Elemento <|.. Cancion
+  Reproductor <|.. ReproductorDeVideo
+  Reproductor <|.. ReproductorDeAudio
+  Video ..> ReproductorDeVideo : crea
+  Cancion ..> ReproductorDeAudio : crea
+\`\`\`
+
+| Participante | En el ejercicio |
+|---|---|
+| Creator | \`Elemento\` (\`crearReproductor()\`) |
+| ConcreteCreator | \`Video\`, \`Cancion\` |
+| Product | \`Reproductor\` |
+| ConcreteProduct | \`ReproductorDeVideo\`, \`ReproductorDeAudio\` |
+| Cliente que llama al método | \`ListaDeReproduccion\` |
+
+**Qué se consigue**: se elimina la lógica condicional (GRASP Polimorfismo), la lista no depende de los reproductores concretos (DIP) y añadir un tipo nuevo de elemento (podcast) no obliga a tocarla (OCP). Cada elemento «sabe qué clases van juntas».
+
+</details>
+
+## Enero 2022
+
+*Prácticamente el mismo examen que mayo de 2023, con otro orden. El enunciado del ejercicio 4 no se ve en la copia que tenemos; por el resto de convocatorias, es el del reproductor.*
+
+### Ejercicio 1: ¿es correcto el diagrama?
+
+> Explica si el diagrama es correcto o no. Razona tu respuesta.
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Figura {
+    <<interface>>
+  }
+  class FiguraSinVertice {
+    <<interface>>
+  }
+  class FiguraConVertice {
+    <<interface>>
+  }
+  Figura <|-- FiguraSinVertice
+  Figura <|-- FiguraConVertice
+  FiguraSinVertice <|.. Circulo
+  FiguraConVertice <|.. Triangulo
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Respuesta: depende.** Las interfaces surgen porque **un cliente necesita delegar unas responsabilidades**; una jerarquía nunca debe surgir como **mera clasificación** ni para conseguir un árbol «equilibrado». Hay que comprobar que **cada interfaz tenga al menos un cliente que la use**.
+
+- Si solo hay un \`Dibujo\` que trabaja con \`Figura\` (\`figura.dibujar()\`), las interfaces intermedias **sobran**.
+- \`FiguraConVertice\` estaría justificada si existe un cliente que trabaja solo con figuras con vértices:
+
+\`\`\`java
+class Dibujo {
+    private List<Figura> figuras;
+    void dibujar() { for (Figura f : figuras) f.dibujar(); }
+}
+
+class HerramientaVertices {                      // cliente que justifica la interfaz
+    void manipula(FiguraConVertice figura) {
+        List<Punto> vertices = figura.getVertices();
+        ...
+    }
+}
+\`\`\`
+
+- Aun así, que \`FiguraConVertice\` tenga sentido **no obliga** a crear \`FiguraSinVertice\` por simetría. Si nadie la usa, sobra.
+
+(Detalle de notación: una interfaz que extiende otra se dibuja con **generalización**, línea continua, no con la discontinua de realización.)
+
+</details>
+
+### Ejercicio 2: tickets con varias cabeceras y pies
+
+> Una tienda necesita imprimir tickets de las compras realizadas por los clientes. Cada ticket podrá tener **varias cabeceras y varios pies** y su orden puede variar, además del cuerpo del ticket en el que se lista la compra realizada. Realiza el diseño usando los **posibles patrones distintos** y para cada uno de ellos dibuja el UML y el diagrama de secuencia.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+#### Patrón 1: Decorator
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Ticket {
+    <<interface>>
+    +printTicket()
+  }
+  class SalesTicket {
+    +printTicket()
+  }
+  class TicketDecorator {
+    <<abstract>>
+    #ticket: Ticket
+    +TicketDecorator(Ticket)
+    +printTicket()
+  }
+  class Header1 {
+    +Header1(Ticket)
+    +printTicket()
+    -printHeader()
+  }
+  class Header2 {
+    +Header2(Ticket)
+    +printTicket()
+    -printHeader()
+  }
+  class Footer1 {
+    +Footer1(Ticket)
+    +printTicket()
+    -printFooter()
+  }
+  SalesOrder --> Ticket
+  Ticket <|.. SalesTicket
+  Ticket <|.. TicketDecorator
+  TicketDecorator o--> Ticket : ticket
+  TicketDecorator <|-- Header1
+  TicketDecorator <|-- Header2
+  TicketDecorator <|-- Footer1
+  note for Header1 "printTicket():\\nprintHeader()\\nticket.printTicket()"
+  note for Footer1 "printTicket():\\nticket.printTicket()\\nprintFooter()"
+\`\`\`
+
+\`\`\`java
+public interface Ticket { void printTicket(); }
+
+public class SalesTicket implements Ticket {
+    public void printTicket() { System.out.println("SALES TICKET"); }
+}
+
+public abstract class TicketDecorator implements Ticket {
+    protected Ticket ticket;
+    public TicketDecorator(Ticket ticket) { this.ticket = ticket; }
+    public void printTicket() { ticket.printTicket(); }
+}
+
+public class Header1 extends TicketDecorator {
+    public Header1(Ticket ticket) { super(ticket); }
+    public void printTicket() { printHeader(); ticket.printTicket(); }
+    private void printHeader() { System.out.println("HEADER 1"); }
+}
+// Header2 igual que Header1 con "HEADER 2"
+
+public class Footer1 extends TicketDecorator {
+    public Footer1(Ticket ticket) { super(ticket); }
+    public void printTicket() { ticket.printTicket(); printFooter(); }
+    private void printFooter() { System.out.println("FOOTER 1"); }
+}
+
+// Configurar el segundo ejemplo: HEADER 1, HEADER 2, SALES TICKET, FOOTER 1
+Ticket ticket = new Header1(new Header2(new Footer1(new SalesTicket())));
+ticket.printTicket();
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  participant SO as :SalesOrder
+  participant H1 as :Header1
+  participant H2 as :Header2
+  participant F1 as :Footer1
+  participant T as :SalesTicket
+  SO->>H1: printTicket()
+  H1->>H1: printHeader()
+  H1->>H2: printTicket()
+  H2->>H2: printHeader()
+  H2->>F1: printTicket()
+  F1->>T: printTicket()
+  F1->>F1: printFooter()
+\`\`\`
+
+#### Patrón 2: Strategy (una lista de estrategias para cabeceras y otra para pies)
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class SalesTicket {
+    -headers: List~Header~
+    -footers: List~Footer~
+    +SalesTicket()
+    +addHeader(Header)
+    +addFooter(Footer)
+    +printTicket()
+  }
+  class Header {
+    <<interface>>
+    +printHeader()
+  }
+  class Footer {
+    <<interface>>
+    +printFooter()
+  }
+  SalesTicket o--> "*" Header : headers
+  SalesTicket o--> "*" Footer : footers
+  Header <|.. Header1
+  Header <|.. Header2
+  Footer <|.. Footer1
+  note for SalesTicket "printTicket():\\nfor h in headers: h.printHeader()\\nimprimir cuerpo\\nfor f in footers: f.printFooter()"
+\`\`\`
+
+\`\`\`java
+public class SalesTicket {
+    private List<Header> headers = new ArrayList<>();
+    private List<Footer> footers = new ArrayList<>();
+
+    public void addHeader(Header h) { headers.add(h); }
+    public void addFooter(Footer f) { footers.add(f); }
+
+    public void printTicket() {
+        for (Header h : headers) h.printHeader();
+        System.out.println("SALES TICKET");
+        for (Footer f : footers) f.printFooter();
+    }
+}
+
+SalesTicket ticket = new SalesTicket();
+ticket.addHeader(new Header1());
+ticket.addHeader(new Header2());
+ticket.addFooter(new Footer1());
+ticket.printTicket();
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  participant SO as :SalesOrder
+  participant T as :SalesTicket
+  participant H1 as :Header1
+  participant H2 as :Header2
+  participant F1 as :Footer1
+  SO->>T: printTicket()
+  T->>H1: printHeader()
+  T->>H2: printHeader()
+  T->>T: imprimir cuerpo
+  T->>F1: printFooter()
+\`\`\`
+
+**Qué comentar para sacar nota**: con decoradores la cadena se construye fuera y el ticket no sabe nada de sus decoradores (cambian «la piel»); cada decorador sabe quién le sigue y puede actuar antes o después o cortar la cadena. Con la lista de estrategias es **el contexto** quien recorre la lista y las estrategias no se conocen (cambian «las tripas»). Ambas cumplen el OCP: añadir una cabecera nueva es añadir una clase.
+
+> Un **Composite** no es la respuesta: aunque el ticket «contenga» cabeceras, no hay una jerarquía todo-parte de elementos tratados igual.
+
+</details>
+
+### Ejercicio 3: patrón Adapter
+
+> Explica el patrón **Adapter**: cuál es su propósito, ventajas e inconvenientes, y dibuja su diagrama UML.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+- **Propósito**: convertir la interfaz de una clase en otra que esperan los clientes, para que trabajen juntas clases con interfaces incompatibles. También conocido como *Wrapper*. Estructural, de clases y de objetos.
+- **Participantes**: \`Target\` (interfaz que usa el cliente), \`Client\`, \`Adaptee\` (clase existente), \`Adapter\` (la adapta).
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Target {
+    <<interface>>
+    +request()
+  }
+  class Adaptee {
+    +specificRequest()
+  }
+  class ClassAdapter {
+    +request()
+  }
+  class ObjectAdapter {
+    -adaptee: Adaptee
+    +ObjectAdapter(Adaptee)
+    +request()
+  }
+  Client --> Target
+  Target <|.. ClassAdapter
+  Adaptee <|-- ClassAdapter
+  Target <|.. ObjectAdapter
+  ObjectAdapter --> Adaptee : adaptee
+  note for ClassAdapter "versión de clases:\\nrequest(): specificRequest()"
+  note for ObjectAdapter "versión de objetos:\\nrequest(): adaptee.specificRequest()"
+\`\`\`
+
+| | Versión de **clases** (herencia) | Versión de **objetos** (composición) |
+|---|---|---|
+| Ventajas | Es del mismo tipo que el adaptado (vale donde se espere un \`Adaptee\`). Puede redefinir comportamiento del adaptado. Un solo objeto. | Adapta al adaptado **y a todas sus subclases**. **Puede envolver objetos ya existentes** en ejecución (\`map.add(new MonumentMarker(colosseum))\`). |
+| Inconvenientes | Solo adapta **una clase concreta**, no sus subclases. La adaptación se decide al crear el objeto: hay que cambiar los \`new\`. | No es del tipo del adaptado. Redefinir comportamiento del adaptado es más difícil. Un objeto más. |
+
+Comunes: **SRP** (separa la conversión de interfaces de la lógica de negocio) y **OCP** (adaptadores nuevos sin tocar el código existente). La cantidad de trabajo del adaptador va de una simple traducción de llamadas a implementar operaciones nuevas.
+
+<!--ej-->
+**Las dos versiones en código, para acompañar al diagrama:**
+
+\`\`\`java
+interface Target { void request(); }
+class Adaptee { public void specificRequest() { System.out.println("adaptado"); } }
+
+// Versión de CLASES (herencia)
+class ClassAdapter extends Adaptee implements Target {
+    public void request() { specificRequest(); }
+}
+
+// Versión de OBJETOS (composición)
+class ObjectAdapter implements Target {
+    private final Adaptee adaptee;
+    public ObjectAdapter(Adaptee adaptee) { this.adaptee = adaptee; }
+    public void request() { adaptee.specificRequest(); }
+}
+
+// Uso
+Target t1 = new ClassAdapter();
+Target t2 = new ObjectAdapter(adapteeQueYaExistia);   // solo la de objetos envuelve uno existente
+\`\`\`
+
+</details>
+
+### Ejercicio 4: quitar la lógica condicional del reproductor (probable)
+
+> (No se ve en la copia.) Probablemente: elimina la lógica condicional que elige el reproductor, di qué patrón es, cómo queda el código y el UML.
+
+\`\`\`java
+public class ListaDeReproduccion {
+    private List<Elemento> elementos;
+    public void reproducir() {
+        for (Elemento elemento : elementos) {
+            Reproductor reproductor;
+            if (elemento instanceof Video)                  // ← líneas en negrita
+                reproductor = new ReproductorDeVideo();     // ←
+            else if (elemento instanceof Cancion)           // ←
+                reproductor = new ReproductorDeAudio();     // ←
+            reproductor.reproducir(elemento);
+        }
+    }
+}
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
+
+\`\`\`java
+public interface Elemento {
+    Reproductor crearReproductor();          // factory method
+}
+public class Video implements Elemento {
+    public Reproductor crearReproductor() { return new ReproductorDeVideo(); }
+}
+public class Cancion implements Elemento {
+    public Reproductor crearReproductor() { return new ReproductorDeAudio(); }
+}
+
+public class ListaDeReproduccion {
+    public void reproducir() {
+        for (Elemento elemento : elementos) {
+            Reproductor reproductor = elemento.crearReproductor();   // sin if
+            reproductor.reproducir(elemento);
+        }
+    }
+}
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Elemento {
+    <<interface>>
+    +crearReproductor() Reproductor
+  }
+  class Reproductor {
+    <<interface>>
+    +reproducir(Elemento)
+  }
+  ListaDeReproduccion o--> "*" Elemento : elementos
+  ListaDeReproduccion ..> Reproductor
+  Elemento <|.. Video
+  Elemento <|.. Cancion
+  Reproductor <|.. ReproductorDeVideo
+  Reproductor <|.. ReproductorDeAudio
+  Video ..> ReproductorDeVideo : crea
+  Cancion ..> ReproductorDeAudio : crea
+\`\`\`
+
+| Participante | En el ejercicio |
+|---|---|
+| Creator | \`Elemento\` (\`crearReproductor()\`) |
+| ConcreteCreator | \`Video\`, \`Cancion\` |
+| Product | \`Reproductor\` |
+| ConcreteProduct | \`ReproductorDeVideo\`, \`ReproductorDeAudio\` |
+| Cliente que llama al método | \`ListaDeReproduccion\` |
+
+**Qué se consigue**: se elimina la lógica condicional (GRASP Polimorfismo), la lista no depende de los reproductores concretos (DIP) y añadir un tipo nuevo de elemento (podcast) no obliga a tocarla (OCP). Cada elemento «sabe qué clases van juntas».
+
+</details>
+
+## Diciembre 2019
+
+*Este enunciado lo tenemos solo resumido, de las notas de un alumno.*
+
+### Ejercicio 1 (3 puntos): mapa con monumentos, fotos y restaurantes
+
+> Plantea el problema del mapa con monumentos, fotos y restaurantes. Diseña un UML que solucione el problema, di el patrón y los participantes, escribe el código para que funcione en el \`main\` y di qué otras soluciones había y por qué no las escogiste.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Patrón Adapter, versión de objetos.**
+
+\`\`\`java
+interface Marker {                                   // Target
+    Coordenadas getPosicion();
+    Icono getIcono();
+    String getInfo();
+}
+class Map {                                          // Client
+    private List<Marker> marcadores = new ArrayList<>();
+    void add(Marker m) { marcadores.add(m); }
+    void dibujar() { for (Marker m : marcadores) pintar(m.getPosicion(), m.getIcono()); }
+}
+
+// Adaptees: clases que ya existen, cada una con su propia interfaz
+class Monument   { Coordenadas getCoordenadas() {…} String getNombre() {…} }
+class Photo      { double getLatitud() {…} double getLongitud() {…} Imagen getMiniatura() {…} }
+class Restaurant { String getDireccion() {…} String getNombre() {…} }
+
+// Adapters
+class MonumentMarker implements Marker {
+    private final Monument monumento;
+    MonumentMarker(Monument m) { monumento = m; }
+    public Coordenadas getPosicion() { return monumento.getCoordenadas(); }
+    public Icono getIcono() { return Icono.MONUMENTO; }
+    public String getInfo() { return monumento.getNombre(); }
+}
+class PhotoMarker implements Marker {
+    private final Photo foto;
+    PhotoMarker(Photo f) { foto = f; }
+    public Coordenadas getPosicion() { return new Coordenadas(foto.getLatitud(), foto.getLongitud()); }
+    public Icono getIcono() { return new Icono(foto.getMiniatura()); }
+    public String getInfo() { return "Foto"; }
+}
+class RestaurantMarker implements Marker {
+    private final Restaurant restaurante;
+    RestaurantMarker(Restaurant r) { restaurante = r; }
+    public Coordenadas getPosicion() { return Geocoder.buscar(restaurante.getDireccion()); }  // más trabajo de adaptación
+    public Icono getIcono() { return Icono.RESTAURANTE; }
+    public String getInfo() { return restaurante.getNombre(); }
+}
+
+// main
+Monument colosseum = new Monument(...);
+map.add(new MonumentMarker(colosseum));       // envuelve un objeto que ya existía
+map.add(new PhotoMarker(foto));
+map.add(new RestaurantMarker(restaurante));
+map.dibujar();
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Marker {
+    <<interface>>
+    +getPosicion()
+    +getIcono()
+    +getInfo()
+  }
+  Map --> "*" Marker
+  Marker <|.. MonumentMarker
+  Marker <|.. PhotoMarker
+  Marker <|.. RestaurantMarker
+  MonumentMarker --> Monument : monumento
+  PhotoMarker --> Photo : foto
+  RestaurantMarker --> Restaurant : restaurante
+\`\`\`
+
+| Participante | En el ejercicio |
+|---|---|
+| Target | \`Marker\` |
+| Client | \`Map\` |
+| Adaptee | \`Monument\`, \`Photo\`, \`Restaurant\` |
+| Adapter | \`MonumentMarker\`, \`PhotoMarker\`, \`RestaurantMarker\` |
+
+**Otras soluciones y por qué no**:
+
+1. **Que \`Monument\`, \`Photo\` y \`Restaurant\` implementen \`Marker\`**: no siempre se puede (son de otras librerías) y mezclaría lógica del mapa en clases que no tienen nada que ver (SRP).
+2. **Que \`Map\` distinga con \`instanceof\`**: lógica condicional que hay que tocar con cada tipo nuevo (OCP) y \`Map\` acoplado a todas esas clases.
+3. **Adapter de clases** (\`MonumentMarker extends Monument implements Marker\`): no puede envolver objetos que ya existen (habría que cambiar los \`new\`) y solo adapta una clase concreta, no sus subclases.
+
+</details>
+
+### Ejercicio 2 (3 puntos): Abstract Factory y Prototype
+
+> Pon un ejemplo de **Abstract Factory**, dibuja el UML y di qué resuelve. Vuelve a hacerlo todo pero aplicando **Prototype**.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Ejemplo**: una interfaz gráfica que puede tener aspecto de Windows o de Mac. Todos los elementos de una pantalla deben ser de la **misma familia**.
+
+\`\`\`java
+interface Boton   { void pintar(); }                      // AbstractProduct
+interface Ventana { void abrir(); }
+class BotonWindows implements Boton { … }   class BotonMac implements Boton { … }       // ConcreteProduct
+class VentanaWindows implements Ventana { … } class VentanaMac implements Ventana { … }
+
+interface FabricaGUI { Boton crearBoton(); Ventana crearVentana(); }   // AbstractFactory
+class FabricaWindows implements FabricaGUI {                           // ConcreteFactory
+    public Boton crearBoton()     { return new BotonWindows(); }
+    public Ventana crearVentana() { return new VentanaWindows(); }
+}
+class FabricaMac implements FabricaGUI {
+    public Boton crearBoton()     { return new BotonMac(); }
+    public Ventana crearVentana() { return new VentanaMac(); }
+}
+
+class Formulario {                                                     // Client
+    private final FabricaGUI fabrica;
+    Formulario(FabricaGUI f) { fabrica = f; }
+    void construir() { Ventana v = fabrica.crearVentana(); Boton b = fabrica.crearBoton(); … }
+}
+new Formulario(new FabricaMac()).construir();
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class FabricaGUI {
+    <<interface>>
+    +crearBoton() Boton
+    +crearVentana() Ventana
+  }
+  class Boton {
+    <<interface>>
+  }
+  class Ventana {
+    <<interface>>
+  }
+  Formulario --> FabricaGUI
+  Formulario --> Boton
+  Formulario --> Ventana
+  FabricaGUI <|.. FabricaWindows
+  FabricaGUI <|.. FabricaMac
+  Boton <|.. BotonWindows
+  Boton <|.. BotonMac
+  Ventana <|.. VentanaWindows
+  Ventana <|.. VentanaMac
+  FabricaWindows ..> BotonWindows : crea
+  FabricaWindows ..> VentanaWindows : crea
+  FabricaMac ..> BotonMac : crea
+  FabricaMac ..> VentanaMac : crea
+\`\`\`
+
+**Qué resuelve**: crear **familias de objetos relacionados** sin especificar sus clases concretas. El cliente solo ve interfaces, se **garantiza la consistencia** (no se mezcla un botón de Windows con una ventana de Mac) y cambiar de familia es cambiar un objeto. Pega: añadir un **tipo de producto** nuevo (una \`Casilla\`) obliga a cambiar \`FabricaGUI\` y todas sus implementaciones.
+
+**Con Prototype**: una sola fábrica, configurada con un **prototipo** de cada producto, que crea clonando.
+
+\`\`\`java
+class FabricaPrototipos implements FabricaGUI {
+    private final Boton protoBoton; private final Ventana protoVentana;
+    FabricaPrototipos(Boton b, Ventana v) { protoBoton = b; protoVentana = v; }
+    public Boton crearBoton()     { return protoBoton.clone(); }
+    public Ventana crearVentana() { return protoVentana.clone(); }
+}
+
+FabricaGUI mac   = new FabricaPrototipos(new BotonMac(), new VentanaMac());
+FabricaGUI mixta = new FabricaPrototipos(new BotonMac(), new VentanaOscura());   // familia nueva sin crear clases
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Boton {
+    <<interface>>
+    +clone() Boton
+  }
+  class Ventana {
+    <<interface>>
+    +clone() Ventana
+  }
+  FabricaPrototipos --> Boton : protoBoton
+  FabricaPrototipos --> Ventana : protoVentana
+  Boton <|.. BotonWindows
+  Boton <|.. BotonMac
+  Ventana <|.. VentanaWindows
+  Ventana <|.. VentanaMac
+  note for FabricaPrototipos "crearBoton(): return protoBoton.clone()"
+\`\`\`
+
+**Qué cambia**: ya no hace falta **una subclase de fábrica por familia**; las familias se forman combinando prototipos, incluso **en tiempo de ejecución**, y un prototipo puede estar ya configurado (color, tamaño…) para que sus copias salgan así. Pega: todos los productos deben implementar \`clone()\` bien (copia profunda si tienen referencias).
+
+</details>
+
+### Ejercicio 3 (2,5 puntos): un problema para Strategy
+
+> Pon un ejemplo de problema que se beneficiaría de **Strategy** (con código), dibuja el UML y di qué resuelve.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Escenario**: un navegador que calcula rutas en coche, andando o en autobús.
+
+**Antes**:
+
+\`\`\`java
+class Navegador {
+    enum Modo { COCHE, ANDANDO, BUS }
+    private Modo modo;
+    Ruta calcularRuta(Punto a, Punto b) {
+        if (modo == Modo.COCHE)        { /* por carreteras */ }
+        else if (modo == Modo.ANDANDO) { /* por aceras */ }
+        else                           { /* por líneas de bus */ }
+    }
+}
+\`\`\`
+
+**Después**:
+
+\`\`\`java
+interface EstrategiaRuta { Ruta calcular(Punto a, Punto b); }               // Strategy
+
+class RutaCoche   implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }  // ConcreteStrategy
+class RutaAndando implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }
+class RutaBus     implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }
+
+class Navegador {                                                           // Context
+    private EstrategiaRuta estrategia;
+    void setEstrategia(EstrategiaRuta e) { estrategia = e; }
+    Ruta calcularRuta(Punto a, Punto b) { return estrategia.calcular(a, b); }   // sin if
+}
+
+// Cliente
+navegador.setEstrategia(new RutaAndando());
+navegador.calcularRuta(casa, trabajo);
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Navegador {
+    -estrategia: EstrategiaRuta
+    +setEstrategia(EstrategiaRuta)
+    +calcularRuta(a, b)
+  }
+  class EstrategiaRuta {
+    <<interface>>
+    +calcular(a, b) Ruta
+  }
+  Navegador o--> EstrategiaRuta : estrategia
+  EstrategiaRuta <|.. RutaCoche
+  EstrategiaRuta <|.. RutaAndando
+  EstrategiaRuta <|.. RutaBus
+  note for Navegador "Context"
+  note for EstrategiaRuta "Strategy"
+\`\`\`
+
+**Ventajas frente a la herencia estática** (subclases \`NavegadorCoche\`, \`NavegadorAndando\`… que redefinen \`calcularRuta\`):
+
+- **Cambio en tiempo de ejecución**: con herencia, el algoritmo queda fijado al crear el objeto; con Strategy basta un \`setEstrategia\`.
+- **Sin explosión de subclases**: si varían dos cosas (la ruta y, por ejemplo, la forma de dar las indicaciones), con herencia hace falta una subclase por combinación; con Strategy, dos estrategias independientes.
+- **Separa el algoritmo del contexto** (SRP), que además puede reutilizarse en otros contextos.
+- **Composición frente a herencia**, y **OCP**: un modo nuevo es una clase nueva.
+- Pegas: el cliente debe conocer las estrategias para elegir, y hay más objetos.
+
+</details>
+
+### Ejercicio 4 (1,5 puntos): principio abierto-cerrado
+
+> Define el principio **abierto-cerrado** y pon un ejemplo. Di un patrón que lo ejemplifique y por qué.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Definición** (Bertrand Meyer): *las entidades software (clases, módulos, funciones…) deben estar abiertas a la extensión y cerradas a la modificación*. Se debe poder añadir comportamiento nuevo **sin cambiar el código que ya funciona**. La clave es depender de **abstracciones** y usar el **enlace dinámico**.
+
+\`\`\`java
+// ❌ No lo cumple: cada figura nueva obliga a modificar Dibujo
+class Dibujo {
+    void dibujar() {
+        for (Object f : figuras) {
+            if (f instanceof Circulo)         dibujarCirculo((Circulo) f);
+            else if (f instanceof Rectangulo) dibujarRectangulo((Rectangulo) f);
+        }
+    }
+}
+
+// ✅ Lo cumple: añadir un Triangulo es crear una clase; Dibujo no se toca
+interface Figura { void dibujar(); }
+class Triangulo implements Figura { public void dibujar() { … } }
+class Dibujo {
+    void dibujar() { for (Figura f : figuras) f.dibujar(); }
+}
+\`\`\`
+
+**Un patrón que lo ejemplifica**: **Strategy**. El contexto depende solo de la interfaz \`Strategy\`, así que un algoritmo nuevo es una \`ConcreteStrategy\` nueva sin tocar el contexto. También valen Decorator (funcionalidad nueva con decoradores nuevos), Observer (observadores nuevos sin tocar el sujeto) o Visitor (operaciones nuevas sin tocar los elementos).
+
+</details>
+
+## Diciembre 2018
+
+### Ejercicio 1: Strategy elimina condicionales
+
+> Una de las consecuencias del patrón Strategy es eliminar sentencias condicionales. Pon un ejemplo de escenario de uso, el diagrama UML después de aplicar el patrón identificando cada uno de sus componentes y un ejemplo de código antes y después de aplicarlo. Ventajas de aplicarlo frente a la herencia estática mediante polimorfismo.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Escenario**: un navegador que calcula rutas en coche, andando o en autobús.
+
+**Antes**:
+
+\`\`\`java
+class Navegador {
+    enum Modo { COCHE, ANDANDO, BUS }
+    private Modo modo;
+    Ruta calcularRuta(Punto a, Punto b) {
+        if (modo == Modo.COCHE)        { /* por carreteras */ }
+        else if (modo == Modo.ANDANDO) { /* por aceras */ }
+        else                           { /* por líneas de bus */ }
+    }
+}
+\`\`\`
+
+**Después**:
+
+\`\`\`java
+interface EstrategiaRuta { Ruta calcular(Punto a, Punto b); }               // Strategy
+
+class RutaCoche   implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }  // ConcreteStrategy
+class RutaAndando implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }
+class RutaBus     implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }
+
+class Navegador {                                                           // Context
+    private EstrategiaRuta estrategia;
+    void setEstrategia(EstrategiaRuta e) { estrategia = e; }
+    Ruta calcularRuta(Punto a, Punto b) { return estrategia.calcular(a, b); }   // sin if
+}
+
+// Cliente
+navegador.setEstrategia(new RutaAndando());
+navegador.calcularRuta(casa, trabajo);
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Navegador {
+    -estrategia: EstrategiaRuta
+    +setEstrategia(EstrategiaRuta)
+    +calcularRuta(a, b)
+  }
+  class EstrategiaRuta {
+    <<interface>>
+    +calcular(a, b) Ruta
+  }
+  Navegador o--> EstrategiaRuta : estrategia
+  EstrategiaRuta <|.. RutaCoche
+  EstrategiaRuta <|.. RutaAndando
+  EstrategiaRuta <|.. RutaBus
+  note for Navegador "Context"
+  note for EstrategiaRuta "Strategy"
+\`\`\`
+
+**Ventajas frente a la herencia estática** (subclases \`NavegadorCoche\`, \`NavegadorAndando\`… que redefinen \`calcularRuta\`):
+
+- **Cambio en tiempo de ejecución**: con herencia, el algoritmo queda fijado al crear el objeto; con Strategy basta un \`setEstrategia\`.
+- **Sin explosión de subclases**: si varían dos cosas (la ruta y, por ejemplo, la forma de dar las indicaciones), con herencia hace falta una subclase por combinación; con Strategy, dos estrategias independientes.
+- **Separa el algoritmo del contexto** (SRP), que además puede reutilizarse en otros contextos.
+- **Composición frente a herencia**, y **OCP**: un modo nuevo es una clase nueva.
+- Pegas: el cliente debe conocer las estrategias para elegir, y hay más objetos.
+
+</details>
+
+### Ejercicio 2: Decorator frente a Strategy y frente a Composite
+
+> Diferencias entre el patrón **Decorator** y **Strategy**. Representa un diagrama de clases en tiempo de ejecución (de objetos) para ambos patrones.
+>
+> Diferencias entre el patrón **Decorator** y **Composite**. Representa un diagrama UML identificando los participantes de cada patrón.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+| | Decorator | Strategy | State |
+|---|---|---|---|
+| Qué hace | **Añade** responsabilidades | **Cambia** cómo se hace algo | Cambia el comportamiento **según el estado** |
+| Metáfora | La piel | Las tripas | — |
+| ¿El objeto lo sabe? | No: el componente no conoce a sus decoradores | Sí: el contexto guarda su estrategia | Sí: el contexto guarda su estado |
+| ¿Quién lo elige? | Quien construye la cadena | El cliente | Los propios estados (transiciones) |
+| Varios a la vez | Cadena: cada uno conoce al siguiente | Lista: el contexto las recorre | Uno cada vez |
+
+**Diagramas de objetos en tiempo de ejecución** (lo que pedía 2018):
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class cliente["cliente"]
+  class h1[":Header1"]
+  class h2[":Header2"]
+  class f1[":Footer1"]
+  class st[":SalesTicket"]
+  cliente --> h1 : ticket
+  h1 --> h2 : ticket
+  h2 --> f1 : ticket
+  f1 --> st : ticket
+  note for h1 "Decorator: una cadena; cada uno apunta al siguiente"
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class ctx[":Navegador"]
+  class est[":RutaAndando"]
+  ctx --> est : estrategia
+  note for ctx "Strategy: el contexto apunta a su estrategia, y esta no apunta a nadie"
+\`\`\`
+
+\`\`\`java
+// Decorator: se construye desde fuera; el ticket no sabe nada
+Ticket t = new Header1(new Header2(new Footer1(new SalesTicket())));
+
+// Strategy: el contexto conoce su estrategia
+navegador.setEstrategia(new RutaAndando());
+
+// State: el cliente no elige; cambia solo
+conexion.abrir();   // dentro: Cerrada → setEstado(new Abierta())
+\`\`\`
+
+#### Decorator frente a Composite
+
+Los dos son **recursivos**: una clase implementa la interfaz \`Component\` y a la vez guarda referencias a otros \`Component\`. La diferencia:
+
+| | Decorator | Composite |
+|---|---|---|
+| Propósito | **Añadir responsabilidades** | Representar un **todo-parte** y tratarlo de forma uniforme |
+| Cuántos envuelve | **Uno** | **Muchos** (lista de hijos) |
+| Qué hace la operación | Algo propio antes o después de delegar | Aplicarla a todos los hijos |
+| Se centra en | La funcionalidad | La representación (árbol) |
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Component {
+    <<interface>>
+    +operation()
+  }
+  Component <|.. ConcreteComponent
+  Component <|.. Decorator
+  Decorator o--> Component : component
+  Decorator <|-- ConcreteDecoratorA
+  Decorator <|-- ConcreteDecoratorB
+  note for Decorator "DECORATOR: operation() { component.operation(); }"
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Component {
+    <<interface>>
+    +operation()
+  }
+  class Composite {
+    -hijos: List~Component~
+    +operation()
+    +add(Component)
+    +remove(Component)
+  }
+  Client --> Component
+  Component <|.. Leaf
+  Component <|.. Composite
+  Composite o--> "*" Component : hijos
+  note for Composite "COMPOSITE: operation() { for (c : hijos) c.operation(); }"
+\`\`\`
+
+\`\`\`java
+// Decorator: UNO
+class Borde implements Figura { private Figura f; public void dibujar() { f.dibujar(); dibujarBorde(); } }
+// Composite: MUCHOS
+class Grupo implements Figura { private List<Figura> hijos; public void dibujar() { for (Figura f : hijos) f.dibujar(); } }
+
+// Y se combinan: un borde alrededor de un grupo
+Figura g = new Borde(new Grupo(List.of(new Circulo(), new Rectangulo())));
+\`\`\`
+
+</details>
+
+### Ejercicio 3: quitar la lógica condicional del reproductor
+
+> Tenemos un reproductor para cada tipo de elemento multimedia: canciones y vídeos. Aplica un patrón para eliminar las sentencias condicionales. Identifica el patrón aplicado, su estructura y componentes, y cómo quedaría el código al eliminar las sentencias condicionales.
+
+\`\`\`java
+public class ListaDeReproduccion {
+    private List<Elemento> elementos;
+    public void reproducir() {
+        for (Elemento elemento : elementos) {
+            Reproductor reproductor;
+            if (elemento instanceof Video)                  // ← líneas en negrita
+                reproductor = new ReproductorDeVideo();     // ←
+            else if (elemento instanceof Cancion)           // ←
+                reproductor = new ReproductorDeAudio();     // ←
+            reproductor.reproducir(elemento);
+        }
+    }
+}
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
+
+\`\`\`java
+public interface Elemento {
+    Reproductor crearReproductor();          // factory method
+}
+public class Video implements Elemento {
+    public Reproductor crearReproductor() { return new ReproductorDeVideo(); }
+}
+public class Cancion implements Elemento {
+    public Reproductor crearReproductor() { return new ReproductorDeAudio(); }
+}
+
+public class ListaDeReproduccion {
+    public void reproducir() {
+        for (Elemento elemento : elementos) {
+            Reproductor reproductor = elemento.crearReproductor();   // sin if
+            reproductor.reproducir(elemento);
+        }
+    }
+}
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Elemento {
+    <<interface>>
+    +crearReproductor() Reproductor
+  }
+  class Reproductor {
+    <<interface>>
+    +reproducir(Elemento)
+  }
+  ListaDeReproduccion o--> "*" Elemento : elementos
+  ListaDeReproduccion ..> Reproductor
+  Elemento <|.. Video
+  Elemento <|.. Cancion
+  Reproductor <|.. ReproductorDeVideo
+  Reproductor <|.. ReproductorDeAudio
+  Video ..> ReproductorDeVideo : crea
+  Cancion ..> ReproductorDeAudio : crea
+\`\`\`
+
+| Participante | En el ejercicio |
+|---|---|
+| Creator | \`Elemento\` (\`crearReproductor()\`) |
+| ConcreteCreator | \`Video\`, \`Cancion\` |
+| Product | \`Reproductor\` |
+| ConcreteProduct | \`ReproductorDeVideo\`, \`ReproductorDeAudio\` |
+| Cliente que llama al método | \`ListaDeReproduccion\` |
+
+**Qué se consigue**: se elimina la lógica condicional (GRASP Polimorfismo), la lista no depende de los reproductores concretos (DIP) y añadir un tipo nuevo de elemento (podcast) no obliga a tocarla (OCP). Cada elemento «sabe qué clases van juntas».
+
+</details>
+
+### Ejercicio 4: DIP con el botón y la lámpara
+
+> Define el principio de **inversión de dependencias**. Aplícalo para mejorar el siguiente diseño, en el que un botón permite encender o apagar una lámpara (representa cómo quedaría el diagrama de clases tras aplicarlo). ¿Qué se ha logrado?
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Button {
+    +poll()
+  }
+  class Lamp {
+    +turnOn()
+    +turnOff()
+  }
+  Button ..> Lamp
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Definición**: (a) los módulos de alto nivel no deben depender de los de bajo nivel, ambos deben depender de abstracciones; (b) las abstracciones no deben depender de los detalles, sino los detalles de las abstracciones.
+
+\`Button\` es la **política** («detectar si me pulsan y encender o apagar algo») y \`Lamp\` un **detalle**. Ahora el botón no se puede reutilizar para encender un motor o una alarma.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Button {
+    -server: ButtonServer
+    +Button(ButtonServer)
+    +poll()
+  }
+  class ButtonServer {
+    <<interface>>
+    +turnOn()
+    +turnOff()
+  }
+  class Lamp {
+    +turnOn()
+    +turnOff()
+  }
+  Button --> ButtonServer
+  ButtonServer <|.. Lamp
+  ButtonServer <|.. Motor
+\`\`\`
+
+\`\`\`java
+public interface ButtonServer { void turnOn(); void turnOff(); }
+
+public class Button {
+    private ButtonServer server;
+    public Button(ButtonServer server) { this.server = server; }
+    public void poll() {
+        if (/* el usuario lo ha pulsado */) server.turnOn(); else server.turnOff();
+    }
+}
+public class Lamp implements ButtonServer { ... }
+\`\`\`
+
+**Qué se logra**: la dependencia se **invierte** (ahora \`Lamp\` depende de una abstracción que pertenece al botón), \`Button\` es **reutilizable** con cualquier dispositivo, se cumple el **OCP** (dispositivos nuevos sin tocar el botón) y la lámpara puede cambiar sin afectar al botón. La interfaz la define quien la **necesita** (el cliente), no quien la implementa.
+
+</details>
+
+### Ejercicio 5: interfaces y clases abstractas
+
+> **Interfaces y clases abstractas**. Para qué se usan, su posición en la jerarquía e importancia de sus cambios.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+| | Interfaz | Clase abstracta |
+|---|---|---|
+| **Situación en que se originan** | Extracción de responsabilidades: un cliente necesita delegar. | Facilitar nuevas implementaciones / no repetir código. |
+| **Creador** | Analista / diseñador. | Programador. |
+| **¿Raíz?** | Sí. | No. |
+| **Importancia** | Fundamental: es el enlace dinámico, lo que permite eliminar la lógica condicional. | Comodidad (un mero «cortar y pegar»). |
+| **Operaciones** | Añaden operaciones a las de sus ancestros. | Implementan las de sus ancestros y añaden operaciones de implementaciones parciales. |
+| **Importancia de los cambios** | Alta: es un contrato que afecta a varios programadores. | Baja: la interfaz hace de cortafuegos. |
+
+<!--ej-->
+**La tabla, fila a fila, en un ejemplo:**
+
+\`\`\`java
+// Interfaz: nace porque Reproductor necesita delegar «reproducir». Es la raíz.
+interface Reproducible { void reproducir(); }
+class Reproductor { void play(Reproducible r) { r.reproducir(); } }
+
+// Clase abstracta: la crea el programador para no repetir código; cuelga de la interfaz,
+// implementa reproducir() y añade una implementación parcial (protected abstract).
+abstract class AbstractCancion implements Reproducible {
+    public void reproducir() { abrirAudio(); decodificar(); cerrarAudio(); }
+    protected abstract void decodificar();
+    private void abrirAudio() { … }
+    private void cerrarAudio() { … }
+}
+class CancionMP3 extends AbstractCancion { protected void decodificar() { … } }
+\`\`\`
+
+</details>
+
+## Diciembre 2017
+
+### Ejercicio 1: tabla interfaces y clases abstractas
+
+> Rellena la siguiente tabla:
+
+| | Interfaces | Clases abstractas |
+|---|---|---|
+| Situación en la que se originan | | |
+| Creador | | |
+| Raíz de la jerarquía | | |
+| Importancia | | |
+| Operaciones | | |
+| Impacto de los cambios | | |
+
+<details class="solucion"><summary>Ver solución</summary>
+
+| | Interfaz | Clase abstracta |
+|---|---|---|
+| **Situación en que se originan** | Extracción de responsabilidades: un cliente necesita delegar. | Facilitar nuevas implementaciones / no repetir código. |
+| **Creador** | Analista / diseñador. | Programador. |
+| **¿Raíz?** | Sí. | No. |
+| **Importancia** | Fundamental: es el enlace dinámico, lo que permite eliminar la lógica condicional. | Comodidad (un mero «cortar y pegar»). |
+| **Operaciones** | Añaden operaciones a las de sus ancestros. | Implementan las de sus ancestros y añaden operaciones de implementaciones parciales. |
+| **Importancia de los cambios** | Alta: es un contrato que afecta a varios programadores. | Baja: la interfaz hace de cortafuegos. |
+
+<!--ej-->
+**La tabla, fila a fila, en un ejemplo:**
+
+\`\`\`java
+// Interfaz: nace porque Reproductor necesita delegar «reproducir». Es la raíz.
+interface Reproducible { void reproducir(); }
+class Reproductor { void play(Reproducible r) { r.reproducir(); } }
+
+// Clase abstracta: la crea el programador para no repetir código; cuelga de la interfaz,
+// implementa reproducir() y añade una implementación parcial (protected abstract).
+abstract class AbstractCancion implements Reproducible {
+    public void reproducir() { abrirAudio(); decodificar(); cerrarAudio(); }
+    protected abstract void decodificar();
+    private void abrirAudio() { … }
+    private void cerrarAudio() { … }
+}
+class CancionMP3 extends AbstractCancion { protected void decodificar() { … } }
+\`\`\`
+
+</details>
+
+### Ejercicio 2: DIP
+
+> Define el principio de **dependencia de inversión** y pon un ejemplo de él.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Definición**: (a) los módulos de alto nivel no deben depender de los de bajo nivel, ambos deben depender de abstracciones; (b) las abstracciones no deben depender de los detalles, sino los detalles de las abstracciones.
+
+\`Button\` es la **política** («detectar si me pulsan y encender o apagar algo») y \`Lamp\` un **detalle**. Ahora el botón no se puede reutilizar para encender un motor o una alarma.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Button {
+    -server: ButtonServer
+    +Button(ButtonServer)
+    +poll()
+  }
+  class ButtonServer {
+    <<interface>>
+    +turnOn()
+    +turnOff()
+  }
+  class Lamp {
+    +turnOn()
+    +turnOff()
+  }
+  Button --> ButtonServer
+  ButtonServer <|.. Lamp
+  ButtonServer <|.. Motor
+\`\`\`
+
+\`\`\`java
+public interface ButtonServer { void turnOn(); void turnOff(); }
+
+public class Button {
+    private ButtonServer server;
+    public Button(ButtonServer server) { this.server = server; }
+    public void poll() {
+        if (/* el usuario lo ha pulsado */) server.turnOn(); else server.turnOff();
+    }
+}
+public class Lamp implements ButtonServer { ... }
+\`\`\`
+
+**Qué se logra**: la dependencia se **invierte** (ahora \`Lamp\` depende de una abstracción que pertenece al botón), \`Button\` es **reutilizable** con cualquier dispositivo, se cumple el **OCP** (dispositivos nuevos sin tocar el botón) y la lámpara puede cambiar sin afectar al botón. La interfaz la define quien la **necesita** (el cliente), no quien la implementa.
+
+</details>
+
+### Ejercicio 3: Decorator frente a Strategy y State
+
+> **Decorator**. Diferencias entre el Decorator y el Strategy y el State.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+| | Decorator | Strategy | State |
+|---|---|---|---|
+| Qué hace | **Añade** responsabilidades | **Cambia** cómo se hace algo | Cambia el comportamiento **según el estado** |
+| Metáfora | La piel | Las tripas | — |
+| ¿El objeto lo sabe? | No: el componente no conoce a sus decoradores | Sí: el contexto guarda su estrategia | Sí: el contexto guarda su estado |
+| ¿Quién lo elige? | Quien construye la cadena | El cliente | Los propios estados (transiciones) |
+| Varios a la vez | Cadena: cada uno conoce al siguiente | Lista: el contexto las recorre | Uno cada vez |
+
+**Diagramas de objetos en tiempo de ejecución** (lo que pedía 2018):
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class cliente["cliente"]
+  class h1[":Header1"]
+  class h2[":Header2"]
+  class f1[":Footer1"]
+  class st[":SalesTicket"]
+  cliente --> h1 : ticket
+  h1 --> h2 : ticket
+  h2 --> f1 : ticket
+  f1 --> st : ticket
+  note for h1 "Decorator: una cadena; cada uno apunta al siguiente"
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class ctx[":Navegador"]
+  class est[":RutaAndando"]
+  ctx --> est : estrategia
+  note for ctx "Strategy: el contexto apunta a su estrategia, y esta no apunta a nadie"
+\`\`\`
+
+\`\`\`java
+// Decorator: se construye desde fuera; el ticket no sabe nada
+Ticket t = new Header1(new Header2(new Footer1(new SalesTicket())));
+
+// Strategy: el contexto conoce su estrategia
+navegador.setEstrategia(new RutaAndando());
+
+// State: el cliente no elige; cambia solo
+conexion.abrir();   // dentro: Cerrada → setEstado(new Abierta())
+\`\`\`
+
+</details>
+
+### Ejercicio 4: práctica Ball Game
+
+> Práctica **Ball Game**. Propón dos soluciones con dos patrones distintos, dibuja el diagrama, explica qué ventajas tiene un patrón frente al otro y escribe cómo quedaría la clase \`BallGame\` en ambos casos.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+Sin resolver: depende del enunciado de la práctica *Ball Game*, que no tenemos. Si lo consigues, se puede añadir.
+
+</details>
+
+## Diciembre 2016
+
+### Pregunta 1 (1,5 puntos): tabla interfaces y clases abstractas
+
+> En las hojas de respuestas, crea una tabla como la siguiente resumiendo las **diferencias entre las interfaces y las clases abstractas**: en qué momento se crea cada una, quién es el creador (analista, diseñador o programador), si pueden ser raíz de la jerarquía o no, su importancia dentro del paradigma de la orientación a objetos, qué hacen con respecto a las operaciones de sus ancestros y el impacto de los cambios en unas u otras.
+
+| | Interfaces | Clases abstractas |
+|---|---|---|
+| Situación en la que se originan | | |
+| Creador | | |
+| Raíz de la jerarquía | | |
+| Importancia | | |
+| Operaciones | | |
+| Impacto de los cambios | | |
+
+<details class="solucion"><summary>Ver solución</summary>
+
+| | Interfaz | Clase abstracta |
+|---|---|---|
+| **Situación en que se originan** | Extracción de responsabilidades: un cliente necesita delegar. | Facilitar nuevas implementaciones / no repetir código. |
+| **Creador** | Analista / diseñador. | Programador. |
+| **¿Raíz?** | Sí. | No. |
+| **Importancia** | Fundamental: es el enlace dinámico, lo que permite eliminar la lógica condicional. | Comodidad (un mero «cortar y pegar»). |
+| **Operaciones** | Añaden operaciones a las de sus ancestros. | Implementan las de sus ancestros y añaden operaciones de implementaciones parciales. |
+| **Importancia de los cambios** | Alta: es un contrato que afecta a varios programadores. | Baja: la interfaz hace de cortafuegos. |
+
+<!--ej-->
+**La tabla, fila a fila, en un ejemplo:**
+
+\`\`\`java
+// Interfaz: nace porque Reproductor necesita delegar «reproducir». Es la raíz.
+interface Reproducible { void reproducir(); }
+class Reproductor { void play(Reproducible r) { r.reproducir(); } }
+
+// Clase abstracta: la crea el programador para no repetir código; cuelga de la interfaz,
+// implementa reproducir() y añade una implementación parcial (protected abstract).
+abstract class AbstractCancion implements Reproducible {
+    public void reproducir() { abrirAudio(); decodificar(); cerrarAudio(); }
+    protected abstract void decodificar();
+    private void abrirAudio() { … }
+    private void cerrarAudio() { … }
+}
+class CancionMP3 extends AbstractCancion { protected void decodificar() { … } }
+\`\`\`
+
+</details>
+
+### Pregunta 2 (1,5 puntos): DIP con el botón y la lámpara
+
+> Define el principio de **dependencia de inversión**. Aplícalo para mejorar el siguiente diseño, en el que un botón permite encender o apagar una lámpara (representa cómo quedaría el diagrama de clases tras aplicarlo). ¿Qué se ha logrado?
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Button {
+    +poll()
+  }
+  class Lamp {
+    +turnOn()
+    +turnOff()
+  }
+  Button ..> Lamp
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Definición**: (a) los módulos de alto nivel no deben depender de los de bajo nivel, ambos deben depender de abstracciones; (b) las abstracciones no deben depender de los detalles, sino los detalles de las abstracciones.
+
+\`Button\` es la **política** («detectar si me pulsan y encender o apagar algo») y \`Lamp\` un **detalle**. Ahora el botón no se puede reutilizar para encender un motor o una alarma.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Button {
+    -server: ButtonServer
+    +Button(ButtonServer)
+    +poll()
+  }
+  class ButtonServer {
+    <<interface>>
+    +turnOn()
+    +turnOff()
+  }
+  class Lamp {
+    +turnOn()
+    +turnOff()
+  }
+  Button --> ButtonServer
+  ButtonServer <|.. Lamp
+  ButtonServer <|.. Motor
+\`\`\`
+
+\`\`\`java
+public interface ButtonServer { void turnOn(); void turnOff(); }
+
+public class Button {
+    private ButtonServer server;
+    public Button(ButtonServer server) { this.server = server; }
+    public void poll() {
+        if (/* el usuario lo ha pulsado */) server.turnOn(); else server.turnOff();
+    }
+}
+public class Lamp implements ButtonServer { ... }
+\`\`\`
+
+**Qué se logra**: la dependencia se **invierte** (ahora \`Lamp\` depende de una abstracción que pertenece al botón), \`Button\` es **reutilizable** con cualquier dispositivo, se cumple el **OCP** (dispositivos nuevos sin tocar el botón) y la lámpara puede cambiar sin afectar al botón. La interfaz la define quien la **necesita** (el cliente), no quien la implementa.
+
+</details>
+
+### Pregunta 3 (2 puntos): CreationTool
+
+> A continuación se representa el diseño actual de la parte del editor gráfico encargada de crear los distintos tipos de figuras, junto con un esbozo del código de la clase \`CreationTool\`. ¿Qué hay de malo en el código? Aplica un patrón que permita eliminar la lógica condicional a la hora de crear unas figuras u otras empleando polimorfismo. Representa un diagrama de clases con la solución y escribe cómo quedaría el código con el nuevo diseño (tanto la clase original como al menos la correspondiente a la creación de una figura determinada, así como la creación de los tres objetos que representan las distintas herramientas de creación). ¿De qué patrón se trata? ¿Qué se ha conseguido al aplicarlo?
+>
+> Haz lo mismo con el patrón **Prototype**.
+
+\`\`\`java
+public class CreationTool {
+    public enum FigureType {RECTANGLE, CIRCLE, TRIANGLE}
+    private FigureType type;
+    private Editor editor;
+    private Point initialPoint;
+
+    public void releasedOn(Point endPoint) {
+        Figure newFigure;
+        if (type == FigureType.RECTANGLE)
+            newFigure = new Rectangle(initialPoint, endPoint);
+        else if (type == FigureType.CIRCLE)
+            newFigure = new Circle(initialPoint, endPoint);
+        // ... TRIANGLE ...
+        editor.getDrawing().addFigure(newFigure);
+        editor.toolDone();
+    }
+}
+
+// Creación de las tres herramientas en la versión actual
+CreationTool rectangleTool = new CreationTool(CreationTool.FigureType.RECTANGLE);
+CreationTool circleTool    = new CreationTool(CreationTool.FigureType.CIRCLE);
+CreationTool triangleTool  = new CreationTool(CreationTool.FigureType.TRIANGLE);
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Qué hay de malo**: el \`if/else\` sobre \`FigureType\` en \`releasedOn\`. Cada figura nueva obliga a modificar \`CreationTool\` (viola el **OCP**) y la herramienta depende de todas las figuras concretas (viola el **DIP**). Es lógica condicional según el tipo (GRASP Polimorfismo).
+
+#### Con Factory Method
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class CreationTool {
+    <<abstract>>
+    -editor: Editor
+    -initialPoint: Point
+    +clickedOn(Point)
+    +releasedOn(Point)
+    #createFigure(Point, Point) Figure
+  }
+  class Figure {
+    <<interface>>
+  }
+  CreationTool <|-- RectangleCreationTool
+  CreationTool <|-- CircleCreationTool
+  CreationTool <|-- TriangleCreationTool
+  Figure <|.. Rectangle
+  Figure <|.. Circle
+  Figure <|.. Triangle
+  CreationTool ..> Figure
+  RectangleCreationTool ..> Rectangle : crea
+  CircleCreationTool ..> Circle : crea
+  TriangleCreationTool ..> Triangle : crea
+\`\`\`
+
+\`\`\`java
+public abstract class CreationTool {
+    private Editor editor;
+    private Point initialPoint;
+
+    public void releasedOn(Point endPoint) {
+        Figure newFigure = createFigure(initialPoint, endPoint);   // factory method
+        editor.getDrawing().addFigure(newFigure);
+        editor.toolDone();
+    }
+    protected abstract Figure createFigure(Point initial, Point end);
+}
+
+public class RectangleCreationTool extends CreationTool {
+    protected Figure createFigure(Point initial, Point end) { return new Rectangle(initial, end); }
+}
+
+CreationTool rectangleTool = new RectangleCreationTool();
+CreationTool circleTool    = new CircleCreationTool();
+CreationTool triangleTool  = new TriangleCreationTool();
+\`\`\`
+
+Participantes: Creator = \`CreationTool\`, ConcreteCreator = \`RectangleCreationTool\`…, Product = \`Figure\`, ConcreteProduct = \`Rectangle\`… \`releasedOn\` es además un *template method*. **Se consigue**: sin condicionales, la herramienta solo conoce \`Figure\`, y añadir una figura es añadir una subclase (OCP). **Pega**: una subclase de herramienta por figura.
+
+#### Con Prototype
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class CreationTool {
+    -editor: Editor
+    -initialPoint: Point
+    -prototype: Figure
+    +CreationTool(Figure)
+    +releasedOn(Point)
+  }
+  class Figure {
+    <<interface>>
+    +clone() Figure
+    +setBoundingBox(Point, Point)
+  }
+  CreationTool --> Figure : prototype
+  Figure <|.. Rectangle
+  Figure <|.. Circle
+  Figure <|.. Triangle
+\`\`\`
+
+\`\`\`java
+public class CreationTool {
+    private Editor editor;
+    private Point initialPoint;
+    private Figure prototype;
+
+    public CreationTool(Figure prototype) { this.prototype = prototype; }
+
+    public void releasedOn(Point endPoint) {
+        Figure newFigure = prototype.clone();
+        newFigure.setBoundingBox(initialPoint, endPoint);
+        editor.getDrawing().addFigure(newFigure);
+        editor.toolDone();
+    }
+}
+
+public class Rectangle implements Figure {
+    public Figure clone() { return new Rectangle(this); }  // copia de sí mismo
+}
+
+CreationTool rectangleTool = new CreationTool(new Rectangle());
+CreationTool circleTool    = new CreationTool(new Circle());
+CreationTool triangleTool  = new CreationTool(new Triangle());
+\`\`\`
+
+Participantes: Client = \`CreationTool\`, Prototype = \`Figure\`, ConcretePrototype = \`Rectangle\`, \`Circle\`, \`Triangle\`. **Se consigue**, además de lo anterior: **una sola clase de herramienta** (no hay jerarquía paralela de creadores) y se pueden crear herramientas para **figuras definidas en ejecución** (p. ej. un grupo de figuras guardado como plantilla). **Pega**: todas las figuras deben implementar \`clone\`.
+
+</details>
+
+### Pregunta 4 (2,5 puntos): Strategy
+
+> Define el patrón **Strategy** (su intención) y representa su estructura con un diagrama de clases UML donde aparezcan todos los participantes y métodos relevantes. ¿Cuándo es aplicable y cuáles son sus consecuencias? ¿En qué se diferencia del *State*? ¿Y del *Decorator*?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+Mira el apunte de Strategy. Resumen para el examen:
+
+- **Intención**: definir una familia de algoritmos, encapsular cada uno y hacerlos intercambiables; el algoritmo varía independientemente de los clientes.
+- **Estructura**: \`Context\` (con referencia a \`Strategy\`) → \`«interface» Strategy\` (\`algorithmInterface()\`) ← \`ConcreteStrategyA/B/C\`.
+- **Aplicabilidad**: clases que solo se diferencian en comportamiento; varias versiones de un algoritmo; ocultar datos del algoritmo; sustituir condicionales; varios aspectos que varían (explosión de subclases); cambiar en ejecución.
+- **Consecuencias**: familias de algoritmos, SRP, sin duplicación ni explosión de subclases, cambio dinámico, sin condicionales, OCP. Pegas: el cliente debe conocer las estrategias, comunicación contexto-estrategia, más objetos.
+- **Frente a State**: misma estructura; Strategy = formas de hacer lo mismo, un método cohesivo, sin transiciones, **elegida por el cliente**; State = comportamientos distintos, varios métodos con la signatura del contexto, transiciones entre estados, **transparente** para el cliente.
+- **Frente a Decorator**: la estrategia **cambia** cómo se hace algo (las tripas, el contexto la conoce); el decorador **añade** funcionalidad desde fuera (la piel, el componente no lo sabe).
+
+<!--ej-->
+**Esqueleto para escribir en el examen:**
+
+\`\`\`java
+interface Strategy { int algorithmInterface(int[] datos); }
+
+class ConcreteStrategyA implements Strategy { public int algorithmInterface(int[] d) { /* algoritmo A */ } }
+class ConcreteStrategyB implements Strategy { public int algorithmInterface(int[] d) { /* algoritmo B */ } }
+
+class Context {
+    private Strategy strategy;
+    public Context(Strategy s) { strategy = s; }
+    public void setStrategy(Strategy s) { strategy = s; }        // se cambia en ejecución
+    public int contextInterface(int[] d) { return strategy.algorithmInterface(d); }
+}
+
+// El cliente elige la estrategia
+Context c = new Context(new ConcreteStrategyA());
+c.contextInterface(datos);
+c.setStrategy(new ConcreteStrategyB());
+\`\`\`
+
+</details>
+
+### Pregunta 5 (2,5 puntos): Observer
+
+> Patrón **Observer**: cuál es su intención, cuándo es aplicable y qué se consigue al aplicarlo. Representa la estructura del patrón mediante un diagrama de clases UML y explica el papel de los distintos participantes y los métodos relevantes del patrón. Igualmente, dibuja un diagrama de secuencia donde se vea un escenario de uso típico del patrón en tiempo de ejecución, representando todas las colaboraciones que se dan entre los distintos objetos participantes.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+Mira el apunte de Observer. Resumen:
+
+- **Intención**: dependencia uno a muchos; cuando el sujeto cambia, todos sus dependientes se notifican y actualizan automáticamente.
+- **Aplicabilidad**: dos aspectos dependientes; un cambio obliga a cambiar a otros sin saber cuántos; notificar sin saber quiénes son.
+- **Qué se consigue**: acoplamiento abstracto y mínimo, sujeto y observadores varían por separado, difusión, observadores nuevos sin tocar nada (OCP). Pega: actualizaciones inesperadas en cascada.
+- **Participantes**: \`Subject\` (\`attach\`, \`detach\`, \`notify\`), \`Observer\` (\`update\`), \`ConcreteSubject\` (estado, \`getState\`/\`setState\`, notifica al cambiar), \`ConcreteObserver\` (referencia al sujeto, \`update\` consulta \`getState\`).
+- **Diagrama de secuencia**: \`attach(o1)\`, \`attach(o2)\` → \`setState()\` → \`notify()\` → \`o1.update()\` → \`getState()\` → \`o2.update()\` → \`getState()\`.
+
+<!--ej-->
+**Esqueleto para escribir en el examen** (coincide con el diagrama de secuencia):
+
+\`\`\`java
+interface Observer { void update(); }
+
+abstract class Subject {
+    private List<Observer> observers = new ArrayList<>();
+    public void attach(Observer o) { observers.add(o); }
+    public void detach(Observer o) { observers.remove(o); }
+    public void notifyObservers()  { for (Observer o : observers) o.update(); }
+}
+
+class ConcreteSubject extends Subject {
+    private int state;
+    public int getState() { return state; }
+    public void setState(int s) { state = s; notifyObservers(); }
+}
+
+class ConcreteObserver implements Observer {
+    private final ConcreteSubject subject;
+    private int observerState;
+    public ConcreteObserver(ConcreteSubject s) { subject = s; }
+    public void update() { observerState = subject.getState(); }   // pull
+}
+
+// Secuencia: attach(o1), attach(o2), setState(5) → notify → o1.update → getState → o2.update → getState
+ConcreteSubject s = new ConcreteSubject();
+s.attach(new ConcreteObserver(s));
+s.attach(new ConcreteObserver(s));
+s.setState(5);
+\`\`\`
+
+</details>
+
+## Examen sin fecha
+
+*La primera página del ejercicio 3 está cortada en la copia que tenemos.*
+
+### Pregunta 1 (3 puntos): Visitor, intérprete de expresiones
+
+> Sea la estructura de clases e interfaces que se muestra a continuación, que representa un sencillo lenguaje de expresiones aritméticas (por simplicidad, únicamente sumas, restas y constantes enteras). Se ha omitido, por brevedad, el código obvio de los constructores.
+>
+> Aplica la **forma genérica del patrón Visitor** y pruébalo creando un **intérprete** que evalúe dichas expresiones. Escribe todo el código pertinente: nuevas clases o interfaces, y los cambios a las existentes, si los hubo (si hay métodos iguales o muy similares que se repiten en varias, puedes escribirlo solo una vez si lo indicas claramente).
+>
+> Completa también la línea del programa principal para que se muestre el resultado de evaluar la expresión.
+>
+> En líneas generales, ¿cuál es el principal motivo para usar Visitor (frente a, por ejemplo, añadir un método para evaluar a las propias expresiones)? ¿Hay algún otro requisito que debería darse para que tenga sentido aplicarlo?
+
+\`\`\`java
+public interface Expression { }
+
+public class Number implements Expression {
+    public int value;
+    public Number(int value) { ... }
+}
+public class Sum implements Expression {
+    public Expression left, right;
+    public Sum(Expression left, Expression right) { ... }
+}
+public class Subtraction implements Expression {
+    public Expression left, right;
+    public Subtraction(Expression left, Expression right) { ... }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        // 3 + ((3 + 5) - 2)
+        Expression expression = new Sum(
+            new Number(3),
+            new Subtraction(
+                new Sum(new Number(3), new Number(5)),
+                new Number(2)));
+        Visitor interpreter = new InterpreterVisitor();
+        int result = ______________________________;
+        System.out.println(result);
+    }
+}
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Forma genérica**: \`visit\` y \`accept\` reciben un parámetro y devuelven un resultado de tipo \`Object\`, para que sirva para cualquier operación.
+
+\`\`\`java
+public interface Visitor {
+    Object visit(Number n, Object param);
+    Object visit(Sum s, Object param);
+    Object visit(Subtraction s, Object param);
+}
+
+public interface Expression {
+    Object accept(Visitor v, Object param);
+}
+
+// En Number, Sum y Subtraction se añade el MISMO método (se escribe una vez):
+public Object accept(Visitor v, Object param) { return v.visit(this, param); }   // despacho doble
+
+public class InterpreterVisitor implements Visitor {
+    public Object visit(Number n, Object param) {
+        return n.value;
+    }
+    public Object visit(Sum s, Object param) {
+        int izq = (int) s.left.accept(this, param);
+        int der = (int) s.right.accept(this, param);
+        return izq + der;
+    }
+    public Object visit(Subtraction s, Object param) {
+        int izq = (int) s.left.accept(this, param);
+        int der = (int) s.right.accept(this, param);
+        return izq - der;
+    }
+}
+
+// main
+Visitor interpreter = new InterpreterVisitor();
+int result = (int) expression.accept(interpreter, null);
+System.out.println(result);   // 9
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Expression {
+    <<interface>>
+    +accept(Visitor, Object) Object
+  }
+  class Visitor {
+    <<interface>>
+    +visit(Number, Object) Object
+    +visit(Sum, Object) Object
+    +visit(Subtraction, Object) Object
+  }
+  Expression <|.. Number
+  Expression <|.. Sum
+  Expression <|.. Subtraction
+  Sum --> Expression : left, right
+  Subtraction --> Expression : left, right
+  Visitor <|.. InterpreterVisitor
+\`\`\`
+
+**Por qué Visitor y no un \`evaluar()\` en cada expresión**: para poder **añadir operaciones nuevas** (imprimir, comprobar tipos, generar código…) **sin modificar las clases de los nodos**, y tener cada operación entera en **una sola clase** en lugar de repartida por toda la jerarquía.
+
+**Requisito**: que la **jerarquía de elementos sea estable** (casi no se añaden clases de nodos), porque añadir un nodo obliga a cambiar la interfaz \`Visitor\` y todos los visitantes.
+
+</details>
+
+### Pregunta 2 (3 puntos): State
+
+> Patrón **State**: categoría, propósito y aplicabilidad. Representa la estructura del patrón mediante un diagrama de clases UML y enumera las responsabilidades de los distintos participantes. ¿Cómo colaboran estos entre sí? Por último, ¿quién se encarga de las transiciones entre estados?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+- **Categoría**: de comportamiento, de objetos.
+- **Propósito**: *permitir que un objeto altere su comportamiento cuando cambia su estado interno. Parecerá que cambia de clase.*
+- **Aplicabilidad**: el comportamiento depende del estado y debe cambiar en ejecución; las operaciones tienen grandes condicionales (\`switch\`) sobre el estado, repetidos en varios métodos.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Context {
+    -state: State
+    +request()
+    +setState(State)
+  }
+  class State {
+    <<interface>>
+    +handle(Context)
+  }
+  Context o--> State : state
+  State <|.. ConcreteStateA
+  State <|.. ConcreteStateB
+  note for Context "request(): state.handle(this)"
+\`\`\`
+
+| Participante | Responsabilidad |
+|---|---|
+| \`Context\` | Define la interfaz que usan los clientes y guarda el estado actual. |
+| \`State\` | Define la interfaz del comportamiento que depende del estado (las operaciones del contexto). |
+| \`ConcreteStateA/B\` | Implementan el comportamiento de un estado concreto. |
+
+**Colaboraciones**: el contexto **delega** en el estado actual las peticiones que dependen del estado, y puede pasarse a sí mismo como parámetro para que el estado acceda a él. Los clientes solo hablan con el contexto: una vez configurado, no tratan con los estados.
+
+**Transiciones**: las puede definir el **contexto** (si el criterio es fijo) o, de forma más flexible y habitual, **cada estado concreto**, que conoce a su sucesor y llama a \`context.setState(...)\`. En ese caso los estados se conocen entre sí.
+
+\`\`\`java
+class Cerrada implements EstadoConexion {
+    public void abrir(Conexion c) { /* abrir */ c.setEstado(new Abierta()); }   // el estado hace la transición
+}
+\`\`\`
+
+</details>
+
+### Pregunta 3: quitar la lógica condicional del reproductor
+
+> … ¿Cómo podríamos eliminar la lógica condicional que se encarga de seleccionar entre uno y otro? ¿Qué patrón de diseño es?
+>
+> Representa un diagrama de clases UML con la solución y establece la correspondencia entre las clases y métodos que aparecen en él y los participantes del patrón correspondiente.
+>
+> Asimismo, escribe cómo quedarían las cuatro líneas en negrita después de aplicar el patrón.
+
+\`\`\`java
+public class ListaDeReproduccion {
+    private List<Elemento> elementos;
+    public void reproducir() {
+        for (Elemento elemento : elementos) {
+            Reproductor reproductor;
+            if (elemento instanceof Video)                  // ← líneas en negrita
+                reproductor = new ReproductorDeVideo();     // ←
+            else if (elemento instanceof Cancion)           // ←
+                reproductor = new ReproductorDeAudio();     // ←
+            reproductor.reproducir(elemento);
+        }
+    }
+}
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
+
+\`\`\`java
+public interface Elemento {
+    Reproductor crearReproductor();          // factory method
+}
+public class Video implements Elemento {
+    public Reproductor crearReproductor() { return new ReproductorDeVideo(); }
+}
+public class Cancion implements Elemento {
+    public Reproductor crearReproductor() { return new ReproductorDeAudio(); }
+}
+
+public class ListaDeReproduccion {
+    public void reproducir() {
+        for (Elemento elemento : elementos) {
+            Reproductor reproductor = elemento.crearReproductor();   // sin if
+            reproductor.reproducir(elemento);
+        }
+    }
+}
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Elemento {
+    <<interface>>
+    +crearReproductor() Reproductor
+  }
+  class Reproductor {
+    <<interface>>
+    +reproducir(Elemento)
+  }
+  ListaDeReproduccion o--> "*" Elemento : elementos
+  ListaDeReproduccion ..> Reproductor
+  Elemento <|.. Video
+  Elemento <|.. Cancion
+  Reproductor <|.. ReproductorDeVideo
+  Reproductor <|.. ReproductorDeAudio
+  Video ..> ReproductorDeVideo : crea
+  Cancion ..> ReproductorDeAudio : crea
+\`\`\`
+
+| Participante | En el ejercicio |
+|---|---|
+| Creator | \`Elemento\` (\`crearReproductor()\`) |
+| ConcreteCreator | \`Video\`, \`Cancion\` |
+| Product | \`Reproductor\` |
+| ConcreteProduct | \`ReproductorDeVideo\`, \`ReproductorDeAudio\` |
+| Cliente que llama al método | \`ListaDeReproduccion\` |
+
+**Qué se consigue**: se elimina la lógica condicional (GRASP Polimorfismo), la lista no depende de los reproductores concretos (DIP) y añadir un tipo nuevo de elemento (podcast) no obliga a tocarla (OCP). Cada elemento «sabe qué clases van juntas».
+
+</details>
 `
   },
   {

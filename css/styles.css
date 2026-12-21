@@ -636,3 +636,21 @@ kbd { font-family: var(--sans); background: var(--superficie-2); border: 1px sol
 .enunciado.enunciado-largo { font-family: var(--sans); font-size: 1.02rem; font-weight: 400; line-height: 1.6; }
 .texto-largo { white-space: pre-line; }
 .apunte-card .ap-cuerpo .meta { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Soluciones plegadas en «Exámenes por convocatoria» */
+.prosa details.solucion {
+  margin: 1em 0 2.2em; border: 1px solid var(--borde); border-radius: 12px; background: var(--superficie);
+}
+.prosa details.solucion > summary {
+  list-style: none; cursor: pointer; padding: 10px 16px; font-weight: 600; color: var(--acento);
+  display: flex; align-items: center; gap: 8px; user-select: none;
+}
+.prosa details.solucion > summary::-webkit-details-marker { display: none; }
+.prosa details.solucion > summary::before { content: "👁"; }
+.prosa details.solucion > summary:hover { background: var(--acento-suave); border-radius: 12px; }
+.prosa details.solucion[open] > summary { border-bottom: 1px solid var(--borde); border-radius: 12px 12px 0 0; }
+.prosa details.solucion[open] > summary::before { content: "✅"; }
+.prosa details.solucion > :not(summary) { margin-left: 16px; margin-right: 16px; }
+.prosa details.solucion > :last-child { margin-bottom: 16px; }
+@media print { .prosa details.solucion { display: none; } }
+.prosa details.solucion > summary + * { margin-top: 14px; }
