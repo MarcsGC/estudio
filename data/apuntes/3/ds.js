@@ -6738,7 +6738,11 @@ public class Header1 extends TicketDecorator {
     public void printTicket() { printHeader(); ticket.printTicket(); }
     private void printHeader() { System.out.println("HEADER 1"); }
 }
-// Header2 igual que Header1 con "HEADER 2"
+public class Header2 extends TicketDecorator {      // otro TIPO de cabecera (otro contenido)
+    public Header2(Ticket ticket) { super(ticket); }
+    public void printTicket() { printHeader(); ticket.printTicket(); }
+    private void printHeader() { System.out.println("HEADER 2"); }
+}
 
 public class Footer1 extends TicketDecorator {
     public Footer1(Ticket ticket) { super(ticket); }
@@ -6750,6 +6754,20 @@ public class Footer1 extends TicketDecorator {
 Ticket ticket = new Header1(new Header2(new Footer1(new SalesTicket())));
 ticket.printTicket();
 \`\`\`
+
+**¿Por qué \`Header1\` y \`Header2\` y no una sola clase \`Header\`?** El enunciado dice que hay **varios tipos** de cabecera y de pie (\`HEADER 1\` y \`HEADER 2\` son cabeceras distintas, por ejemplo una con el logo y otra con una promoción). Cada tipo es un decorador concreto. Si las cabeceras **solo se diferenciasen en el texto**, también valdría una única clase con el texto como parámetro:
+
+\`\`\`java
+public class Header extends TicketDecorator {
+    private final String texto;
+    public Header(String texto, Ticket ticket) { super(ticket); this.texto = texto; }
+    public void printTicket() { System.out.println(texto); ticket.printTicket(); }
+}
+
+Ticket ticket = new Header("HEADER 1", new Header("HEADER 2", new Footer("FOOTER 1", new SalesTicket())));
+\`\`\`
+
+En el examen es más seguro hacer **una clase por tipo**, porque así se ve que cada cabecera puede tener un comportamiento propio (no solo otro texto) y que añadir un tipo nuevo es añadir una clase (OCP).
 
 \`\`\`mermaid
 sequenceDiagram
@@ -7155,7 +7173,11 @@ public class Header1 extends TicketDecorator {
     public void printTicket() { printHeader(); ticket.printTicket(); }
     private void printHeader() { System.out.println("HEADER 1"); }
 }
-// Header2 igual que Header1 con "HEADER 2"
+public class Header2 extends TicketDecorator {      // otro TIPO de cabecera (otro contenido)
+    public Header2(Ticket ticket) { super(ticket); }
+    public void printTicket() { printHeader(); ticket.printTicket(); }
+    private void printHeader() { System.out.println("HEADER 2"); }
+}
 
 public class Footer1 extends TicketDecorator {
     public Footer1(Ticket ticket) { super(ticket); }
@@ -7167,6 +7189,20 @@ public class Footer1 extends TicketDecorator {
 Ticket ticket = new Header1(new Header2(new Footer1(new SalesTicket())));
 ticket.printTicket();
 \`\`\`
+
+**¿Por qué \`Header1\` y \`Header2\` y no una sola clase \`Header\`?** El enunciado dice que hay **varios tipos** de cabecera y de pie (\`HEADER 1\` y \`HEADER 2\` son cabeceras distintas, por ejemplo una con el logo y otra con una promoción). Cada tipo es un decorador concreto. Si las cabeceras **solo se diferenciasen en el texto**, también valdría una única clase con el texto como parámetro:
+
+\`\`\`java
+public class Header extends TicketDecorator {
+    private final String texto;
+    public Header(String texto, Ticket ticket) { super(ticket); this.texto = texto; }
+    public void printTicket() { System.out.println(texto); ticket.printTicket(); }
+}
+
+Ticket ticket = new Header("HEADER 1", new Header("HEADER 2", new Footer("FOOTER 1", new SalesTicket())));
+\`\`\`
+
+En el examen es más seguro hacer **una clase por tipo**, porque así se ve que cada cabecera puede tener un comportamiento propio (no solo otro texto) y que añadir un tipo nuevo es añadir una clase (OCP).
 
 \`\`\`mermaid
 sequenceDiagram
@@ -8903,7 +8939,11 @@ public class Header1 extends TicketDecorator {
     public void printTicket() { printHeader(); ticket.printTicket(); }
     private void printHeader() { System.out.println("HEADER 1"); }
 }
-// Header2 igual que Header1 con "HEADER 2"
+public class Header2 extends TicketDecorator {      // otro TIPO de cabecera (otro contenido)
+    public Header2(Ticket ticket) { super(ticket); }
+    public void printTicket() { printHeader(); ticket.printTicket(); }
+    private void printHeader() { System.out.println("HEADER 2"); }
+}
 
 public class Footer1 extends TicketDecorator {
     public Footer1(Ticket ticket) { super(ticket); }
@@ -8915,6 +8955,20 @@ public class Footer1 extends TicketDecorator {
 Ticket ticket = new Header1(new Header2(new Footer1(new SalesTicket())));
 ticket.printTicket();
 \`\`\`
+
+**¿Por qué \`Header1\` y \`Header2\` y no una sola clase \`Header\`?** El enunciado dice que hay **varios tipos** de cabecera y de pie (\`HEADER 1\` y \`HEADER 2\` son cabeceras distintas, por ejemplo una con el logo y otra con una promoción). Cada tipo es un decorador concreto. Si las cabeceras **solo se diferenciasen en el texto**, también valdría una única clase con el texto como parámetro:
+
+\`\`\`java
+public class Header extends TicketDecorator {
+    private final String texto;
+    public Header(String texto, Ticket ticket) { super(ticket); this.texto = texto; }
+    public void printTicket() { System.out.println(texto); ticket.printTicket(); }
+}
+
+Ticket ticket = new Header("HEADER 1", new Header("HEADER 2", new Footer("FOOTER 1", new SalesTicket())));
+\`\`\`
+
+En el examen es más seguro hacer **una clase por tipo**, porque así se ve que cada cabecera puede tener un comportamiento propio (no solo otro texto) y que añadir un tipo nuevo es añadir una clase (OCP).
 
 \`\`\`mermaid
 sequenceDiagram
