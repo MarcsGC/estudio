@@ -45,7 +45,7 @@ registrarCortas("3", "ds", [
       { t: "No se busca un árbol equilibrado / simetría", b: ["equilibrad","simetri"] },
       { t: "Ejemplo de cliente que usa la interfaz intermedia", b: ["herramienta","manipula","getvertices"] }
     ] },
-  { tema: "T7 · Factorías", fuente: "Examen mayo 2023 y enero 2022", pregunta: "En ListaDeReproduccion.reproducir() se recorre la lista y, con instanceof, se crea un ReproductorDeVideo si el elemento es un Video o un ReproductorDeAudio si es una Cancion, y luego se llama a reproductor.reproducir(elemento). ¿Cómo eliminarías la lógica condicional? ¿Qué patrón es? ¿Cómo queda el código y quién es cada participante?",
+  { tema: "T7 · Factorías", fuente: "Examen mayo 2023, enero 2022, diciembre 2018 y sin fecha", pregunta: "En ListaDeReproduccion.reproducir() se recorre la lista y, con instanceof, se crea un ReproductorDeVideo si el elemento es un Video o un ReproductorDeAudio si es una Cancion, y luego se llama a reproductor.reproducir(elemento). ¿Cómo eliminarías la lógica condicional? ¿Qué patrón es? ¿Cómo queda el código y quién es cada participante?",
     respuesta: "Con el patrón Factory Method, en su variante de jerarquías de clases paralelas: cada elemento sabe crear su reproductor. La interfaz Elemento declara Reproductor crearReproductor() (público, porque lo llama el cliente); Video devuelve new ReproductorDeVideo() y Cancion devuelve new ReproductorDeAudio().\nCódigo: for (Elemento elemento : elementos) { Reproductor reproductor = elemento.crearReproductor(); reproductor.reproducir(elemento); }\nParticipantes: Creator = Elemento; ConcreteCreator = Video y Cancion; Product = Reproductor; ConcreteProduct = ReproductorDeVideo y ReproductorDeAudio; el cliente que llama al método es ListaDeReproduccion.\nSe consigue eliminar el instanceof (polimorfismo), que la lista no dependa de los reproductores concretos (DIP) y poder añadir nuevos tipos de elemento sin tocarla (OCP).",
     claves: [
       { t: "Factory Method", b: ["factory method","metodo de fabricacion"] },
@@ -55,7 +55,7 @@ registrarCortas("3", "ds", [
       { t: "Product = Reproductor", b: ["product"] },
       { t: "Jerarquías paralelas", b: ["paralela"] }
     ] },
-  { tema: "T3 · Jerarquías", fuente: "Examen 2016", pregunta: "Completa la comparación entre interfaces y clases abstractas: situación en que se originan, quién las crea, si son raíz de la jerarquía, su importancia, qué hacen con las operaciones y el impacto de sus cambios.",
+  { tema: "T3 · Jerarquías", fuente: "Examen 2016, diciembre 2017 y diciembre 2018", pregunta: "Completa la comparación entre interfaces y clases abstractas: situación en que se originan, quién las crea, si son raíz de la jerarquía, su importancia, qué hacen con las operaciones y el impacto de sus cambios.",
     respuesta: "Origen: las interfaces surgen de la extracción de responsabilidades (un cliente necesita delegar); las clases abstractas, de facilitar nuevas implementaciones y no repetir código.\nCreador: la interfaz, el analista/diseñador; la clase abstracta, el programador.\nRaíz: la interfaz sí; la clase abstracta no.\nImportancia: la interfaz es fundamental (es el enlace dinámico, lo que permite eliminar la lógica condicional); la clase abstracta es comodidad (un mero cortar y pegar).\nOperaciones: la interfaz añade operaciones a las de sus ancestros; la clase abstracta implementa las de sus ancestros y añade operaciones de implementaciones parciales.\nCambios: en la interfaz, impacto alto (es un contrato que afecta a varios programadores); en la clase abstracta, bajo (la interfaz hace de cortafuegos).",
     claves: [
       { t: "Interfaz: extracción de responsabilidades", b: ["responsabilidades"] },
@@ -65,7 +65,7 @@ registrarCortas("3", "ds", [
       { t: "Interfaz fundamental (enlace dinámico); clase abstracta comodidad", b: ["enlace dinamico","comodidad","cortar y pegar"] },
       { t: "Cambios: alto en la interfaz (contrato), bajo en la abstracta (cortafuegos)", b: ["cortafuegos","contrato"] }
     ] },
-  { tema: "T4 · Principios de diseño OO", fuente: "Examen 2016", pregunta: "Define el principio de inversión de dependencias y aplícalo a un diseño en el que la clase Button (con poll()) usa directamente una Lamp con turnOn() y turnOff(). ¿Qué se consigue?",
+  { tema: "T4 · Principios de diseño OO", fuente: "Examen 2016, diciembre 2017 y diciembre 2018", pregunta: "Define el principio de inversión de dependencias y aplícalo a un diseño en el que la clase Button (con poll()) usa directamente una Lamp con turnOn() y turnOff(). ¿Qué se consigue?",
     respuesta: "DIP: a) los módulos de alto nivel no deben depender de los de bajo nivel, ambos deben depender de abstracciones; b) las abstracciones no deben depender de los detalles, sino los detalles de las abstracciones.\nAplicación: se crea una interfaz (ButtonServer o Switchable) con turnOn() y turnOff(), que pertenece al botón. Button depende solo de esa interfaz (la recibe en el constructor) y en poll() llama a server.turnOn()/turnOff(). Lamp implementa la interfaz.\nSe consigue invertir la dependencia (ahora la lámpara depende de una abstracción), que el botón sea reutilizable con cualquier dispositivo (un motor, una alarma), que se puedan añadir dispositivos sin tocar Button (OCP) y que los cambios de la lámpara no afecten al botón.",
     claves: [
       { t: "Alto y bajo nivel dependen de abstracciones", b: ["abstraccion"] },
@@ -111,6 +111,94 @@ registrarCortas("3", "ds", [
       { t: "update del observador", b: ["update"] },
       { t: "getState / setState", b: ["getstate","setstate"] },
       { t: "Acoplamiento abstracto o mínimo", b: ["acoplamiento"] }
+    ] },
+  { tema: "T6 · Strategy", fuente: "Examen diciembre 2018 y diciembre 2019", pregunta: "Una de las consecuencias del patrón Strategy es eliminar sentencias condicionales. Pon un escenario de uso, dibuja el diagrama UML tras aplicar el patrón identificando sus componentes, escribe el código antes y después de aplicarlo y explica sus ventajas frente a la herencia estática mediante polimorfismo.",
+    respuesta: "Escenario: un Navegador que calcula rutas en coche, andando o en bus. Antes: calcularRuta() tiene if (modo == COCHE) … else if (modo == ANDANDO) … else …; cada modo nuevo obliga a modificar la clase (rompe OCP) y todos los algoritmos están mezclados (rompe SRP).\nDespués: interfaz EstrategiaRuta (Strategy) con calcular(a, b); RutaCoche, RutaAndando y RutaBus (ConcreteStrategy) la implementan; Navegador (Context) tiene un atributo EstrategiaRuta, un setEstrategia() y calcularRuta() hace return estrategia.calcular(a, b), sin ningún if. El cliente elige: navegador.setEstrategia(new RutaAndando()).\nFrente a la herencia estática (subclases NavegadorCoche, NavegadorAndando… que redefinen calcularRuta): con Strategy el algoritmo se puede cambiar en tiempo de ejecución; no hay explosión de subclases cuando varían varios aspectos a la vez (habría que hacer una subclase por cada combinación); el algoritmo se separa del contexto (SRP) y se puede reutilizar en otros contextos; y se favorece la composición frente a la herencia. Pegas: el cliente debe conocer las estrategias y hay más objetos.",
+    claves: [
+      { t: "Escenario con varios algoritmos intercambiables", b: ["algoritmo", "estrategia"] },
+      { t: "Antes: if/else o switch según el tipo", b: ["if", "switch", "condicional"] },
+      { t: "Interfaz Strategy y estrategias concretas", b: ["interfaz", "concreta"] },
+      { t: "El contexto tiene una referencia a la estrategia y delega", b: ["delega", "referencia", "atributo"] },
+      { t: "Se puede cambiar en tiempo de ejecución", b: ["ejecucion", "setestrategia", "dinamic"] },
+      { t: "Evita la explosión de subclases de la herencia", b: ["explosion", "subclases", "combinacion"] }
+    ] },
+  { tema: "T13 · Decorator", fuente: "Examen diciembre 2017 y diciembre 2018", pregunta: "¿En qué se diferencian Decorator, Strategy y State? Representa un diagrama de objetos en tiempo de ejecución para Decorator y para Strategy.",
+    respuesta: "Decorator añade responsabilidades a un objeto desde fuera, envolviéndolo: el decorador implementa la misma interfaz que el componente y tiene una referencia a él; hace algo antes o después de delegar. El componente no sabe que está decorado (cambia la «piel»). Se pueden anidar en cadena y en cualquier orden.\nStrategy cambia cómo se hace algo desde dentro: el contexto conoce y guarda a su estrategia y le delega un algoritmo (cambia las «tripas»). Si hay varias estrategias en una lista, es el contexto quien las recorre; no se conocen entre sí. Las elige el cliente.\nState tiene la misma estructura que Strategy, pero cada estado implementa varias operaciones con la signatura del contexto, los estados conocen a sus sucesores y hacen las transiciones, y el cambio es transparente para el cliente.\nObjetos en ejecución: Decorator → una cadena cliente → :Header1 → :Header2 → :Footer1 → :SalesTicket (cada uno apunta al siguiente). Strategy → :Contexto → :EstrategiaConcreta (el contexto apunta a la estrategia; la estrategia no apunta a nadie).",
+    claves: [
+      { t: "Decorator añade funcionalidad desde fuera (piel)", b: ["anade", "piel", "fuera", "envuelv"] },
+      { t: "El componente no conoce a sus decoradores", b: ["no sabe", "no conoce"] },
+      { t: "Strategy cambia cómo se hace (tripas) y el contexto la conoce", b: ["tripas", "contexto&conoce", "cambia como"] },
+      { t: "State: transiciones entre estados y transparente para el cliente", b: ["transicion", "transparente"] },
+      { t: "Decorator en ejecución: cadena de objetos que se apuntan", b: ["cadena", "anidad"] },
+      { t: "Strategy en ejecución: contexto → estrategia", b: ["contexto"] }
+    ] },
+  { tema: "T13 · Decorator", fuente: "Examen diciembre 2018", pregunta: "Diferencias entre el patrón Decorator y Composite. Representa un diagrama UML de cada uno identificando sus participantes.",
+    respuesta: "Los dos tienen una estructura recursiva parecida: una interfaz Component, y una clase (Decorator o Composite) que implementa esa interfaz y a la vez guarda referencias a otros Component.\nDiferencias: Composite agrupa muchos hijos (una lista de Component) para tratar un todo-parte de forma uniforme; su operación se aplica a todos los hijos. Decorator envuelve a uno solo y su propósito es añadir responsabilidades antes o después de delegar. Composite se centra en la representación (estructura de árbol); Decorator, en la funcionalidad añadida.\nComposite: Component (operation(), add/remove/getChild), Leaf (operation), Composite (lista de hijos; operation() recorre los hijos), Client. Decorator: Component (operation()), ConcreteComponent, Decorator (abstracto, implementa Component y tiene un Component), ConcreteDecoratorA/B (añaden estado o comportamiento y llaman a super.operation()).\nSe pueden usar juntos: un decorador puede envolver a un compuesto.",
+    claves: [
+      { t: "Ambos: recursivos, implementan la interfaz y guardan Component", b: ["recursiv", "misma interfaz"] },
+      { t: "Composite tiene muchos hijos; Decorator envuelve a uno", b: ["muchos", "uno solo", "un solo", "lista"] },
+      { t: "Composite: jerarquía todo-parte tratada de forma uniforme", b: ["todo-parte", "todo parte", "uniforme", "arbol"] },
+      { t: "Decorator: añadir responsabilidades", b: ["responsabilidad", "anade"] },
+      { t: "Participantes de Composite: Component, Leaf, Composite", b: ["leaf", "hoja"] },
+      { t: "Participantes de Decorator: ConcreteComponent, Decorator, ConcreteDecorator", b: ["concretecomponent", "concretedecorator", "componente concreto"] }
+    ] },
+  { tema: "T11 · Adapter", fuente: "Examen diciembre 2019", pregunta: "Un mapa muestra marcadores, y queremos poner en él monumentos, fotos y restaurantes, que son clases que ya existen (de otras librerías) y no tienen la interfaz que espera el mapa. Diseña un UML que lo solucione, di el patrón y los participantes, escribe el código para que funcione en el main y explica qué otras soluciones había y por qué no las escogiste.",
+    respuesta: "Patrón Adapter, versión de objetos. Target: interfaz Marker (getPosicion(), getIcono(), getInfo()) que usa Map (Client) con add(Marker). Adaptees: Monument, Photo y Restaurant, cada uno con sus propios métodos (getCoordenadas(), getGPS(), getDireccion()…). Adapters: MonumentMarker, PhotoMarker y RestaurantMarker implementan Marker, guardan una referencia al objeto adaptado y traducen cada llamada (getPosicion() { return monumento.getCoordenadas(); }).\nMain: Monument colosseum = new Monument(...); map.add(new MonumentMarker(colosseum)); map.add(new PhotoMarker(foto)); map.add(new RestaurantMarker(restaurante)).\nAlternativas descartadas: 1) modificar Monument, Photo y Restaurant para que implementen Marker: no siempre se puede (son de otras librerías) y mezclaría la lógica del mapa con la de esas clases (SRP); 2) que Map distinga con instanceof: lógica condicional que hay que tocar con cada tipo nuevo (OCP); 3) Adapter de clases (MonumentMarker extends Monument): no puede envolver objetos que ya existen, habría que cambiar los new, y solo adapta una clase concreta, no sus subclases.",
+    claves: [
+      { t: "Patrón Adapter", b: ["adapter", "adaptador"] },
+      { t: "Target: la interfaz Marker que usa el mapa", b: ["target", "marker"] },
+      { t: "Adaptees: Monument, Photo, Restaurant", b: ["adaptee", "adaptado"] },
+      { t: "Versión de objetos: referencia al adaptado", b: ["objetos", "referencia", "composicion"] },
+      { t: "map.add(new MonumentMarker(...))", b: ["new monumentmarker", "new photomarker", "new restaurantmarker"] },
+      { t: "Descartado modificar las clases o usar instanceof", b: ["instanceof", "modificar", "no se pueden cambiar", "librer"] }
+    ] },
+  { tema: "T7 · Factorías", fuente: "Examen diciembre 2019", pregunta: "Pon un ejemplo de Abstract Factory, dibuja su UML y explica qué resuelve.",
+    respuesta: "Ejemplo: una interfaz gráfica que debe funcionar con el aspecto de Windows o de Mac. Hay varios productos (Boton, Ventana, Casilla) y todos los de una pantalla deben ser de la misma familia.\nAbstractFactory: interfaz FabricaGUI con crearBoton(), crearVentana(), crearCasilla(). ConcreteFactory: FabricaWindows y FabricaMac. AbstractProduct: Boton, Ventana, Casilla. ConcreteProduct: BotonWindows, BotonMac, VentanaWindows… Client: Formulario, que recibe una FabricaGUI y solo usa las interfaces: Boton b = fabrica.crearBoton().\nQué resuelve: crear familias de objetos relacionados sin especificar sus clases concretas. Aísla al cliente de las clases concretas, garantiza la consistencia entre productos (no se mezcla un botón de Windows con una ventana de Mac) y cambiar de familia es cambiar un único objeto (new FabricaMac()). Inconveniente: añadir un tipo de producto nuevo obliga a cambiar la interfaz de la fábrica y todas sus implementaciones.",
+    claves: [
+      { t: "Familias de productos relacionados", b: ["familia"] },
+      { t: "AbstractFactory con un método de creación por producto", b: ["crearboton", "abstractfactory", "fabrica abstracta"] },
+      { t: "Fábricas concretas, una por familia", b: ["fabricawindows", "fabricamac", "concreta"] },
+      { t: "El cliente solo usa interfaces", b: ["interfaces", "no conoce", "abstract"] },
+      { t: "Garantiza la consistencia entre productos", b: ["consisten", "mezcl"] },
+      { t: "Difícil añadir un tipo de producto nuevo", b: ["nuevo tipo", "tipo de producto", "dificil"] }
+    ] },
+  { tema: "T16 · Prototype", fuente: "Examen diciembre 2019", pregunta: "Resuelve el mismo ejemplo de Abstract Factory aplicando Prototype. Dibuja el UML y explica qué resuelve y qué cambia.",
+    respuesta: "En lugar de una fábrica concreta por familia, una sola fábrica (FabricaPrototipos) se configura con un objeto prototipo de cada producto: new FabricaPrototipos(new BotonMac(), new VentanaMac(), new CasillaMac()). Cada método de creación clona su prototipo: crearBoton() { return prototipoBoton.clone(); }.\nUML: Prototype (Boton, Ventana, Casilla con clone()), ConcretePrototype (BotonMac, BotonWindows…), Client (FabricaPrototipos, que guarda los prototipos y llama a clone()).\nQué cambia: no hace falta una subclase de fábrica por cada familia; se pueden crear familias nuevas combinando prototipos, e incluso en tiempo de ejecución; un prototipo puede estar ya configurado (un botón rojo de tamaño grande) y clonarlo copia ese estado. Pega: todos los productos deben implementar clone() correctamente (copia profunda si tienen referencias a otros objetos).",
+    claves: [
+      { t: "Se crean objetos clonando un prototipo", b: ["clone", "clon"] },
+      { t: "Una sola fábrica configurada con prototipos", b: ["prototipo", "configur"] },
+      { t: "No hace falta una subclase de fábrica por familia", b: ["subclase"] },
+      { t: "Familias o tipos nuevos en tiempo de ejecución", b: ["ejecucion"] },
+      { t: "Implementar clone en todos los productos (copia profunda)", b: ["profunda", "implementar clone"] }
+    ] },
+  { tema: "T4 · Principios de diseño OO", fuente: "Examen diciembre 2019", pregunta: "Define el principio abierto-cerrado y pon un ejemplo. Di un patrón que lo ejemplifique y por qué.",
+    respuesta: "Principio abierto-cerrado (OCP, Bertrand Meyer): las entidades software (clases, módulos, funciones) deben estar abiertas a la extensión pero cerradas a la modificación. Es decir, se debe poder añadir comportamiento nuevo sin cambiar el código que ya funciona.\nEjemplo: un Dibujo que hace if (f instanceof Circulo) dibujarCirculo() else if (f instanceof Rectangulo)… no lo cumple: cada figura nueva obliga a modificarlo. Con una interfaz Figura con dibujar() y for (Figura f : figuras) f.dibujar(), añadir un Triangulo es crear una clase; Dibujo no se toca. La clave es la abstracción y el enlace dinámico.\nPatrón: Strategy (por ejemplo): el contexto depende de la interfaz Strategy; añadir un algoritmo nuevo es crear una ConcreteStrategy sin tocar el contexto. También valen Decorator (funcionalidad nueva con decoradores nuevos), Observer (observadores nuevos sin tocar el sujeto) o Visitor (operaciones nuevas sin tocar los elementos).",
+    claves: [
+      { t: "Abierto a la extensión y cerrado a la modificación", b: ["abiert&cerrad", "extension&modificacion"] },
+      { t: "Añadir comportamiento sin cambiar el código existente", b: ["sin cambiar", "sin modificar", "sin tocar"] },
+      { t: "Se consigue con abstracciones / interfaces y polimorfismo", b: ["abstrac", "interfaz", "polimorf", "enlace dinamico"] },
+      { t: "Ejemplo con un condicional que se elimina", b: ["instanceof", "if", "switch"] },
+      { t: "Un patrón que lo cumple (Strategy, Decorator, Observer…)", b: ["strategy", "decorator", "observer", "visitor", "estrategia"] }
+    ] },
+  { tema: "T15 · Visitor", fuente: "Examen sin fecha", pregunta: "Tenemos Expression (interfaz), Number (value), Sum (left, right) y Subtraction (left, right). Aplica la forma genérica del patrón Visitor y escribe todo el código para crear un intérprete que evalúe las expresiones. Completa int result = …; en el main para 3 + ((3 + 5) - 2). ¿Cuál es el motivo principal para usar Visitor en lugar de añadir un método evaluar() a las expresiones? ¿Qué otro requisito debe darse?",
+    respuesta: "Forma genérica: interface Visitor { Object visit(Number n, Object param); Object visit(Sum s, Object param); Object visit(Subtraction s, Object param); }. En Expression se añade Object accept(Visitor v, Object param), y cada clase lo implementa igual: return v.visit(this, param); (despacho doble).\nInterpreterVisitor implements Visitor: visit(Number n, …) { return n.value; } visit(Sum s, …) { return (int) s.left.accept(this, null) + (int) s.right.accept(this, null); } visit(Subtraction s, …) { return (int) s.left.accept(this, null) - (int) s.right.accept(this, null); }.\nMain: int result = (int) expression.accept(interpreter, null); → imprime 9.\nMotivo: poder añadir operaciones nuevas (imprimir, comprobar tipos, generar código…) sin modificar las clases de los nodos, y tener cada operación en una sola clase en lugar de repartida por toda la jerarquía. Requisito: que la jerarquía de elementos sea estable (casi no se añaden clases nuevas), porque añadir un nodo obliga a cambiar todos los visitantes.",
+    claves: [
+      { t: "Interfaz Visitor con un visit por clase", b: ["visit(number", "visit(sum", "un visit"] },
+      { t: "accept en cada expresión: v.visit(this)", b: ["accept", "visit(this"] },
+      { t: "El intérprete recorre left y right con accept", b: ["left.accept", "right.accept"] },
+      { t: "result = expression.accept(interpreter, …)", b: ["expression.accept"] },
+      { t: "Añadir operaciones nuevas sin tocar las clases", b: ["operaciones nuevas", "nueva operacion", "sin modificar", "sin tocar"] },
+      { t: "La jerarquía de elementos debe ser estable", b: ["estable", "no cambi", "pocas clases"] }
+    ] },
+  { tema: "T9 · State", fuente: "Examen sin fecha", pregunta: "Patrón State: categoría, propósito y aplicabilidad. Representa su estructura con un diagrama UML y enumera las responsabilidades de los participantes. ¿Cómo colaboran entre sí? ¿Quién se encarga de las transiciones entre estados?",
+    respuesta: "Categoría: de comportamiento, de objetos. Propósito: permitir que un objeto altere su comportamiento cuando cambia su estado interno; parecerá que cambia de clase.\nAplicabilidad: el comportamiento de un objeto depende de su estado y debe cambiar en tiempo de ejecución; las operaciones tienen grandes sentencias condicionales (switch) que dependen del estado, repetidas en varios métodos.\nEstructura: Context (request() delega en state.handle()), State (interfaz con las operaciones que dependen del estado, con la signatura del contexto), ConcreteStateA/B (implementan el comportamiento de un estado).\nResponsabilidades: Context define la interfaz que usan los clientes y guarda una instancia del estado actual; State define la interfaz del comportamiento asociado a un estado; cada ConcreteState implementa el comportamiento de ese estado.\nColaboración: el contexto delega en el estado actual las peticiones que dependen del estado y puede pasarse a sí mismo como parámetro; los clientes solo hablan con el contexto, y una vez configurado no tratan con los estados.\nTransiciones: las puede definir el contexto (criterio fijo) o, más flexible y habitual, cada estado concreto, que conoce a su sucesor y llama a context.setState(…). En ese caso los estados se conocen entre sí.",
+    claves: [
+      { t: "De comportamiento, de objetos", b: ["comportamiento"] },
+      { t: "Cambiar el comportamiento al cambiar el estado interno", b: ["estado interno", "cambia de clase"] },
+      { t: "Sustituye condicionales sobre el estado repetidos", b: ["condicional", "switch"] },
+      { t: "Context, State y ConcreteState", b: ["context&state", "concretestate", "estado concreto"] },
+      { t: "El contexto delega en el estado actual", b: ["delega"] },
+      { t: "Transiciones: el contexto o cada estado (setState)", b: ["transicion", "setstate"] }
     ] },
 
   // T2 · Elementos del modelo de objetos
