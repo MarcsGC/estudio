@@ -204,6 +204,250 @@ Figure f = prototipo.clone();                                                   
 `
   },
   {
+    id: "uml",
+    num: "⇢",
+    tema: "",
+    titulo: "Chuleta de UML: flechas y relaciones",
+    resumen: "Qué significa cada flecha de un diagrama de clases (herencia, implementación, asociación, agregación, composición y dependencia), cómo se escribe en Java y cómo aparecen en los patrones.",
+    md: `## La regla para no perderte
+
+Fíjate en **tres cosas** de cada flecha: si la línea es **continua o punteada**, qué **punta** tiene y si hay un **rombo** en el otro extremo.
+
+| Lo que ves | Se lee | Relación | En Java |
+|---|---|---|---|
+| Línea **continua** + **triángulo hueco** ▷ | «es un» | **Herencia** | \`extends\` |
+| Línea **punteada** + **triángulo hueco** ▷ | «es un» (cumple el contrato) | **Implementación** | \`implements\` |
+| Línea **continua** + **punta abierta** → | «conoce a» / «tiene un» | **Asociación** | un **atributo** |
+| **Rombo hueco** ◇ + línea continua | «tiene» (las partes vienen de fuera) | **Agregación** | atributo (normalmente una lista) que le pasan |
+| **Rombo relleno** ◆ + línea continua | «se compone de» (las partes son suyas) | **Composición** | atributo que **crea él mismo** |
+| Línea **punteada** + **punta abierta** ⇢ | «usa» | **Dependencia** | parámetro, variable local o \`new\` dentro de un método, **sin atributo** |
+
+Tres trucos:
+
+- **Triángulo = tipos.** El triángulo siempre apunta al padre o a la interfaz. Si la línea es continua, es una clase (\`extends\`); si es punteada, una interfaz (\`implements\`).
+- **Continua = lo guarda; punteada = lo usa un momento.** Pasa igual con las puntas: \`──→\` es un atributo y \`┄┄→\` solo se usa dentro de un método.
+- **El rombo va en el lado del «todo».** En \`Coche ◆── Rueda\`, el rombo está pegado a \`Coche\`.
+
+## Herencia: \`extends\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Animal {
+    +comer()
+  }
+  class Perro {
+    +ladrar()
+  }
+  Animal <|-- Perro
+\`\`\`
+
+\`\`\`java
+class Perro extends Animal { void ladrar() { … } }
+\`\`\`
+
+## Implementación: \`implements\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Forma {
+    <<interface>>
+    +dibujar()
+  }
+  class Circulo {
+    +dibujar()
+  }
+  Forma <|.. Circulo
+\`\`\`
+
+\`\`\`java
+interface Forma { void dibujar(); }
+class Circulo implements Forma { public void dibujar() { … } }
+\`\`\`
+
+## Asociación: un atributo
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Pedido {
+    -cliente: Cliente
+  }
+  Pedido --> Cliente : cliente
+\`\`\`
+
+\`\`\`java
+class Pedido {
+    private Cliente cliente;      // lo GUARDA
+}
+\`\`\`
+
+La punta indica **quién conoce a quién** (navegabilidad): el pedido conoce a su cliente, pero el cliente no tiene por qué conocer sus pedidos. El texto de la flecha (\`cliente\`) es el **rol**, que suele coincidir con el nombre del atributo.
+
+## Agregación: «tiene», pero las partes vienen de fuera
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Equipo {
+    -jugadores: List~Jugador~
+    +Equipo(List~Jugador~)
+  }
+  Equipo o--> "*" Jugador : jugadores
+\`\`\`
+
+\`\`\`java
+class Equipo {
+    private List<Jugador> jugadores;
+    Equipo(List<Jugador> js) { jugadores = js; }    // se los pasan de fuera
+}
+// Si el equipo desaparece, los jugadores siguen existiendo
+\`\`\`
+
+## Composición: las partes son suyas
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Casa {
+    -habitaciones: List~Habitacion~
+  }
+  Casa *--> "1..*" Habitacion : habitaciones
+\`\`\`
+
+\`\`\`java
+class Casa {
+    private List<Habitacion> habitaciones = new ArrayList<>();
+    Casa() { habitaciones.add(new Habitacion()); }   // las CREA ella
+}
+// Si la casa desaparece, sus habitaciones también
+\`\`\`
+
+## Dependencia: la usa, pero no la guarda
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Informe {
+    +imprimir(Impresora)
+  }
+  Informe ..> Impresora
+\`\`\`
+
+\`\`\`java
+class Informe {
+    void imprimir(Impresora imp) { imp.print(this); }   // parámetro, NO atributo
+}
+\`\`\`
+
+También es dependencia crear un objeto en un método sin guardarlo (\`new Producto()\` en un factory method). En los patrones se usa mucho con la etiqueta «crea».
+
+## Lo que va dentro de las cajas
+
+| Símbolo | Significa |
+|---|---|
+| \`+\` | \`public\` |
+| \`-\` | \`private\` |
+| \`#\` | \`protected\` |
+| \`~\` | de paquete (sin modificador) |
+| \`«interface»\` encima del nombre | Es una interfaz |
+| Nombre en *cursiva* o \`«abstract»\` | Clase o método abstracto |
+| Subrayado | \`static\` |
+| \`nombre: Tipo\` | Atributo y su tipo |
+| \`metodo(Param): Retorno\` | Método, parámetros y tipo que devuelve |
+| Nota (rectángulo con la esquina doblada) unida con línea punteada | Código o comentario de un método: muy útil en el examen |
+
+**Multiplicidad** (los números junto a la punta): \`1\` exactamente uno, \`0..1\` uno o ninguno, \`*\` o \`0..*\` cualquier número, \`1..*\` al menos uno.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Figura {
+    <<abstract>>
+    #color: Color
+    -id: int
+    +dibujar()*
+    +getColor() Color
+  }
+  note for Figura "dibujar() es abstracto (*)\\n# protected, - private, + public"
+\`\`\`
+
+## Las flechas en los patrones
+
+Leyenda: \`──▷\` herencia · \`┄┄▷\` implementación · \`──→\` asociación (atributo) · \`◇──→\` agregación · \`┄┄→\` dependencia.
+
+| Patrón | Relaciones clave |
+|---|---|
+| **Strategy** | \`Context ◇──→ Strategy\` (atributo \`strategy\`) · \`ConcreteStrategyA ┄┄▷ Strategy\` |
+| **State** | \`Context ◇──→ State\` (atributo \`state\`) · \`ConcreteStateA ┄┄▷ State\` |
+| **Template Method** | Solo herencia: \`ConcreteClass ──▷ AbstractClass\` |
+| **Factory Method** | \`ConcreteCreator ──▷ Creator\` · \`ConcreteCreator ┄┄→ ConcreteProduct\` («crea») · \`ConcreteProduct ┄┄▷ Product\` |
+| **Abstract Factory** | \`ConcreteFactory1 ┄┄▷ AbstractFactory\` · \`ConcreteFactory1 ┄┄→ ProductA1\` («crea») |
+| **Prototype** | \`Client ──→ Prototype\` (atributo \`prototype\`) · \`ConcretePrototype ┄┄▷ Prototype\` |
+| **Composite** | \`Leaf ┄┄▷ Component\` · \`Composite ┄┄▷ Component\` · \`Composite ◇──→ * Component\` (atributo \`hijos\`) |
+| **Decorator** | \`Decorator ┄┄▷ Component\` **y** \`Decorator ◇──→ Component\` (implementa y tiene) · \`ConcreteDecoratorA ──▷ Decorator\` |
+| **Adapter (objetos)** | \`Adapter ┄┄▷ Target\` · \`Adapter ──→ Adaptee\` (atributo \`adaptee\`) |
+| **Adapter (clases)** | \`Adapter ┄┄▷ Target\` · \`Adapter ──▷ Adaptee\` (**dos triángulos**) |
+| **Observer** | \`Subject ◇──→ * Observer\` · \`ConcreteObserver ──→ ConcreteSubject\` (atributo \`subject\`) |
+| **Command** | \`Invoker ◇──→ Command\` · \`ConcreteCommand ──→ Receiver\` (atributo \`receiver\`) |
+| **Visitor** | \`Element ┄┄→ Visitor\` (parámetro de \`accept\`) · \`ConcreteVisitor ┄┄▷ Visitor\` |
+
+Fíjate en que **Composite y Decorator** son los dos casos en los que una clase **implementa** una interfaz **y a la vez tiene** objetos de esa misma interfaz (dos flechas entre las mismas cajas). Eso es lo que los hace recursivos.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Target {
+    <<interface>>
+    +request()
+  }
+  Client --> Target
+  Target <|.. ObjectAdapter
+  ObjectAdapter --> Adaptee : adaptee
+  Target <|.. ClassAdapter
+  Adaptee <|-- ClassAdapter
+  note for ObjectAdapter "objetos: TIENE un Adaptee"
+  note for ClassAdapter "clases: ES un Adaptee"
+\`\`\`
+
+## Diagramas de secuencia
+
+| Lo que ves | Significa |
+|---|---|
+| Caja arriba \`:Clase\` o \`nombre:Clase\` | Un **objeto** (no una clase) |
+| Línea punteada vertical bajo la caja | Su **línea de vida** |
+| Rectángulo estrecho sobre la línea de vida | El objeto está **ejecutando** un método |
+| Flecha **continua** con punta llena → | **Llamada** a un método (mensaje) |
+| Flecha **punteada** de vuelta ⇠ | **Retorno** (opcional si no devuelve nada interesante) |
+| Flecha que vuelve al mismo objeto | Se llama **a sí mismo** (\`this.metodo()\`) |
+| Flecha a una caja nueva con \`new\` / «create» | **Crea** un objeto |
+
+\`\`\`mermaid
+sequenceDiagram
+  participant C as :Cliente
+  participant S as :ConcreteSubject
+  participant O as :ConcreteObserver
+  C->>S: setState(5)
+  S->>S: notify()
+  S->>O: update()
+  O->>S: getState()
+  S-->>O: 5
+\`\`\`
+
+## Errores típicos en el examen
+
+- **Herencia con línea punteada** (o implementación con línea continua): el triángulo apunta bien, pero el tipo de línea dice otra cosa.
+- **Flecha al revés**: el triángulo apunta al **padre**, no al hijo. La punta de asociación apunta **al que es conocido**.
+- **Poner asociación cuando no hay atributo**: si solo es un parámetro, es **dependencia** (punteada).
+- **Rombo en el lado equivocado**: va pegado al **todo** (\`Composite\`), no a la parte.
+- **Olvidar «interface» o la cursiva** de lo abstracto: el profesor lo mira.
+- **Mezclar clases y objetos**: en el diagrama de clases van **clases** (\`Ticket\`); en el de secuencia y el de objetos, **objetos** (\`:Header1\`).
+
+Si dudas entre asociación, agregación y composición, una **asociación** (flecha continua normal) con el nombre del atributo nunca está mal.
+`
+  },
+  {
     id: "elementos",
     num: "2",
     tema: "T2 · Elementos del modelo de objetos",
