@@ -7243,6 +7243,18 @@ public class ListaDeReproduccion {
 **Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
 
 \`\`\`java
+// Los productos: ya existían en el enunciado (son los que se creaban con new dentro del if)
+public interface Reproductor {                         // Product
+    void reproducir(Elemento elemento);
+}
+public class ReproductorDeVideo implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar imagen y sonido y mostrarlos */ }
+}
+public class ReproductorDeAudio implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar el sonido y reproducirlo */ }
+}
+
+// Los creadores: cada elemento sabe qué reproductor le corresponde
 public interface Elemento {
     Reproductor crearReproductor();          // factory method
 }
@@ -7629,6 +7641,18 @@ public class ListaDeReproduccion {
 **Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
 
 \`\`\`java
+// Los productos: ya existían en el enunciado (son los que se creaban con new dentro del if)
+public interface Reproductor {                         // Product
+    void reproducir(Elemento elemento);
+}
+public class ReproductorDeVideo implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar imagen y sonido y mostrarlos */ }
+}
+public class ReproductorDeAudio implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar el sonido y reproducirlo */ }
+}
+
+// Los creadores: cada elemento sabe qué reproductor le corresponde
 public interface Elemento {
     Reproductor crearReproductor();          // factory method
 }
@@ -8189,6 +8213,18 @@ public class ListaDeReproduccion {
 **Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
 
 \`\`\`java
+// Los productos: ya existían en el enunciado (son los que se creaban con new dentro del if)
+public interface Reproductor {                         // Product
+    void reproducir(Elemento elemento);
+}
+public class ReproductorDeVideo implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar imagen y sonido y mostrarlos */ }
+}
+public class ReproductorDeAudio implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar el sonido y reproducirlo */ }
+}
+
+// Los creadores: cada elemento sabe qué reproductor le corresponde
 public interface Elemento {
     Reproductor crearReproductor();          // factory method
 }
@@ -9022,6 +9058,18 @@ public class ListaDeReproduccion {
 **Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
 
 \`\`\`java
+// Los productos: ya existían en el enunciado (son los que se creaban con new dentro del if)
+public interface Reproductor {                         // Product
+    void reproducir(Elemento elemento);
+}
+public class ReproductorDeVideo implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar imagen y sonido y mostrarlos */ }
+}
+public class ReproductorDeAudio implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar el sonido y reproducirlo */ }
+}
+
+// Los creadores: cada elemento sabe qué reproductor le corresponde
 public interface Elemento {
     Reproductor crearReproductor();          // factory method
 }
@@ -9429,6 +9477,18 @@ public class ListaDeReproduccion {
 **Patrón: Factory Method**, en su variante de **jerarquías de clases paralelas** (como \`Figure.createManipulator()\`): cada elemento sabe qué reproductor le corresponde. El método de creación es **público** porque lo llama el cliente.
 
 \`\`\`java
+// Los productos: ya existían en el enunciado (son los que se creaban con new dentro del if)
+public interface Reproductor {                         // Product
+    void reproducir(Elemento elemento);
+}
+public class ReproductorDeVideo implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar imagen y sonido y mostrarlos */ }
+}
+public class ReproductorDeAudio implements Reproductor {   // ConcreteProduct
+    public void reproducir(Elemento e) { /* decodificar el sonido y reproducirlo */ }
+}
+
+// Los creadores: cada elemento sabe qué reproductor le corresponde
 public interface Elemento {
     Reproductor crearReproductor();          // factory method
 }
