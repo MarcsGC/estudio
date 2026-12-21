@@ -1834,6 +1834,46 @@ goma.setFlyBehaviour(() -> System.out.println("¡Vuelo con un cohete!"));
 goma.fly();                                // ¡Vuelo con un cohete!  (nuevo comportamiento sin tocar Duck)
 \`\`\`
 
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** el comportamiento que varía se mete en la clase con condicionales (o se redefine en subclases, como con los patos).
+
+\`\`\`java
+class Navegador {
+    String modo;   // "coche", "andando", "bus"
+    Ruta calcularRuta(Punto a, Punto b) {
+        if (modo.equals("coche"))        { /* algoritmo por carreteras */ }
+        else if (modo.equals("andando")) { /* algoritmo por aceras */ }
+        else if (modo.equals("bus"))     { /* algoritmo por líneas de bus */ }
+        …
+    }
+}
+// Modo nuevo → tocar Navegador (rompe OCP). Navegador crece con todos los algoritmos (rompe SRP).
+\`\`\`
+
+**✅ Con Strategy:** cada algoritmo en su clase y el contexto delega.
+
+\`\`\`java
+interface EstrategiaRuta { Ruta calcular(Punto a, Punto b); }
+class RutaCoche   implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }
+class RutaAndando implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }
+class RutaBus     implements EstrategiaRuta { public Ruta calcular(Punto a, Punto b) { … } }
+
+class Navegador {
+    private EstrategiaRuta estrategia;
+    void setEstrategia(EstrategiaRuta e) { estrategia = e; }
+    Ruta calcularRuta(Punto a, Punto b) { return estrategia.calcular(a, b); }   // sin if
+}
+
+navegador.setEstrategia(new RutaAndando());   // el CLIENTE elige
+\`\`\`
+
+| | Sin el patrón | Con Strategy |
+|---|---|---|
+| Algoritmo nuevo | Modificar \`Navegador\` | Una clase nueva |
+| Cambiar en ejecución | Cambiar un String y confiar | \`setEstrategia(...)\` |
+| Cada algoritmo | Mezclado con los demás | Aislado y probable por separado |
+
 ## Ficha del patrón
 
 - **Clasificación**: de comportamiento, de objetos.
@@ -2302,6 +2342,40 @@ abstract class PizzaStore {
 }
 \`\`\`
 
+### Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** el algoritmo común (\`pedir\`) está atado a clases concretas con \`new\` y condicionales.
+
+\`\`\`java
+class Pizzeria {
+    String ciudad;   // "NY" o "Chicago"
+    Pizza pedir() {
+        Pizza p;
+        if (ciudad.equals("NY")) p = new PizzaNY();        // new concreto dentro del algoritmo
+        else                     p = new PizzaChicago();
+        p.hornear(); p.cortar(); p.empaquetar();
+        return p;
+    }
+}
+// Ciudad nueva → modificar pedir(), que es el código que NO debería cambiar.
+\`\`\`
+
+**✅ Con Factory Method:** el padre mantiene el algoritmo y deja la creación a las subclases.
+
+\`\`\`java
+abstract class Pizzeria {
+    public Pizza pedir() {
+        Pizza p = crearPizza();          // factory method
+        p.hornear(); p.cortar(); p.empaquetar();
+        return p;
+    }
+    protected abstract Pizza crearPizza();
+}
+class PizzeriaNY      extends Pizzeria { protected Pizza crearPizza() { return new PizzaNY(); } }
+class PizzeriaChicago extends Pizzeria { protected Pizza crearPizza() { return new PizzaChicago(); } }
+// Ciudad nueva → una subclase nueva; pedir() no se toca.
+\`\`\`
+
 ### Motivación
 
 Un framework de editores con dos abstracciones, \`Application\` y \`Document\`. La aplicación sabe **cuándo** crear un documento (Nuevo, Abrir) pero no **de qué tipo**: el framework debe instanciar clases y solo conoce abstracciones.
@@ -2566,6 +2640,41 @@ interface WidgetFactory {
 }
 \`\`\`
 
+### Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** cada \`new\` decide la familia por su cuenta; nada impide mezclar.
+
+\`\`\`java
+class Formulario {
+    String so;   // "windows" o "mac"
+    void construir() {
+        Boton b    = so.equals("mac") ? new BotonMac()    : new BotonWindows();
+        Ventana v  = so.equals("mac") ? new VentanaMac()  : new VentanaWindows();
+        Casilla c  = new CasillaWindows();   // ¡error! se ha colado una de Windows en Mac
+    }
+}
+// El mismo if repetido por cada producto; nadie garantiza que sean de la misma familia.
+\`\`\`
+
+**✅ Con Abstract Factory:** se elige la fábrica una vez y todo sale de la misma familia.
+
+\`\`\`java
+interface FabricaGUI { Boton crearBoton(); Ventana crearVentana(); Casilla crearCasilla(); }
+class FabricaMac     implements FabricaGUI { public Boton crearBoton() { return new BotonMac(); } … }
+class FabricaWindows implements FabricaGUI { public Boton crearBoton() { return new BotonWindows(); } … }
+
+class Formulario {
+    private final FabricaGUI fabrica;
+    Formulario(FabricaGUI f) { fabrica = f; }
+    void construir() {
+        Boton b = fabrica.crearBoton();
+        Ventana v = fabrica.crearVentana();
+        Casilla c = fabrica.crearCasilla();   // imposible mezclar familias
+    }
+}
+new Formulario(new FabricaMac()).construir();
+\`\`\`
+
 ### Motivación
 
 Una biblioteca gráfica para varios entornos de ventanas (Motif, Presentation Manager). Cada uno tiene su ventana, su barra de desplazamiento, su botón… El cliente debe tratar solo con \`Window\`, \`ScrollBar\`… y ni siquiera conocer las fábricas concretas.
@@ -2790,6 +2899,47 @@ class Picture implements Graphic {                        // Composite
     public void add(Graphic g) { graphics.add(g); }
     public void draw() { for (Graphic g : graphics) g.draw(); }
 }
+\`\`\`
+
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** el cliente distingue entre archivo y carpeta y hace la recursión él mismo.
+
+\`\`\`java
+class Archivo { long bytes; }
+class Carpeta {
+    List<Archivo> archivos = new ArrayList<>();
+    List<Carpeta> subcarpetas = new ArrayList<>();   // dos listas: hojas y compuestos por separado
+}
+
+// Código del cliente
+long tamaño(Carpeta c) {
+    long total = 0;
+    for (Archivo a : c.archivos)    total += a.bytes;
+    for (Carpeta s : c.subcarpetas) total += tamaño(s);   // el cliente conoce la estructura
+    return total;
+}
+// Nuevo tipo de elemento (acceso directo, enlace…) → tocar Carpeta y todo el código cliente.
+\`\`\`
+
+**✅ Con Composite:** una interfaz común; la carpeta se trata igual que un archivo.
+
+\`\`\`java
+interface Elemento { long tamaño(); }
+class Archivo implements Elemento { private long bytes; public long tamaño() { return bytes; } }
+class Carpeta implements Elemento {
+    private List<Elemento> hijos = new ArrayList<>();       // una sola lista
+    public void add(Elemento e) { hijos.add(e); }
+    public long tamaño() {
+        long t = 0;
+        for (Elemento e : hijos) t += e.tamaño();           // la recursión va dentro
+        return t;
+    }
+}
+
+// Cliente: no sabe si es hoja o compuesto
+Elemento e = …;
+e.tamaño();
 \`\`\`
 
 ## Motivación
@@ -3129,6 +3279,57 @@ TCPConnection c = new TCPConnection();   // estado inicial: cerrada
 c.open();       // se comporta como una conexión cerrada que se abre
 c.open();       // ahora responde como una conexión ya establecida (otro comportamiento)
 // c sigue siendo el mismo objeto de la misma clase; lo que ha cambiado es su objeto estado
+\`\`\`
+
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** un \`switch\` sobre el estado repetido en cada operación.
+
+\`\`\`java
+class Conexion {
+    enum Estado { CERRADA, ABIERTA, ESCUCHANDO }
+    private Estado estado = Estado.CERRADA;
+
+    void abrir() {
+        switch (estado) {
+            case CERRADA:    /* abrir */ estado = Estado.ABIERTA; break;
+            case ABIERTA:    System.out.println("Ya abierta"); break;
+            case ESCUCHANDO: /* … */ break;
+        }
+    }
+    void cerrar() {
+        switch (estado) { case CERRADA: … case ABIERTA: … case ESCUCHANDO: … }
+    }
+    void enviar(String d) {
+        switch (estado) { case CERRADA: … case ABIERTA: … case ESCUCHANDO: … }
+    }
+}
+// Estado nuevo → añadir un case en TODOS los métodos. Lo de un estado está repartido por toda la clase.
+\`\`\`
+
+**✅ Con State:** cada \`case\` pasa a ser una clase; el contexto delega en el estado actual.
+
+\`\`\`java
+interface EstadoConexion {
+    void abrir(Conexion c); void cerrar(Conexion c); void enviar(Conexion c, String d);
+}
+
+class Conexion {
+    private EstadoConexion estado = new Cerrada();
+    void setEstado(EstadoConexion e) { estado = e; }
+    void abrir()          { estado.abrir(this); }
+    void cerrar()         { estado.cerrar(this); }
+    void enviar(String d) { estado.enviar(this, d); }
+}
+
+class Cerrada implements EstadoConexion {
+    public void abrir(Conexion c)            { /* abrir */ c.setEstado(new Abierta()); }   // transición
+    public void cerrar(Conexion c)           { }
+    public void enviar(Conexion c, String d) { System.out.println("Error: cerrada"); }
+}
+class Abierta implements EstadoConexion { … }
+class Escuchando implements EstadoConexion { … }
+// Estado nuevo → una clase nueva. Todo lo de un estado, junto.
 \`\`\`
 
 ## Motivación
@@ -3584,6 +3785,71 @@ class Cafe extends Bebida {
 }
 \`\`\`
 
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** dos clases con el mismo algoritmo copiado; solo cambian dos pasos.
+
+\`\`\`java
+class Cafe {
+    void preparar() {
+        hervirAgua();
+        System.out.println("Filtrando el café");        // ← distinto
+        servirEnTaza();
+        System.out.println("Añadiendo azúcar y leche"); // ← distinto
+    }
+    void hervirAgua()   { System.out.println("Hirviendo agua"); }    // repetido
+    void servirEnTaza() { System.out.println("Sirviendo en taza"); } // repetido
+}
+class Te {
+    void preparar() {
+        hervirAgua();
+        System.out.println("Infusionando el té");       // ← distinto
+        servirEnTaza();
+        System.out.println("Añadiendo limón");          // ← distinto
+    }
+    void hervirAgua()   { System.out.println("Hirviendo agua"); }    // repetido
+    void servirEnTaza() { System.out.println("Sirviendo en taza"); } // repetido
+}
+// Cambiar el orden o un paso común → cambiarlo en todas las clases (y olvidar alguna).
+\`\`\`
+
+**✅ Con Template Method:** el padre fija el esqueleto; las subclases rellenan los huecos.
+
+\`\`\`java
+abstract class Bebida {
+    public final void preparar() {          // método plantilla (final: nadie cambia el orden)
+        hervirAgua();
+        infusionar();                        // operación primitiva
+        servirEnTaza();
+        if (quiereExtras()) añadirExtras();  // hook + operación primitiva
+    }
+    private void hervirAgua()   { System.out.println("Hirviendo agua"); }    // común, UNA vez
+    private void servirEnTaza() { System.out.println("Sirviendo en taza"); }
+
+    protected abstract void infusionar();
+    protected abstract void añadirExtras();
+    protected boolean quiereExtras() { return true; }   // hook: redefinirlo es opcional
+}
+
+class Cafe extends Bebida {
+    protected void infusionar()   { System.out.println("Filtrando el café"); }
+    protected void añadirExtras() { System.out.println("Añadiendo azúcar y leche"); }
+}
+class Te extends Bebida {
+    protected void infusionar()   { System.out.println("Infusionando el té"); }
+    protected void añadirExtras() { System.out.println("Añadiendo limón"); }
+    protected boolean quiereExtras() { return false; }
+}
+
+new Cafe().preparar();   // el padre dirige: «no nos llames, ya te llamaremos»
+\`\`\`
+
+| | Sin el patrón | Con Template Method |
+|---|---|---|
+| Pasos comunes | Copiados en cada clase | En el padre, una vez |
+| Orden del algoritmo | Repetido, se puede desincronizar | Fijo en \`preparar()\` (\`final\`) |
+| Bebida nueva | Copiar y pegar | Subclase con 2 métodos |
+
 ## Motivación
 
 Un framework con \`Application\` y \`Document\`. Abrir un documento siempre sigue los mismos pasos: comprobar si se puede abrir, crear el documento concreto, añadirlo a la lista, avisar de que se va a abrir, abrirlo y leerlo. Lo que varía (qué documento crear, cómo leerlo) depende de cada aplicación (dibujo, hoja de cálculo…).
@@ -3848,6 +4114,35 @@ class AdaptadorBritanico implements EnchufeEuropeo {         // Adapter
 }
 
 portatil.cargar(new AdaptadorBritanico(new EnchufeBritanico()));
+\`\`\`
+
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** el cliente distingue a mano la clase que no encaja, o se modifica la clase ajena.
+
+\`\`\`java
+interface Forma { void dibujar(); }
+class TextView { void mostrarTexto() { … } }   // de una librería: no se puede cambiar
+
+// Cliente
+for (Object o : elementos) {
+    if (o instanceof Forma)    ((Forma) o).dibujar();
+    else if (o instanceof TextView) ((TextView) o).mostrarTexto();   // caso especial
+}
+// Cada clase ajena nueva → otro instanceof en todos los clientes.
+\`\`\`
+
+**✅ Con Adapter:** un objeto traduce la interfaz y el cliente no ve la diferencia.
+
+\`\`\`java
+class TextShape implements Forma {             // adaptador (versión de objetos)
+    private final TextView texto;
+    TextShape(TextView t) { texto = t; }
+    public void dibujar() { texto.mostrarTexto(); }
+}
+
+List<Forma> elementos = List.of(new Circulo(), new TextShape(new TextView()));
+for (Forma f : elementos) f.dibujar();         // sin casos especiales
 \`\`\`
 
 ## Motivación
@@ -4149,6 +4444,45 @@ Command apagar = () -> lampara.apagar();   // la petición ya es un objeto…
 cola.add(apagar);                          // …que se puede guardar,
 apagar.execute();                          // ejecutar cuando se quiera,
 historial.push(apagar);                    // o registrar para deshacer
+\`\`\`
+
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** el botón (o el menú) sabe qué hacer y a quién se lo hace.
+
+\`\`\`java
+class Boton {
+    String accion;   // "copiar", "pegar", "guardar"
+    Editor editor;
+    void pulsar() {
+        if (accion.equals("copiar"))       editor.copiar();
+        else if (accion.equals("pegar"))   editor.pegar();
+        else if (accion.equals("guardar")) editor.getDocumento().guardar();
+    }
+}
+// Acción nueva → tocar Boton. No hay forma de deshacer, ni de guardar la petición para después.
+\`\`\`
+
+**✅ Con Command:** la petición es un objeto; el botón solo sabe llamar a \`execute()\`.
+
+\`\`\`java
+interface Command { void execute(); void undo(); }
+
+class PegarCommand implements Command {
+    private final Editor editor; private String antes;
+    PegarCommand(Editor e) { editor = e; }
+    public void execute() { antes = editor.getTexto(); editor.pegar(); }
+    public void undo()    { editor.setTexto(antes); }
+}
+
+class Boton {                                  // invoker
+    private Command comando;
+    void setCommand(Command c) { comando = c; }
+    void pulsar() { comando.execute(); historial.push(comando); }
+}
+
+botonPegar.setCommand(new PegarCommand(editor));
+historial.pop().undo();                        // deshacer: gratis
 \`\`\`
 
 ## Motivación
@@ -4684,6 +5018,43 @@ sequenceDiagram
 
 En vez de un método central de control, Decorator **construye una cadena** envolviendo unos objetos en otros en el orden adecuado. Y **separa la construcción de la cadena del cliente que la usa** (\`SalesOrder\` solo ve un \`Component\`).
 
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** una subclase por cada combinación de extras.
+
+\`\`\`java
+class Cafe { double precio() { return 1.0; } }
+class CafeConLeche          extends Cafe { double precio() { return 1.2; } }
+class CafeConNata           extends Cafe { double precio() { return 1.3; } }
+class CafeConLecheYNata     extends Cafe { double precio() { return 1.5; } }
+class CafeConLecheYCanela   extends Cafe { … }
+class CafeConLecheNataYCanela extends Cafe { … }
+// n extras → 2ⁿ clases. ¿Doble de leche? Otra clase más. Y no se puede añadir un extra en ejecución.
+\`\`\`
+
+**✅ Con Decorator:** cada extra envuelve a lo anterior y se combinan en ejecución.
+
+\`\`\`java
+interface Bebida { double precio(); }
+class Cafe implements Bebida { public double precio() { return 1.0; } }
+
+abstract class Extra implements Bebida {        // decorador
+    protected final Bebida bebida;
+    Extra(Bebida b) { bebida = b; }
+}
+class Leche extends Extra {
+    Leche(Bebida b) { super(b); }
+    public double precio() { return bebida.precio() + 0.2; }   // delega y añade
+}
+class Nata extends Extra {
+    Nata(Bebida b) { super(b); }
+    public double precio() { return bebida.precio() + 0.3; }
+}
+
+Bebida b = new Nata(new Leche(new Leche(new Cafe())));   // doble de leche con nata
+b.precio();   // 1.7 — con 1 clase por extra, no una por combinación
+\`\`\`
+
 ## Ficha del patrón
 
 - **Clasificación**: estructural, de objetos. (El profesor opina que debería ser **de comportamiento**, porque añade responsabilidades en ejecución.)
@@ -5072,6 +5443,45 @@ notifier.addObserver(new SecurityClient());
 notifier.addObserver(new SecurityAdapter());
 \`\`\`
 
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** el objeto que cambia conoce y llama a cada interesado.
+
+\`\`\`java
+class EstacionMeteo {
+    private double t;
+    private Pantalla pantalla; private AppMovil app; private Registro registro;   // acoplado a todos
+    void setTemperatura(double t) {
+        this.t = t;
+        pantalla.mostrar(t);
+        app.enviarPush(t);
+        registro.guardar(t);
+    }
+}
+// Nuevo interesado → modificar EstacionMeteo. No se pueden añadir/quitar en ejecución.
+\`\`\`
+
+**✅ Con Observer:** los interesados se suscriben; el sujeto solo conoce la interfaz.
+
+\`\`\`java
+interface Observador { void actualizar(double t); }
+
+class EstacionMeteo {
+    private double t;
+    private final List<Observador> obs = new ArrayList<>();
+    void suscribir(Observador o)   { obs.add(o); }
+    void desuscribir(Observador o) { obs.remove(o); }
+    void setTemperatura(double t) {
+        this.t = t;
+        for (Observador o : obs) o.actualizar(t);   // no sabe quiénes son ni cuántos
+    }
+}
+class Pantalla implements Observador { public void actualizar(double t) { mostrar(t); } }
+
+estacion.suscribir(new Pantalla());
+estacion.suscribir(t -> System.out.println("Log: " + t));   // nuevo interesado sin tocar nada
+\`\`\`
+
 ## Ficha del patrón
 
 - **Clasificación**: de comportamiento, de objetos.
@@ -5438,6 +5848,52 @@ Node programa = parser.parse("a = 3; print a;");
 programa.accept(new TypeCheckingVisitor());   // operación 1
 programa.accept(new PrettyPrintVisitor());    // operación 2
 programa.accept(new ExecutionVisitor());      // operación 3: los nodos no han cambiado
+\`\`\`
+
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón (opción 1):** cada operación nueva se añade a **todas** las clases de la jerarquía.
+
+\`\`\`java
+interface Figura { double area(); String aXML(); String aJSON(); void exportarSVG(); /* … */ }
+class Circulo    implements Figura { … todas … }
+class Rectangulo implements Figura { … todas … }
+// Operación nueva → tocar todas las figuras. Las figuras se llenan de cosas que no son suyas.
+\`\`\`
+
+**❌ Sin el patrón (opción 2):** la operación fuera, con \`instanceof\`.
+
+\`\`\`java
+class ExportadorXML {
+    String exportar(Figura f) {
+        if (f instanceof Circulo)         return "<circulo r='" + ((Circulo) f).r + "'/>";
+        else if (f instanceof Rectangulo) return "<rect …/>";
+        else throw new IllegalArgumentException();   // figura nueva olvidada → error en ejecución
+    }
+}
+\`\`\`
+
+**✅ Con Visitor:** cada figura solo sabe \`accept\`; cada operación es un visitante con un método por figura.
+
+\`\`\`java
+interface Visitante { void visitar(Circulo c); void visitar(Rectangulo r); }
+
+interface Figura { void accept(Visitante v); }
+class Circulo implements Figura {
+    double r;
+    public void accept(Visitante v) { v.visitar(this); }   // despacho doble
+}
+class Rectangulo implements Figura {
+    public void accept(Visitante v) { v.visitar(this); }
+}
+
+class ExportadorXML implements Visitante {               // operación nueva = clase nueva
+    public void visitar(Circulo c)    { System.out.println("<circulo r='" + c.r + "'/>"); }
+    public void visitar(Rectangulo r) { System.out.println("<rect …/>"); }
+}
+
+for (Figura f : dibujo) f.accept(new ExportadorXML());   // sin instanceof
+// Figura nueva → el compilador obliga a añadir su visitar() en todos los visitantes.
 \`\`\`
 
 ## Motivación: el árbol sintáctico de un compilador
@@ -5830,6 +6286,36 @@ estrella.setColor(Color.RED);
 paleta.registrar("Estrella", estrella);     // se guarda como prototipo…
 
 Figure otra = paleta.get("Estrella").clone();   // …y se crean más copiándola
+\`\`\`
+
+## Sin el patrón y con el patrón
+
+**❌ Sin el patrón:** la herramienta de creación necesita saber qué clase crear (un \`if\` o una subclase por tipo).
+
+\`\`\`java
+class CreationTool {
+    String tipo;
+    Figure crear() {
+        if (tipo.equals("rect"))         return new Rectangle();
+        else if (tipo.equals("circulo")) return new Circle();
+        else if (tipo.equals("estrella")) { /* ¿y las que define el usuario en ejecución? imposible */ }
+        return null;
+    }
+}
+// O bien RectangleTool, CircleTool…: una subclase de herramienta por cada tipo de figura.
+\`\`\`
+
+**✅ Con Prototype:** la herramienta guarda un objeto modelo y crea copiándolo.
+
+\`\`\`java
+class CreationTool {
+    private final Figure prototipo;
+    CreationTool(Figure p) { prototipo = p; }
+    Figure crear() { return prototipo.clone(); }   // no sabe ni le importa la clase
+}
+
+new CreationTool(new Rectangle());
+new CreationTool(estrellaRojaDelUsuario);          // tipos creados en ejecución: también
 \`\`\`
 
 ## Ficha del patrón
