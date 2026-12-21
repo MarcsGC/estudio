@@ -6315,7 +6315,13 @@ class CreationTool {
 }
 
 new CreationTool(new Rectangle());
-new CreationTool(estrellaRojaDelUsuario);          // tipos creados en ejecución: también
+
+// Figura que el usuario se inventa en ejecución: NO es una clase, es un objeto montado con clases que ya existen
+Group estrellaRoja = new Group();
+estrellaRoja.add(new Polygon(puntosQueHaDibujado));
+estrellaRoja.add(new Text("¡Nuevo!"));
+estrellaRoja.setColor(Color.RED);
+new CreationTool(estrellaRoja);                    // cada crear() devuelve otra estrella roja igual
 \`\`\`
 
 ## Ficha del patrón
