@@ -17,7 +17,7 @@ Web para estudiar organizada por **curso → asignatura → tema**.
   - Una chuleta de UML: qué significa cada flecha (herencia, implementación, asociación, agregación, composición, dependencia) y cómo aparecen en los patrones.
   - Tres exámenes de práctica (simulacros) con el mismo estilo que los reales.
   - Los exámenes de teoría por convocatoria (cada ejercicio con su solución plegada, para practicar).
-  - Una guía de cómo es el examen, una chuleta de patrones que se parecen y los exámenes de teoría de 2016, 2017, 2018, 2019, uno sin fecha, 2022 y 2023 resueltos.
+  - Una guía de cómo es el examen, una chuleta de patrones que se parecen y los exámenes de teoría de 2016, 2017, 2018, 2019, uno sin fecha, 2022, 2023 y diciembre de 2026 resueltos.
   - Las preguntas de esos exámenes también están como preguntas cortas, con el examen del que salen.
   - Las diapositivas están comprimidas para que el repositorio no pese demasiado.
 

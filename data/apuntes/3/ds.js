@@ -72,7 +72,7 @@ pato.setFlyBehaviour(new FlyWithRocket());    // Comportamiento: repartir algori
 
 ## Cómo son los exámenes
 
-Los exámenes de teoría que tenemos (2016, diciembre 2017, 2018 y 2019, uno sin fecha, enero 2022 y mayo 2023) son **teóricos y de desarrollo**. Se repiten cuatro tipos de pregunta:
+Los exámenes de teoría que tenemos (2016, diciembre 2017, 2018 y 2019, uno sin fecha, enero 2022, mayo 2023 y diciembre 2026) son **teóricos y de desarrollo**. Se repiten cuatro tipos de pregunta:
 
 1. **Teoría de un patrón**: intención, aplicabilidad, estructura (diagrama de clases), participantes, colaboraciones (diagrama de secuencia) y consecuencias. Han caído Adapter, Strategy, Observer y State.
 2. **Aplicar un patrón a un código**: te dan una clase con un \`if\`/\`instanceof\`/\`switch\` y piden quitarlo con un patrón (Factory Method, Prototype, Strategy…), con código, diagrama y participantes.
@@ -7314,6 +7314,254 @@ class CreationTool implements Tool {
 
 Las mismas soluciones están agrupadas por tipo de pregunta en el apunte **Exámenes resueltos**.
 
+## Diciembre 2026
+
+*Reconstruido de memoria justo después del examen: los enunciados exactos pueden variar un poco.*
+
+### Ejercicio 1: Observer, intención y tipos
+
+> Patrón **Observer**: ¿cuál es su intención? Explica los **tipos** (modelos) de actualización que existen, con sus ventajas e inconvenientes.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Intención**: *definir una dependencia de uno a muchos entre objetos, de forma que cuando un objeto (el sujeto) cambie de estado, se notifique y se actualicen automáticamente todos los que dependen de él (los observadores).* El sujeto no conoce las clases concretas de sus observadores: solo la interfaz \`Observer\` (acoplamiento abstracto).
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Subject {
+    <<abstract>>
+    -observers: List~Observer~
+    +attach(Observer)
+    +detach(Observer)
+    +notify()
+  }
+  class Observer {
+    <<interface>>
+    +update()
+  }
+  class ConcreteObserver {
+    -subject: ConcreteSubject
+    +update()
+  }
+  Subject o--> "*" Observer : observers
+  Subject <|-- ConcreteSubject
+  Observer <|.. ConcreteObserver
+  ConcreteObserver --> ConcreteSubject : subject
+  note for Subject "notify(): for (o : observers) o.update()"
+\`\`\`
+
+**Tipos de actualización**:
+
+- **Push (empujar)**: el sujeto **envía los datos del cambio** en la notificación, los necesite el observador o no.
+
+\`\`\`java
+interface Observer { void update(double temperatura); }
+// En el sujeto: for (Observer o : observers) o.update(temperatura);
+class Pantalla implements Observer {
+    public void update(double t) { mostrar(t); }          // el dato le llega
+}
+\`\`\`
+
+- **Pull (tirar)**: el sujeto **solo avisa** de que ha cambiado y cada observador **pide** después lo que necesita.
+
+\`\`\`java
+interface Observer { void update(); }
+// En el sujeto: for (Observer o : observers) o.update();
+class Pantalla implements Observer {
+    private final EstacionMeteo estacion;                  // conoce a su sujeto concreto
+    public void update() { mostrar(estacion.getTemperatura()); }   // va a buscar el dato
+}
+\`\`\`
+
+| | Push | Pull |
+|---|---|---|
+| Ventaja | El observador no necesita conocer al sujeto concreto | El sujeto no sabe qué necesita cada observador: interfaz genérica y más reutilizable |
+| Inconveniente | El sujeto debe saber qué datos interesan; si cambian, cambia la signatura de \`update\` para todos | El observador depende del sujeto concreto y tiene que averiguar qué ha cambiado (puede ser ineficiente) |
+
+Término medio frecuente: \`update(Subject s)\`, en el que el sujeto se pasa a sí mismo para que el observador sepa **quién** cambió y tire de lo que necesite. El diagrama del GoF usa **pull**; el modelo de eventos de Java (los *listeners*), **push**.
+
+Otras cosas que se pueden mencionar: los observadores se pueden añadir y quitar en ejecución (\`attach\`/\`detach\`), y Observer cumple el principio abierto-cerrado (un observador nuevo no toca al sujeto). Como riesgo, las actualizaciones en cascada inesperadas.
+
+</details>
+
+### Ejercicio 2: polígonos y no polígonos, ¿tiene sentido el diagrama?
+
+> ¿Tiene sentido el siguiente diagrama? Razona la respuesta con un ejemplo de código.
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Figura {
+    <<interface>>
+  }
+  class Poligono {
+    <<interface>>
+  }
+  class NoPoligono {
+    <<interface>>
+  }
+  Figura <|-- Poligono
+  Figura <|-- NoPoligono
+  Poligono <|.. Triangulo
+  Poligono <|.. Cuadrado
+  NoPoligono <|.. Circulo
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+Es la misma pregunta que el «¿es correcto el diagrama?» de 2022 y 2023 (\`FiguraConVertice\` y \`FiguraSinVertice\`), con otros nombres.
+
+**Respuesta: depende de los clientes.** Las interfaces nacen porque **un cliente necesita delegar responsabilidades**. Una jerarquía de interfaces **no debe surgir como mera clasificación** («las figuras se dividen en polígonos y no polígonos») ni por simetría. Cada interfaz debe tener **al menos un cliente** que la use.
+
+- Si el único cliente es un \`Dibujo\` que trata todas las figuras igual, \`Poligono\` y \`NoPoligono\` **sobran**: basta con \`Figura\`.
+
+\`\`\`java
+class Dibujo {
+    private List<Figura> figuras;
+    void dibujar() { for (Figura f : figuras) f.dibujar(); }   // solo necesita Figura
+}
+\`\`\`
+
+- \`Poligono\` **sí tendría sentido** si hay un cliente que trabaja **solo con polígonos** y usa algo que solo ellos tienen, por ejemplo sus vértices o lados:
+
+\`\`\`java
+interface Poligono extends Figura {
+    List<Punto> getVertices();
+    int getNumLados();
+}
+
+class HerramientaVertices {                      // cliente que justifica Poligono
+    void moverVertice(Poligono p, int i, Punto destino) {
+        p.getVertices().get(i).moverA(destino);
+    }
+}
+\`\`\`
+
+- Aun así, **\`NoPoligono\` no tiene sentido** salvo que algún cliente trabaje específicamente con «figuras que no son polígonos», lo que es raro: no aporta operaciones propias y solo existe por simetría. Sobra.
+
+**Diseño razonable**: \`Figura\` (con lo que usa \`Dibujo\`) y, si hay un cliente que lo necesita, \`Poligono extends Figura\` con sus operaciones propias. \`Circulo\` implementa directamente \`Figura\`.
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Figura {
+    <<interface>>
+    +dibujar()
+  }
+  class Poligono {
+    <<interface>>
+    +getVertices() List~Punto~
+  }
+  Figura <|-- Poligono
+  Poligono <|.. Triangulo
+  Poligono <|.. Cuadrado
+  Figura <|.. Circulo
+  Dibujo --> "*" Figura
+  HerramientaVertices ..> Poligono
+\`\`\`
+
+(Notación: una interfaz que **extiende** otra se dibuja con **generalización**, línea continua y triángulo; una clase que la **implementa**, con línea punteada.)
+
+</details>
+
+### Ejercicio 3: una factoría que funcione con Prototype
+
+> Implementa una **factoría** que funcione con el patrón **Prototype**: escribe el código y el diagrama UML, y explica qué se consigue frente a una factoría que use \`new\`.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+En lugar de hacer \`new\` de una clase concreta (con un \`if\` o una subclase por tipo), la factoría **guarda prototipos** y crea los objetos **clonándolos**.
+
+\`\`\`java
+public interface Figura {
+    Figura clone();                      // operación clave de Prototype
+    void dibujar();
+}
+
+public class Circulo implements Figura {
+    private double radio; private Color color;
+    public Circulo(double radio, Color color) { this.radio = radio; this.color = color; }
+    public Circulo clone() { return new Circulo(radio, color); }   // copia de sí mismo
+    public void dibujar() { … }
+}
+
+public class Grupo implements Figura {   // objeto compuesto: copia PROFUNDA
+    private final List<Figura> hijos = new ArrayList<>();
+    public void add(Figura f) { hijos.add(f); }
+    public Grupo clone() {
+        Grupo copia = new Grupo();
+        for (Figura h : hijos) copia.add(h.clone());   // clona también los hijos
+        return copia;
+    }
+    public void dibujar() { for (Figura h : hijos) h.dibujar(); }
+}
+
+// LA FACTORÍA: guarda un prototipo por cada tipo y crea clonando
+public class FactoriaFiguras {
+    private final Map<String, Figura> prototipos = new HashMap<>();
+
+    public void registrar(String nombre, Figura prototipo) { prototipos.put(nombre, prototipo); }
+
+    public Figura crear(String nombre) {
+        Figura p = prototipos.get(nombre);
+        if (p == null) throw new IllegalArgumentException(nombre);
+        return p.clone();                 // ni new ni if: copia el modelo
+    }
+}
+
+// Uso
+FactoriaFiguras fabrica = new FactoriaFiguras();
+fabrica.registrar("circuloRojo", new Circulo(1, Color.RED));
+fabrica.registrar("cuadradoAzul", new Cuadrado(2, Color.BLUE));
+
+Grupo casa = new Grupo();                 // un «tipo» creado en ejecución
+casa.add(new Cuadrado(4, Color.WHITE));
+casa.add(new Triangulo(4, Color.RED));
+fabrica.registrar("casa", casa);
+
+Figura f1 = fabrica.crear("circuloRojo");
+Figura f2 = fabrica.crear("casa");       // una casa nueva, independiente de la original
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class FactoriaFiguras {
+    -prototipos: Map~String, Figura~
+    +registrar(String, Figura)
+    +crear(String) Figura
+  }
+  class Figura {
+    <<interface>>
+    +clone() Figura
+    +dibujar()
+  }
+  FactoriaFiguras o--> "*" Figura : prototipos
+  Figura <|.. Circulo
+  Figura <|.. Cuadrado
+  Figura <|.. Grupo
+  Grupo o--> "*" Figura : hijos
+  note for FactoriaFiguras "crear(n): return prototipos.get(n).clone()"
+\`\`\`
+
+| Participante de Prototype | Clase |
+|---|---|
+| Prototype | \`Figura\` (declara \`clone()\`) |
+| ConcretePrototype | \`Circulo\`, \`Cuadrado\`, \`Grupo\` |
+| Client | \`FactoriaFiguras\` (pide a los prototipos que se clonen) |
+
+**Qué se consigue frente a una factoría con \`new\`**:
+
+- **Sin condicionales ni una clase concreta por tipo**: la factoría no nombra \`Circulo\` ni \`Cuadrado\`; solo conoce \`Figura\`.
+- **Tipos nuevos en ejecución**: se registran objetos ya configurados (un círculo rojo, una casa hecha de figuras) sin escribir clases nuevas.
+- **Sin jerarquía de fábricas**: con Factory Method o Abstract Factory haría falta una subclase de fábrica por producto o familia; aquí basta una clase.
+- **Inconveniente**: todos los productos deben implementar \`clone()\` bien, con **copia profunda** si contienen otros objetos (como \`Grupo\`); si no, la copia compartiría los hijos con el original.
+
+Variante equivalente, más parecida a Abstract Factory: una fábrica que recibe en el constructor un prototipo de cada producto (\`new FabricaPrototipos(new BotonMac(), new VentanaMac())\`) y cuyos métodos hacen \`return protoBoton.clone();\`.
+
+</details>
+
 ## Mayo 2023
 
 ### Ejercicio 1 (3 puntos): facturas con cabeceras y pies
@@ -10520,31 +10768,31 @@ void probar(Rectangulo r) {
     id: "examenes",
     num: "✎",
     tema: "",
-    titulo: "Exámenes resueltos (2016 a 2023)",
-    resumen: "Las preguntas de todos los exámenes de teoría que tenemos (2016, 2017, 2018, 2019, uno sin fecha, 2022 y 2023), con la respuesta que se espera, diagramas y código.",
+    titulo: "Exámenes resueltos (2016 a 2026)",
+    resumen: "Las preguntas de todos los exámenes de teoría que tenemos (2016, 2017, 2018, 2019, uno sin fecha, 2022, 2023 y diciembre de 2026), con la respuesta que se espera, diagramas y código.",
     md: `## Qué cae y cuánto se repite
 
-| Pregunta | 2016 | Dic 2017 | Dic 2018 | Dic 2019 | Sin fecha | Ene 2022 | May 2023 |
-|---|---|---|---|---|---|---|---|
-| Facturas con varias cabeceras y pies (Decorator / lista de estrategias) | | | | | | ✔ | ✔ (3 puntos) |
-| Patrón Adapter (clases y objetos, consecuencias) | | | | | | ✔ | ✔ |
-| ¿Es correcto el diagrama de \`Figura\`/\`FiguraSinVertice\`/\`FiguraConVertice\`? | | | | | | ✔ | ✔ |
-| Quitar el \`instanceof\` de \`ListaDeReproduccion\` (Factory Method) | | | ✔ | | ✔ | ✔ | ✔ |
-| Tabla interfaces frente a clases abstractas | ✔ | ✔ | ✔ | | | | |
-| DIP aplicado a \`Button\` y \`Lamp\` | ✔ | ✔ | ✔ | | | | |
-| \`CreationTool\` con Factory Method y con Prototype | ✔ | | | | | | |
-| Strategy (definición, o un ejemplo que elimina condicionales) | ✔ | | ✔ | ✔ | | | |
-| Observer (con diagrama de secuencia) | ✔ | | | | | | |
-| Decorator frente a Strategy y State | | ✔ | ✔ | | | | |
-| Decorator frente a Composite | | | ✔ | | | | |
-| Mapa con monumentos, fotos y restaurantes (Adapter) | | | | ✔ | | | |
-| Abstract Factory y lo mismo con Prototype | | | | ✔ | | | |
-| Principio abierto-cerrado | | | | ✔ | | | |
-| Visitor: intérprete de expresiones | | | | | ✔ | | |
-| State completo | | | | | ✔ | | |
-| Práctica *Ball Game* con dos patrones | | ✔ | | | | | |
+| Pregunta | 2016 | Dic 2017 | Dic 2018 | Dic 2019 | Sin fecha | Ene 2022 | May 2023 | Dic 2026 |
+|---|---|---|---|---|---|---|---|---|
+| Facturas con varias cabeceras y pies (Decorator / lista de estrategias) | | | | | | ✔ | ✔ (3 puntos) | |
+| Patrón Adapter (clases y objetos, consecuencias) | | | | | | ✔ | ✔ | |
+| ¿Es correcto el diagrama? (\`FiguraConVertice\`/\`FiguraSinVertice\`, o polígonos y no polígonos) | | | | | | ✔ | ✔ | ✔ |
+| Quitar el \`instanceof\` de \`ListaDeReproduccion\` (Factory Method) | | | ✔ | | ✔ | ✔ | ✔ | |
+| Tabla interfaces frente a clases abstractas | ✔ | ✔ | ✔ | | | | | |
+| DIP aplicado a \`Button\` y \`Lamp\` | ✔ | ✔ | ✔ | | | | | |
+| \`CreationTool\` con Factory Method y con Prototype | ✔ | | | | | | | |
+| Strategy (definición, o un ejemplo que elimina condicionales) | ✔ | | ✔ | ✔ | | | | |
+| Observer (intención, push y pull, diagrama de secuencia) | ✔ | | | | | | | ✔ |
+| Decorator frente a Strategy y State | | ✔ | ✔ | | | | | |
+| Decorator frente a Composite | | | ✔ | | | | | |
+| Mapa con monumentos, fotos y restaurantes (Adapter) | | | | ✔ | | | | |
+| Abstract Factory, o una factoría, con Prototype | | | | ✔ | | | | ✔ |
+| Principio abierto-cerrado | | | | ✔ | | | | |
+| Visitor: intérprete de expresiones | | | | | ✔ | | | |
+| State completo | | | | | ✔ | | | |
+| Práctica *Ball Game* con dos patrones | | ✔ | | | | | | |
 
-Lo que **más se repite**: el \`instanceof\` del reproductor (4 exámenes), la tabla de interfaces y clases abstractas (3), el DIP con la lámpara (3) y Strategy (3). Los exámenes de 2022 y 2023 son prácticamente el mismo. La pregunta de la práctica *Ball Game* (diciembre 2017) no está resuelta porque depende del enunciado de esa práctica.
+Lo que **más se repite**: el \`instanceof\` del reproductor (4 exámenes), «¿es correcto el diagrama?» (3, el último en diciembre de 2026 con polígonos y no polígonos), la tabla de interfaces y clases abstractas (3), el DIP con la lámpara (3) y Strategy (3). Los exámenes de 2022 y 2023 son prácticamente el mismo. La pregunta de la práctica *Ball Game* (diciembre 2017) no está resuelta porque depende del enunciado de esa práctica.
 
 <!--ej-->
 **El patrón de casi todas las preguntas de aplicar código:** quitar un \`if\`/\`instanceof\` delegando en objetos.
