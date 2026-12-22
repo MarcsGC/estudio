@@ -13,6 +13,7 @@ Web para estudiar organizada por **curso → asignatura → tema**.
   - Un resumen de cada uno de los 25 temas, más corto que las diapositivas pero con todo el contenido (tablas, código y trucos de examen).
 - **Diseño del Software (DS)**: 15 PDFs (temas 2 a 16), 18 apuntes explicados, 281 preguntas tipo test y 57 preguntas cortas.
   - Apuntes explicados de cada tema, con diagramas UML de clases y de secuencia, código y lo que el profesor matiza respecto a los libros.
+  - Los diagramas de clases de todos los patrones juntos, para repasarlos rápido.
   - Una chuleta de UML: qué significa cada flecha (herencia, implementación, asociación, agregación, composición, dependencia) y cómo aparecen en los patrones.
   - Tres exámenes de práctica (simulacros) con el mismo estilo que los reales.
   - Los exámenes de teoría por convocatoria (cada ejercicio con su solución plegada, para practicar).

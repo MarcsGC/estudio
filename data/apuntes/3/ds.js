@@ -448,6 +448,421 @@ Si dudas entre asociación, agregación y composición, una **asociación** (fle
 `
   },
   {
+    id: "diagramas",
+    num: "▦",
+    tema: "",
+    titulo: "Diagramas de todos los patrones",
+    resumen: "Solo los diagramas de clases de cada patrón, con sus participantes y el código clave en notas, para repasarlos de un vistazo.",
+    md: `La estructura de cada patrón con los nombres del libro (GoF). Las notas tienen el código clave de los métodos, que es lo que conviene poner también en el examen. Si dudas de qué significa una flecha, mira la **Chuleta de UML**.
+
+## Strategy
+
+*Encapsular algoritmos intercambiables. El cliente elige.*
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Context {
+    -strategy: Strategy
+    +Context(Strategy)
+    +setStrategy(Strategy)
+    +contextInterface()
+  }
+  class Strategy {
+    <<interface>>
+    +algorithmInterface()
+  }
+  Context o--> Strategy : strategy
+  Strategy <|.. ConcreteStrategyA
+  Strategy <|.. ConcreteStrategyB
+  Strategy <|.. ConcreteStrategyC
+  note for Context "contextInterface(): strategy.algorithmInterface()"
+\`\`\`
+
+## State
+
+*El comportamiento cambia con el estado. Los estados hacen las transiciones.*
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Context {
+    -state: State
+    +request()
+    ~setState(State)
+  }
+  class State {
+    <<interface>>
+    +handle(Context)
+  }
+  Context o--> State : state
+  State <|.. ConcreteStateA
+  State <|.. ConcreteStateB
+  note for Context "request(): state.handle(this)"
+  note for ConcreteStateA "handle(c): ... c.setState(new ConcreteStateB())"
+\`\`\`
+
+## Template Method
+
+*El padre fija el esqueleto. Las subclases rellenan los pasos.*
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class AbstractClass {
+    <<abstract>>
+    +templateMethod()
+    #primitiveOperation1()*
+    #primitiveOperation2()*
+    #hook()
+  }
+  class ConcreteClass {
+    #primitiveOperation1()
+    #primitiveOperation2()
+  }
+  AbstractClass <|-- ConcreteClass
+  note for AbstractClass "final templateMethod(): primitiveOperation1(); ... primitiveOperation2(); if (hook()) ..."
+\`\`\`
+
+## Factory Method
+
+*Una subclase decide qué producto se crea.*
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Creator {
+    <<abstract>>
+    +anOperation()
+    #factoryMethod()* Product
+  }
+  class ConcreteCreator {
+    #factoryMethod() Product
+  }
+  class Product {
+    <<interface>>
+  }
+  Creator <|-- ConcreteCreator
+  Product <|.. ConcreteProduct
+  ConcreteCreator ..> ConcreteProduct : crea
+  Creator ..> Product
+  note for Creator "anOperation(): product = factoryMethod(); ..."
+  note for ConcreteCreator "factoryMethod(): return new ConcreteProduct()"
+\`\`\`
+
+## Abstract Factory
+
+*Una fábrica crea una familia entera de productos que van juntos.*
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class AbstractFactory {
+    <<interface>>
+    +createProductA() AbstractProductA
+    +createProductB() AbstractProductB
+  }
+  class AbstractProductA {
+    <<interface>>
+  }
+  class AbstractProductB {
+    <<interface>>
+  }
+  Client --> AbstractFactory
+  Client --> AbstractProductA
+  Client --> AbstractProductB
+  AbstractFactory <|.. ConcreteFactory1
+  AbstractFactory <|.. ConcreteFactory2
+  AbstractProductA <|.. ProductA1
+  AbstractProductA <|.. ProductA2
+  AbstractProductB <|.. ProductB1
+  AbstractProductB <|.. ProductB2
+  ConcreteFactory1 ..> ProductA1 : crea
+  ConcreteFactory1 ..> ProductB1 : crea
+  ConcreteFactory2 ..> ProductA2 : crea
+  ConcreteFactory2 ..> ProductB2 : crea
+\`\`\`
+
+## Prototype
+
+*Se crean objetos copiando un prototipo.*
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Client {
+    -prototype: Prototype
+    +operation()
+  }
+  class Prototype {
+    <<interface>>
+    +clone() Prototype
+  }
+  class ConcretePrototype1 {
+    +clone() Prototype
+  }
+  class ConcretePrototype2 {
+    +clone() Prototype
+  }
+  Client --> Prototype : prototype
+  Prototype <|.. ConcretePrototype1
+  Prototype <|.. ConcretePrototype2
+  note for Client "operation(): p = prototype.clone()"
+  note for ConcretePrototype1 "clone(): return copia de this (profunda)"
+\`\`\`
+
+## Composite
+
+*Árbol todo-parte. Hojas y grupos se tratan igual.*
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Component {
+    <<interface>>
+    +operation()
+    +add(Component)
+    +remove(Component)
+    +getChild(int) Component
+  }
+  class Leaf {
+    +operation()
+  }
+  class Composite {
+    -children: List~Component~
+    +operation()
+    +add(Component)
+    +remove(Component)
+    +getChild(int) Component
+  }
+  Client --> Component
+  Component <|.. Leaf
+  Component <|.. Composite
+  Composite o--> "*" Component : children
+  note for Composite "operation(): for (c : children) c.operation()"
+\`\`\`
+
+## Decorator
+
+*Envolver un objeto para añadirle responsabilidades. Misma interfaz.*
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Component {
+    <<interface>>
+    +operation()
+  }
+  class ConcreteComponent {
+    +operation()
+  }
+  class Decorator {
+    <<abstract>>
+    #component: Component
+    +Decorator(Component)
+    +operation()
+  }
+  class ConcreteDecoratorA {
+    -addedState
+    +operation()
+  }
+  class ConcreteDecoratorB {
+    +operation()
+    -addedBehavior()
+  }
+  Component <|.. ConcreteComponent
+  Component <|.. Decorator
+  Decorator o--> Component : component
+  Decorator <|-- ConcreteDecoratorA
+  Decorator <|-- ConcreteDecoratorB
+  note for Decorator "operation(): component.operation()"
+  note for ConcreteDecoratorB "operation(): super.operation(); addedBehavior()"
+\`\`\`
+
+## Adapter (versión de objetos)
+
+*El adaptador TIENE un adaptado y traduce las llamadas.*
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Target {
+    <<interface>>
+    +request()
+  }
+  class Adapter {
+    -adaptee: Adaptee
+    +Adapter(Adaptee)
+    +request()
+  }
+  class Adaptee {
+    +specificRequest()
+  }
+  Client --> Target
+  Target <|.. Adapter
+  Adapter --> Adaptee : adaptee
+  note for Adapter "request(): adaptee.specificRequest()"
+\`\`\`
+
+## Adapter (versión de clases)
+
+*El adaptador ES un adaptado (hereda). Dos triángulos.*
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Target {
+    <<interface>>
+    +request()
+  }
+  class Adapter {
+    +request()
+  }
+  class Adaptee {
+    +specificRequest()
+  }
+  Client --> Target
+  Target <|.. Adapter
+  Adaptee <|-- Adapter
+  note for Adapter "request(): specificRequest()"
+\`\`\`
+
+## Command
+
+*La petición es un objeto: se guarda, se encola y se deshace.*
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Invoker {
+    -command: Command
+    +setCommand(Command)
+    +invoke()
+  }
+  class Command {
+    <<interface>>
+    +execute()
+    +undo()
+  }
+  class ConcreteCommand {
+    -receiver: Receiver
+    -state
+    +execute()
+    +undo()
+  }
+  class Receiver {
+    +action()
+  }
+  Client ..> ConcreteCommand : crea
+  Client ..> Receiver
+  Invoker o--> Command : command
+  Command <|.. ConcreteCommand
+  ConcreteCommand --> Receiver : receiver
+  note for ConcreteCommand "execute(): receiver.action()"
+  note for Invoker "invoke(): command.execute()"
+\`\`\`
+
+## Observer
+
+*Cuando el sujeto cambia, avisa a todos sus observadores.*
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Subject {
+    <<abstract>>
+    -observers: List~Observer~
+    +attach(Observer)
+    +detach(Observer)
+    +notify()
+  }
+  class ConcreteSubject {
+    -subjectState
+    +getState()
+    +setState()
+  }
+  class Observer {
+    <<interface>>
+    +update()
+  }
+  class ConcreteObserver {
+    -subject: ConcreteSubject
+    -observerState
+    +update()
+  }
+  Subject o--> "*" Observer : observers
+  Subject <|-- ConcreteSubject
+  Observer <|.. ConcreteObserver
+  ConcreteObserver --> ConcreteSubject : subject
+  note for Subject "notify(): for (o : observers) o.update()"
+  note for ConcreteObserver "update(): observerState = subject.getState()"
+\`\`\`
+
+Secuencia típica (lo que pidió el examen de 2016):
+
+\`\`\`mermaid
+sequenceDiagram
+  participant C as :Cliente
+  participant S as :ConcreteSubject
+  participant O1 as :ConcreteObserver
+  participant O2 as :ConcreteObserver
+  C->>S: attach(o1)
+  C->>S: attach(o2)
+  C->>S: setState()
+  S->>S: notify()
+  S->>O1: update()
+  O1->>S: getState()
+  S->>O2: update()
+  O2->>S: getState()
+\`\`\`
+
+## Visitor
+
+*Operaciones nuevas sin tocar los elementos. Despacho doble.*
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Visitor {
+    <<interface>>
+    +visitConcreteElementA(ConcreteElementA)
+    +visitConcreteElementB(ConcreteElementB)
+  }
+  class Element {
+    <<interface>>
+    +accept(Visitor)
+  }
+  class ConcreteElementA {
+    +accept(Visitor)
+    +operationA()
+  }
+  class ConcreteElementB {
+    +accept(Visitor)
+    +operationB()
+  }
+  Client --> Visitor
+  Client --> ObjectStructure
+  ObjectStructure o--> "*" Element
+  Visitor <|.. ConcreteVisitor1
+  Visitor <|.. ConcreteVisitor2
+  Element <|.. ConcreteElementA
+  Element <|.. ConcreteElementB
+  Element ..> Visitor
+  note for ConcreteElementA "accept(v): v.visitConcreteElementA(this)"
+\`\`\`
+
+## Los que se parecen, juntos
+
+| Misma estructura | Qué los distingue |
+|---|---|
+| **Strategy** y **State** | Strategy: la elige el cliente y no hay transiciones. State: los estados cambian solos (\`setState\`). |
+| **Decorator** y **Composite** | Los dos implementan y tienen \`Component\`. Decorator envuelve **uno** y añade algo; Composite tiene **muchos** hijos. |
+| **Decorator** y **Adapter (objetos)** | Los dos envuelven. Decorator **mantiene** la interfaz; Adapter la **cambia** (\`Target\` ≠ \`Adaptee\`). |
+| **Factory Method** y **Template Method** | Los dos usan herencia y métodos abstractos. Factory Method es un caso de Template Method cuyo paso es **crear** un objeto. |
+| **Command** y **Strategy** | Los dos encapsulan algo en un objeto. Command es **una petición** concreta (con receptor y \`undo\`); Strategy es **un algoritmo** que usa el contexto. |
+`
+  },
+  {
     id: "elementos",
     num: "2",
     tema: "T2 · Elementos del modelo de objetos",
