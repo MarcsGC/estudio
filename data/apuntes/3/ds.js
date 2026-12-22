@@ -79,7 +79,7 @@ Los exámenes de teoría que tenemos (2016, diciembre 2017, 2018 y 2019, uno sin
 3. **Diseñar para un enunciado**: p. ej. facturas con varias cabeceras y pies en orden variable → Decorator (o lista de estrategias); un mapa que debe mostrar monumentos, fotos y restaurantes → Adapter; un intérprete de expresiones → Visitor.
 4. **Preguntas de criterio**: «¿es correcto este diagrama?» (jerarquía de figuras), tabla interfaces vs. clases abstractas, DIP aplicado a un botón y una lámpara, principio abierto-cerrado, diferencias Strategy/State/Decorator y Decorator/Composite.
 
-Para practicar, el apunte **«Exámenes por convocatoria»** tiene cada examen completo, ejercicio a ejercicio, con la solución plegada para que la abras después de intentarlo. Las mismas soluciones están agrupadas por tipo de pregunta en **«Exámenes resueltos»**, y también como preguntas cortas en la web.
+Para practicar, tienes **«Exámenes de práctica»** (tres simulacros nuevos con el mismo estilo) y **«Exámenes por convocatoria»** (cada examen real completo, ejercicio a ejercicio), con la solución plegada para que la abras después de intentarlo. Las mismas soluciones están agrupadas por tipo de pregunta en **«Exámenes resueltos»**, y también como preguntas cortas en la web.
 
 <!--ej-->
 **Ejemplo del tipo 2 («aplica un patrón a este código»):**
@@ -9120,6 +9120,963 @@ classDiagram
 | Cliente que llama al método | \`ListaDeReproduccion\` |
 
 **Qué se consigue**: se elimina la lógica condicional (GRASP Polimorfismo), la lista no depende de los reproductores concretos (DIP) y añadir un tipo nuevo de elemento (podcast) no obliga a tocarla (OCP). Cada elemento «sabe qué clases van juntas».
+
+</details>
+`
+  },
+  {
+    id: "simulacros",
+    num: "✎",
+    tema: "",
+    titulo: "Exámenes de práctica",
+    resumen: "Tres simulacros con el mismo estilo y tipo de preguntas que los exámenes reales, pero con enunciados nuevos. La solución está plegada.",
+    md: `Tres exámenes **inventados** con el mismo formato que los reales: los tipos de pregunta que más se repiten (eliminar un condicional con un patrón, dos patrones para un problema, «¿es correcto el diagrama?», teoría de un patrón completo, principios) con **escenarios nuevos**.
+
+Cómo usarlos: ponte un **tiempo** (unas 2 horas por examen), hazlo en **papel** con diagramas y código, y después corrígete abriendo **«Ver solución»**.
+
+## Simulacro 1 (estilo enero 2022 y mayo 2023)
+
+### Ejercicio 1 (3 puntos): mensajes de registro
+
+> Una aplicación escribe mensajes de registro (*logs*). Algunos mensajes deben llevar una **marca de tiempo**, otros el **nivel** (\`INFO\`, \`ERROR\`…) y otros el **nombre del usuario**. Un mismo mensaje puede llevar **varios de estos añadidos** y **su orden puede cambiar**.
+>
+> - ¿Qué **dos patrones** solucionarían este problema? Dibuja el UML de cada uno con métodos, atributos y constructores.
+> - Dibuja el **diagrama de secuencia** de cada uno para este ejemplo: \`[12:00] [ERROR] Disco lleno\`.
+> - Escribe el **código** que crea y configura el registro para ese ejemplo.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+Es el mismo problema que el de las facturas: añadidos combinables y en orden variable. Los dos patrones son **Decorator** y **Strategy (con una lista de estrategias)**.
+
+#### Patrón 1: Decorator
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Mensaje {
+    <<interface>>
+    +texto() String
+  }
+  class MensajeBase {
+    -contenido: String
+    +MensajeBase(String)
+    +texto() String
+  }
+  class Añadido {
+    <<abstract>>
+    #mensaje: Mensaje
+    +Añadido(Mensaje)
+  }
+  class ConHora {
+    +ConHora(Mensaje)
+    +texto() String
+  }
+  class ConNivel {
+    -nivel: String
+    +ConNivel(String, Mensaje)
+    +texto() String
+  }
+  class ConUsuario {
+    -usuario: String
+    +ConUsuario(String, Mensaje)
+    +texto() String
+  }
+  Mensaje <|.. MensajeBase
+  Mensaje <|.. Añadido
+  Añadido o--> Mensaje : mensaje
+  Añadido <|-- ConHora
+  Añadido <|-- ConNivel
+  Añadido <|-- ConUsuario
+  note for ConHora "texto(): hora + mensaje.texto()"
+\`\`\`
+
+\`\`\`java
+public interface Mensaje { String texto(); }
+
+public class MensajeBase implements Mensaje {
+    private final String contenido;
+    public MensajeBase(String contenido) { this.contenido = contenido; }
+    public String texto() { return contenido; }
+}
+
+public abstract class Añadido implements Mensaje {
+    protected final Mensaje mensaje;
+    public Añadido(Mensaje mensaje) { this.mensaje = mensaje; }
+}
+
+public class ConHora extends Añadido {
+    public ConHora(Mensaje m) { super(m); }
+    public String texto() { return "[" + LocalTime.now() + "] " + mensaje.texto(); }
+}
+
+public class ConNivel extends Añadido {
+    private final String nivel;
+    public ConNivel(String nivel, Mensaje m) { super(m); this.nivel = nivel; }
+    public String texto() { return "[" + nivel + "] " + mensaje.texto(); }
+}
+
+// Configuración del ejemplo: [12:00] [ERROR] Disco lleno
+Mensaje m = new ConHora(new ConNivel("ERROR", new MensajeBase("Disco lleno")));
+System.out.println(m.texto());
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  participant C as :Cliente
+  participant H as :ConHora
+  participant N as :ConNivel
+  participant B as :MensajeBase
+  C->>H: texto()
+  H->>N: texto()
+  N->>B: texto()
+  B-->>N: "Disco lleno"
+  N-->>H: "[ERROR] Disco lleno"
+  H-->>C: "[12:00] [ERROR] Disco lleno"
+\`\`\`
+
+#### Patrón 2: Strategy con una lista de estrategias
+
+El registro guarda una **lista de añadidos** y los aplica en orden. Las estrategias no se conocen entre sí: es el contexto quien las recorre.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Registro {
+    -añadidos: List~Añadido~
+    +añadir(Añadido)
+    +escribir(String) String
+  }
+  class Añadido {
+    <<interface>>
+    +prefijo() String
+  }
+  Registro o--> "*" Añadido : añadidos
+  Añadido <|.. Hora
+  Añadido <|.. Nivel
+  Añadido <|.. Usuario
+\`\`\`
+
+\`\`\`java
+public interface Añadido { String prefijo(); }
+public class Hora  implements Añadido { public String prefijo() { return "[" + LocalTime.now() + "] "; } }
+public class Nivel implements Añadido {
+    private final String nivel;
+    public Nivel(String n) { nivel = n; }
+    public String prefijo() { return "[" + nivel + "] "; }
+}
+
+public class Registro {
+    private final List<Añadido> añadidos = new ArrayList<>();
+    public void añadir(Añadido a) { añadidos.add(a); }
+    public String escribir(String texto) {
+        StringBuilder sb = new StringBuilder();
+        for (Añadido a : añadidos) sb.append(a.prefijo());   // el contexto recorre la lista
+        return sb.append(texto).toString();
+    }
+}
+
+Registro r = new Registro();
+r.añadir(new Hora());
+r.añadir(new Nivel("ERROR"));
+r.escribir("Disco lleno");
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  participant C as :Cliente
+  participant R as :Registro
+  participant H as :Hora
+  participant N as :Nivel
+  C->>R: escribir("Disco lleno")
+  R->>H: prefijo()
+  H-->>R: "[12:00] "
+  R->>N: prefijo()
+  N-->>R: "[ERROR] "
+  R-->>C: "[12:00] [ERROR] Disco lleno"
+\`\`\`
+
+**Diferencia**: con Decorator el mensaje no sabe que está decorado y cada decorador conoce al siguiente (cadena). Con Strategy el registro conoce sus añadidos y los recorre (lista).
+
+</details>
+
+### Ejercicio 2: patrón Composite
+
+> Patrón **Composite**. Propósito, aplicabilidad y diagrama UML con sus participantes. ¿Dónde se declaran las operaciones para gestionar los hijos (\`add\`, \`remove\`) y qué se gana o se pierde según dónde se pongan?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+- **Propósito**: componer objetos en estructuras de árbol para representar jerarquías **todo-parte**, y permitir que los clientes traten **igual** a los objetos individuales y a los compuestos.
+- **Aplicabilidad**: cuando hay jerarquías todo-parte y se quiere que el cliente ignore la diferencia entre un objeto simple y un grupo.
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Component {
+    <<interface>>
+    +operation()
+  }
+  class Leaf {
+    +operation()
+  }
+  class Composite {
+    -hijos: List~Component~
+    +operation()
+    +add(Component)
+    +remove(Component)
+    +getChild(int) Component
+  }
+  Client --> Component
+  Component <|.. Leaf
+  Component <|.. Composite
+  Composite o--> "*" Component : hijos
+  note for Composite "operation(): for (c : hijos) c.operation()"
+\`\`\`
+
+| Participante | Responsabilidad |
+|---|---|
+| \`Component\` | Interfaz común de hojas y compuestos |
+| \`Leaf\` | Objeto simple, sin hijos |
+| \`Composite\` | Guarda hijos y les reenvía las operaciones |
+| \`Client\` | Trabaja solo con \`Component\` |
+
+**Dónde poner \`add\`/\`remove\`** (transparencia frente a seguridad):
+
+- **En \`Component\` (transparencia)**: el cliente trata todo igual, sin preguntar si es hoja o compuesto. Pero se puede llamar a \`add\` sobre una hoja, que no tiene sentido (error en ejecución).
+- **Solo en \`Composite\` (seguridad)**: el compilador impide añadir hijos a una hoja. Pero el cliente tiene que saber si tiene un compuesto (perder transparencia, a veces con \`instanceof\`).
+
+</details>
+
+### Ejercicio 3: ¿es correcto el diagrama?
+
+> ¿Es correcto este diseño? Razona la respuesta y pon un ejemplo de código que ilustre el razonamiento. Si no lo es, propón uno correcto.
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Ave {
+    <<interface>>
+    +comer()
+    +volar()
+  }
+  Ave <|.. Gorrion
+  Ave <|.. Pinguino
+  note for Pinguino "volar(): throw new UnsupportedOperationException()"
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**No es correcto**. \`Pinguino\` implementa \`volar()\` lanzando una excepción porque no sabe volar. Eso viola:
+
+- **Liskov (LSP)**: un \`Pinguino\` no se puede usar en cualquier sitio donde se espere un \`Ave\`.
+- **Segregación de interfaces (ISP)**: \`Pinguino\` depende de un método que no usa.
+
+\`\`\`java
+void migrar(List<Ave> aves) {
+    for (Ave a : aves) a.volar();    // con un Pinguino en la lista → excepción en ejecución
+}
+\`\`\`
+
+**Diseño correcto**: separar la capacidad de volar en otra interfaz, que solo implementan las aves que vuelan.
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Ave {
+    <<interface>>
+    +comer()
+  }
+  class Voladora {
+    <<interface>>
+    +volar()
+  }
+  Ave <|.. Gorrion
+  Voladora <|.. Gorrion
+  Ave <|.. Pinguino
+\`\`\`
+
+\`\`\`java
+void migrar(List<Voladora> aves) { for (Voladora v : aves) v.volar(); }   // el compilador no deja meter un Pinguino
+\`\`\`
+
+Otra opción, **si «no volar» fuera una variante válida** del comportamiento (como el pato de goma), sería Strategy: \`ComportamientoVuelo\` con \`NoVuela\`. Pero aquí \`migrar\` necesita que vuelen de verdad, así que lo correcto es separar las interfaces.
+
+</details>
+
+### Ejercicio 4: quitar la lógica condicional del pedido
+
+> ¿Cómo podrías eliminar la lógica condicional de esta clase? ¿Qué patrón es? Dibuja el diagrama UML de la solución, indica la correspondencia con los participantes del patrón y escribe cómo quedaría el código.
+
+\`\`\`java
+public class Pedido {
+    private String estado = "NUEVO";        // NUEVO, PAGADO, ENVIADO
+
+    public void pagar() {
+        if (estado.equals("NUEVO"))        { cobrar(); estado = "PAGADO"; }
+        else                                System.out.println("Ya está pagado");
+    }
+    public void enviar() {
+        if (estado.equals("NUEVO"))        System.out.println("Primero hay que pagar");
+        else if (estado.equals("PAGADO"))  { mandarAlTransportista(); estado = "ENVIADO"; }
+        else                                System.out.println("Ya está enviado");
+    }
+    public void cancelar() {
+        if (estado.equals("NUEVO"))        estado = "CANCELADO";
+        else if (estado.equals("PAGADO"))  { devolverDinero(); estado = "CANCELADO"; }
+        else                                System.out.println("No se puede cancelar");
+    }
+}
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+Los condicionales dependen del **estado** del pedido y se repiten en todos los métodos, y el estado cambia tras las operaciones: es el patrón **State**.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Pedido {
+    -estado: EstadoPedido
+    +pagar()
+    +enviar()
+    +cancelar()
+    ~setEstado(EstadoPedido)
+  }
+  class EstadoPedido {
+    <<interface>>
+    +pagar(Pedido)
+    +enviar(Pedido)
+    +cancelar(Pedido)
+  }
+  Pedido o--> EstadoPedido : estado
+  EstadoPedido <|.. Nuevo
+  EstadoPedido <|.. Pagado
+  EstadoPedido <|.. Enviado
+  EstadoPedido <|.. Cancelado
+  note for Pedido "pagar(): estado.pagar(this)"
+\`\`\`
+
+| Participante | Clase |
+|---|---|
+| Context | \`Pedido\` |
+| State | \`EstadoPedido\` |
+| ConcreteState | \`Nuevo\`, \`Pagado\`, \`Enviado\`, \`Cancelado\` |
+| \`request()\` / \`handle()\` | \`pagar()\`, \`enviar()\`, \`cancelar()\` |
+
+\`\`\`java
+public interface EstadoPedido {
+    void pagar(Pedido p);
+    void enviar(Pedido p);
+    void cancelar(Pedido p);
+}
+
+public class Pedido {
+    private EstadoPedido estado = new Nuevo();
+    void setEstado(EstadoPedido e) { estado = e; }
+    public void pagar()    { estado.pagar(this); }
+    public void enviar()   { estado.enviar(this); }
+    public void cancelar() { estado.cancelar(this); }
+    void cobrar() { … }  void mandarAlTransportista() { … }  void devolverDinero() { … }
+}
+
+public class Nuevo implements EstadoPedido {
+    public void pagar(Pedido p)    { p.cobrar(); p.setEstado(new Pagado()); }       // transición
+    public void enviar(Pedido p)   { System.out.println("Primero hay que pagar"); }
+    public void cancelar(Pedido p) { p.setEstado(new Cancelado()); }
+}
+
+public class Pagado implements EstadoPedido {
+    public void pagar(Pedido p)    { System.out.println("Ya está pagado"); }
+    public void enviar(Pedido p)   { p.mandarAlTransportista(); p.setEstado(new Enviado()); }
+    public void cancelar(Pedido p) { p.devolverDinero(); p.setEstado(new Cancelado()); }
+}
+// Enviado y Cancelado igual, con sus mensajes
+\`\`\`
+
+**Qué se consigue**: cada estado tiene su comportamiento junto en una clase, un estado nuevo es una clase nueva (OCP) y las transiciones quedan explícitas. Las deciden los propios estados con \`setEstado\`.
+
+</details>
+
+## Simulacro 2 (estilo diciembre 2016, 2017 y 2018)
+
+### Pregunta 1 (1,5 puntos): segregación de interfaces
+
+> Define el **principio de segregación de interfaces**. Aplícalo para mejorar el siguiente diseño, en el que tanto los empleados como los robots de una fábrica implementan \`Trabajador\`. ¿Qué se ha logrado?
+
+\`\`\`java
+interface Trabajador {
+    void trabajar();
+    void comer();
+    void cobrarNomina();
+}
+class Empleado implements Trabajador { … }
+class Robot implements Trabajador {
+    public void trabajar()     { … }
+    public void comer()        { }   // ¿?
+    public void cobrarNomina() { }   // ¿?
+}
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**ISP**: *los clientes no deben verse obligados a depender de métodos que no usan*. Es mejor tener varias interfaces pequeñas y específicas que una general.
+
+El problema: \`Robot\` implementa \`comer()\` y \`cobrarNomina()\` vacíos, y un cliente que solo reparte el trabajo depende también de la comida y las nóminas.
+
+\`\`\`java
+interface Trabajable { void trabajar(); }
+interface Comensal   { void comer(); }
+interface Asalariado { void cobrarNomina(); }
+
+class Empleado implements Trabajable, Comensal, Asalariado { … }
+class Robot implements Trabajable { public void trabajar() { … } }
+
+class JefeDeTurno    { void repartir(List<Trabajable> t) { … } }   // solo ve trabajar()
+class Contabilidad   { void pagar(List<Asalariado> a) { … } }      // solo ve cobrarNomina()
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class Trabajable {
+    <<interface>>
+    +trabajar()
+  }
+  class Comensal {
+    <<interface>>
+    +comer()
+  }
+  class Asalariado {
+    <<interface>>
+    +cobrarNomina()
+  }
+  Trabajable <|.. Empleado
+  Comensal <|.. Empleado
+  Asalariado <|.. Empleado
+  Trabajable <|.. Robot
+\`\`\`
+
+**Qué se ha logrado**: no hay métodos vacíos ni falsos (también se respeta Liskov), cada cliente depende solo de lo que usa, y un cambio en las nóminas no afecta a quien reparte el trabajo.
+
+</details>
+
+### Pregunta 2 (2,5 puntos): el editor de documentos
+
+> El siguiente código crea documentos en un editor. ¿Qué hay de malo en él? Aplica un patrón que elimine la lógica condicional empleando polimorfismo. Dibuja el diagrama de clases y escribe cómo quedaría el código, incluida la creación de los tres objetos que crean cada tipo de documento. ¿Qué patrón es y qué se ha conseguido?
+>
+> Haz lo mismo con el patrón **Prototype**.
+
+\`\`\`java
+public class NuevoDocumento {
+    public enum Tipo { CARTA, FACTURA, INFORME }
+    private Tipo tipo;
+    private Editor editor;
+    public NuevoDocumento(Tipo tipo, Editor editor) { this.tipo = tipo; this.editor = editor; }
+
+    public void ejecutar() {
+        Documento doc;
+        if (tipo == Tipo.CARTA)        doc = new Carta();
+        else if (tipo == Tipo.FACTURA) doc = new Factura();
+        else                           doc = new Informe();
+        doc.aplicarPlantilla();
+        editor.abrir(doc);
+    }
+}
+\`\`\`
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**Qué tiene de malo**: un condicional sobre el tipo para elegir la clase que se crea. Cada tipo de documento nuevo obliga a modificar \`NuevoDocumento\` (incumple OCP), y la clase depende de todas las clases concretas.
+
+#### Con Factory Method
+
+\`\`\`java
+public abstract class NuevoDocumento {
+    private final Editor editor;
+    protected NuevoDocumento(Editor e) { editor = e; }
+
+    public void ejecutar() {                          // el algoritmo no cambia
+        Documento doc = crearDocumento();             // factory method
+        doc.aplicarPlantilla();
+        editor.abrir(doc);
+    }
+    protected abstract Documento crearDocumento();
+}
+
+public class NuevaCarta extends NuevoDocumento {
+    public NuevaCarta(Editor e) { super(e); }
+    protected Documento crearDocumento() { return new Carta(); }
+}
+// NuevaFactura y NuevoInforme igual
+
+NuevoDocumento carta   = new NuevaCarta(editor);
+NuevoDocumento factura = new NuevaFactura(editor);
+NuevoDocumento informe = new NuevoInforme(editor);
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class NuevoDocumento {
+    <<abstract>>
+    +ejecutar()
+    #crearDocumento()* Documento
+  }
+  class Documento {
+    <<interface>>
+    +aplicarPlantilla()
+  }
+  NuevoDocumento <|-- NuevaCarta
+  NuevoDocumento <|-- NuevaFactura
+  NuevoDocumento <|-- NuevoInforme
+  Documento <|.. Carta
+  Documento <|.. Factura
+  Documento <|.. Informe
+  NuevaCarta ..> Carta : crea
+  NuevaFactura ..> Factura : crea
+  NuevoInforme ..> Informe : crea
+\`\`\`
+
+Participantes: \`NuevoDocumento\` = Creator, \`NuevaCarta\`… = ConcreteCreator, \`Documento\` = Product, \`Carta\`… = ConcreteProduct, \`crearDocumento()\` = factory method.
+
+**Qué se consigue**: no hay condicional, un documento nuevo es una subclase nueva sin tocar el algoritmo (OCP) y \`NuevoDocumento\` ya no depende de las clases concretas.
+
+#### Con Prototype
+
+\`\`\`java
+public class NuevoDocumento {
+    private final Documento prototipo;
+    private final Editor editor;
+    public NuevoDocumento(Documento prototipo, Editor editor) { this.prototipo = prototipo; this.editor = editor; }
+
+    public void ejecutar() {
+        Documento doc = prototipo.clone();          // copia el modelo
+        doc.aplicarPlantilla();
+        editor.abrir(doc);
+    }
+}
+
+NuevoDocumento carta   = new NuevoDocumento(new Carta(), editor);
+NuevoDocumento factura = new NuevoDocumento(new Factura(), editor);
+NuevoDocumento informe = new NuevoDocumento(new Informe(), editor);
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Documento {
+    <<interface>>
+    +clone() Documento
+    +aplicarPlantilla()
+  }
+  NuevoDocumento --> Documento : prototipo
+  Documento <|.. Carta
+  Documento <|.. Factura
+  Documento <|.. Informe
+\`\`\`
+
+**Diferencia**: con Prototype no hace falta una subclase por tipo de documento (una sola clase y un prototipo distinto), y se pueden crear «tipos» nuevos en ejecución, por ejemplo una plantilla de carta que guarda el usuario. A cambio, todos los documentos deben implementar \`clone()\` correctamente.
+
+</details>
+
+### Pregunta 3 (2,5 puntos): Command
+
+> Define el patrón **Command** (su intención) y representa su estructura con un diagrama de clases UML con todos los participantes y métodos relevantes. ¿Cuándo es aplicable y cuáles son sus consecuencias? ¿Cómo se implementa la operación de deshacer?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+- **Intención**: encapsular una petición en un objeto, permitiendo parametrizar a los clientes con distintas peticiones, encolarlas o registrarlas, y deshacer operaciones.
+- **Aplicabilidad**: parametrizar objetos (botones, menús) con la acción que deben ejecutar; encolar o programar peticiones; deshacer y rehacer; registrar operaciones para repetirlas; transacciones o macros.
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Command {
+    <<interface>>
+    +execute()
+    +undo()
+  }
+  class ConcreteCommand {
+    -receiver: Receiver
+    -estadoAnterior
+    +execute()
+    +undo()
+  }
+  class Receiver {
+    +action()
+  }
+  Invoker o--> Command : command
+  Command <|.. ConcreteCommand
+  ConcreteCommand --> Receiver : receiver
+  Client ..> ConcreteCommand : crea
+  Client ..> Receiver
+  note for ConcreteCommand "execute(): receiver.action()"
+\`\`\`
+
+| Participante | Responsabilidad |
+|---|---|
+| \`Command\` | Declara \`execute()\` (y \`undo()\`) |
+| \`ConcreteCommand\` | Une un receptor con una acción; implementa \`execute\` llamando al receptor |
+| \`Client\` | Crea el comando concreto y le asigna su receptor |
+| \`Invoker\` | Pide al comando que se ejecute (botón, menú) |
+| \`Receiver\` | Sabe hacer realmente la operación |
+
+**Consecuencias**: desacopla al invocador del receptor; los comandos son objetos (se pueden guardar, extender y combinar en macros con Composite); es fácil añadir comandos nuevos (OCP). Inconveniente: aparecen muchas clases pequeñas.
+
+**Deshacer**: cada comando guarda **antes de ejecutarse** lo necesario para volver atrás, e implementa \`undo()\`. El invocador apila los comandos ejecutados en un **historial**; deshacer es sacar el último y llamar a \`undo()\`.
+
+\`\`\`java
+public class MoverCommand implements Command {
+    private final Figura figura; private final int dx, dy;
+    public MoverCommand(Figura f, int dx, int dy) { figura = f; this.dx = dx; this.dy = dy; }
+    public void execute() { figura.mover(dx, dy); }
+    public void undo()    { figura.mover(-dx, -dy); }
+}
+
+Deque<Command> historial = new ArrayDeque<>();
+Command c = new MoverCommand(figura, 10, 0);
+c.execute(); historial.push(c);
+historial.pop().undo();      // deshacer
+\`\`\`
+
+</details>
+
+### Pregunta 4 (2 puntos): Template Method frente a Strategy
+
+> Una aplicación genera informes en PDF y en HTML. En los dos casos se hace lo mismo (abrir, escribir la cabecera, escribir el cuerpo y cerrar), pero cambia cómo se escribe cada parte. Resuélvelo con **Template Method** y con **Strategy**, escribe el código de ambos y explica qué diferencias hay entre las dos soluciones.
+
+<details class="solucion"><summary>Ver solución</summary>
+
+#### Con Template Method (herencia)
+
+\`\`\`java
+public abstract class Informe {
+    public final void generar() {             // método plantilla: fija el orden
+        abrir();
+        escribirCabecera();
+        escribirCuerpo();
+        cerrar();
+    }
+    protected abstract void escribirCabecera();
+    protected abstract void escribirCuerpo();
+    private void abrir()  { … }
+    private void cerrar() { … }
+}
+public class InformePDF  extends Informe { protected void escribirCabecera() { … } protected void escribirCuerpo() { … } }
+public class InformeHTML extends Informe { protected void escribirCabecera() { … } protected void escribirCuerpo() { … } }
+
+new InformePDF().generar();
+\`\`\`
+
+#### Con Strategy (composición)
+
+\`\`\`java
+public interface Formato {
+    void escribirCabecera();
+    void escribirCuerpo();
+}
+public class FormatoPDF  implements Formato { … }
+public class FormatoHTML implements Formato { … }
+
+public class Informe {
+    private Formato formato;
+    public Informe(Formato f) { formato = f; }
+    public void setFormato(Formato f) { formato = f; }
+    public void generar() {
+        abrir();
+        formato.escribirCabecera();
+        formato.escribirCuerpo();
+        cerrar();
+    }
+}
+
+Informe i = new Informe(new FormatoPDF());
+i.generar();
+i.setFormato(new FormatoHTML());   // se puede cambiar en ejecución
+i.generar();
+\`\`\`
+
+| | Template Method | Strategy |
+|---|---|---|
+| Mecanismo | **Herencia**: la subclase rellena los pasos | **Composición**: el contexto delega en un objeto |
+| Qué varía | **Partes** de un algoritmo | El algoritmo (o sus partes) **entero**, en otro objeto |
+| Cambio en ejecución | No: se fija al crear el objeto | Sí, con \`setFormato\` |
+| Control | El padre llama a las subclases (Hollywood) | El contexto llama a la estrategia |
+| Reutilización | El formato no se puede usar en otra clase | La estrategia se puede reutilizar en otros contextos |
+
+</details>
+
+### Pregunta 5 (1,5 puntos): Observer push y pull
+
+> En el patrón **Observer**, explica la diferencia entre el modelo **push** y el modelo **pull** de actualización, con el código de \`update()\` en cada caso. ¿Qué ventajas e inconvenientes tiene cada uno?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+\`\`\`java
+// PUSH: el sujeto envía los datos en la notificación
+interface Observer { void update(double temperatura); }
+class Pantalla implements Observer {
+    public void update(double t) { mostrar(t); }
+}
+// En el sujeto: for (Observer o : observers) o.update(temperatura);
+
+// PULL: el sujeto solo avisa; el observador pide lo que necesita
+interface Observer { void update(); }
+class Pantalla implements Observer {
+    private final EstacionMeteo estacion;
+    public void update() { mostrar(estacion.getTemperatura()); }
+}
+// En el sujeto: for (Observer o : observers) o.update();
+\`\`\`
+
+| | Push | Pull |
+|---|---|---|
+| Quién lleva los datos | El sujeto, en \`update(datos)\` | El observador, que llama a \`getState()\` |
+| Ventaja | El observador no necesita conocer al sujeto concreto | El sujeto no sabe qué necesita cada observador: interfaz más genérica |
+| Inconveniente | El sujeto debe saber qué datos interesan; puede enviar datos que no se usan | El observador debe conocer al sujeto concreto y averiguar qué ha cambiado |
+
+</details>
+
+## Simulacro 3 (estilo diciembre 2019 y examen sin fecha)
+
+### Pregunta 1 (3 puntos): Visitor con figuras
+
+> Tenemos \`Figura\` (interfaz), \`Circulo\` (\`radio\`) y \`Rectangulo\` (\`ancho\`, \`alto\`). Aplica el patrón **Visitor** y escribe todo el código para dos operaciones: **calcular el área** y **exportar a XML**. Completa el \`main\` para calcular el área total de un dibujo con un círculo de radio 1 y un rectángulo de 2 × 3. ¿Qué pasaría si mañana se añade la figura \`Triangulo\`?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+\`\`\`java
+public interface Visitor {
+    Object visit(Circulo c, Object param);
+    Object visit(Rectangulo r, Object param);
+}
+
+public interface Figura {
+    Object accept(Visitor v, Object param);
+}
+public class Circulo implements Figura {
+    public double radio;
+    public Circulo(double radio) { this.radio = radio; }
+    public Object accept(Visitor v, Object param) { return v.visit(this, param); }   // despacho doble
+}
+public class Rectangulo implements Figura {
+    public double ancho, alto;
+    public Rectangulo(double ancho, double alto) { this.ancho = ancho; this.alto = alto; }
+    public Object accept(Visitor v, Object param) { return v.visit(this, param); }
+}
+
+public class AreaVisitor implements Visitor {
+    public Object visit(Circulo c, Object p)    { return Math.PI * c.radio * c.radio; }
+    public Object visit(Rectangulo r, Object p) { return r.ancho * r.alto; }
+}
+
+public class XMLVisitor implements Visitor {
+    public Object visit(Circulo c, Object p)    { return "<circulo radio='" + c.radio + "'/>"; }
+    public Object visit(Rectangulo r, Object p) { return "<rect ancho='" + r.ancho + "' alto='" + r.alto + "'/>"; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        List<Figura> dibujo = List.of(new Circulo(1), new Rectangulo(2, 3));
+        Visitor area = new AreaVisitor();
+        double total = 0;
+        for (Figura f : dibujo) total += (double) f.accept(area, null);
+        System.out.println(total);    // 3,14… + 6 = 9,14…
+    }
+}
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class Figura {
+    <<interface>>
+    +accept(Visitor, Object) Object
+  }
+  class Visitor {
+    <<interface>>
+    +visit(Circulo, Object) Object
+    +visit(Rectangulo, Object) Object
+  }
+  Figura <|.. Circulo
+  Figura <|.. Rectangulo
+  Visitor <|.. AreaVisitor
+  Visitor <|.. XMLVisitor
+  Figura ..> Visitor
+\`\`\`
+
+**Si se añade \`Triangulo\`**: hay que añadir \`visit(Triangulo, Object)\` a la interfaz \`Visitor\` y **a todos los visitantes**. Es el inconveniente de Visitor: es fácil añadir operaciones, pero difícil añadir elementos. Como ventaja, el compilador obliga a hacerlo y no se olvida ninguno. Por eso Visitor solo conviene si la jerarquía de elementos es **estable**.
+
+</details>
+
+### Pregunta 2 (3 puntos): Abstract Factory en un videojuego
+
+> Un videojuego tiene dos niveles de dificultad, **fácil** y **difícil**. En cada nivel se crean **enemigos** y **obstáculos** acordes a esa dificultad, y no se deben mezclar. Pon una solución con **Abstract Factory**: diagrama UML, código y qué resuelve. ¿Qué cambiaría si mañana hubiera que añadir un tercer tipo de producto, los **premios**?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+\`\`\`java
+public interface Enemigo   { void atacar(); }
+public interface Obstaculo { void colocar(); }
+
+public class EnemigoFacil     implements Enemigo   { … }
+public class EnemigoDificil   implements Enemigo   { … }
+public class ObstaculoFacil   implements Obstaculo { … }
+public class ObstaculoDificil implements Obstaculo { … }
+
+public interface FabricaNivel {
+    Enemigo crearEnemigo();
+    Obstaculo crearObstaculo();
+}
+public class FabricaFacil implements FabricaNivel {
+    public Enemigo crearEnemigo()     { return new EnemigoFacil(); }
+    public Obstaculo crearObstaculo() { return new ObstaculoFacil(); }
+}
+public class FabricaDificil implements FabricaNivel {
+    public Enemigo crearEnemigo()     { return new EnemigoDificil(); }
+    public Obstaculo crearObstaculo() { return new ObstaculoDificil(); }
+}
+
+public class Nivel {
+    private final FabricaNivel fabrica;
+    public Nivel(FabricaNivel f) { fabrica = f; }
+    public void construir() {
+        Enemigo e = fabrica.crearEnemigo();
+        Obstaculo o = fabrica.crearObstaculo();   // imposible mezclar dificultades
+    }
+}
+
+new Nivel(new FabricaDificil()).construir();
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction TB
+  class FabricaNivel {
+    <<interface>>
+    +crearEnemigo() Enemigo
+    +crearObstaculo() Obstaculo
+  }
+  class Enemigo {
+    <<interface>>
+  }
+  class Obstaculo {
+    <<interface>>
+  }
+  Nivel --> FabricaNivel
+  FabricaNivel <|.. FabricaFacil
+  FabricaNivel <|.. FabricaDificil
+  Enemigo <|.. EnemigoFacil
+  Enemigo <|.. EnemigoDificil
+  Obstaculo <|.. ObstaculoFacil
+  Obstaculo <|.. ObstaculoDificil
+  FabricaFacil ..> EnemigoFacil : crea
+  FabricaFacil ..> ObstaculoFacil : crea
+  FabricaDificil ..> EnemigoDificil : crea
+  FabricaDificil ..> ObstaculoDificil : crea
+\`\`\`
+
+**Qué resuelve**: crear familias de objetos relacionados (todo fácil o todo difícil) sin que \`Nivel\` conozca las clases concretas, garantizando que no se mezclan. Cambiar de dificultad es cambiar un objeto. Una dificultad nueva (*experto*) es una fábrica y sus productos, sin tocar \`Nivel\`.
+
+**Si se añaden premios**: es el inconveniente de Abstract Factory. Hay que añadir \`crearPremio()\` a la interfaz \`FabricaNivel\` y **modificar todas las fábricas concretas**. Añadir una **familia** es fácil; añadir un **tipo de producto**, no.
+
+</details>
+
+### Pregunta 3 (2,5 puntos): Adapter con una librería de mapas
+
+> Una aplicación de reparto calcula distancias con la interfaz \`CalculadorRuta\`, con el método \`double distanciaKm(Punto a, Punto b)\`. Se quiere usar una librería externa que no se puede modificar, \`GeoLib\`, cuyo método es \`int metersBetween(double lat1, double lon1, double lat2, double lon2)\`. Di qué patrón usarías, dibuja el UML con los participantes y escribe el código para que funcione. ¿Qué otras soluciones había y por qué no las escogiste?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+Patrón **Adapter**, versión de objetos.
+
+\`\`\`java
+public interface CalculadorRuta {                        // Target
+    double distanciaKm(Punto a, Punto b);
+}
+
+public class GeoLib {                                    // Adaptee (librería externa)
+    public int metersBetween(double lat1, double lon1, double lat2, double lon2) { … }
+}
+
+public class GeoLibAdapter implements CalculadorRuta {   // Adapter
+    private final GeoLib geo;
+    public GeoLibAdapter(GeoLib geo) { this.geo = geo; }
+    public double distanciaKm(Punto a, Punto b) {
+        int metros = geo.metersBetween(a.lat, a.lon, b.lat, b.lon);   // traduce los parámetros
+        return metros / 1000.0;                                       // y el resultado
+    }
+}
+
+// Cliente
+Reparto reparto = new Reparto(new GeoLibAdapter(new GeoLib()));
+\`\`\`
+
+\`\`\`mermaid
+classDiagram
+  direction LR
+  class CalculadorRuta {
+    <<interface>>
+    +distanciaKm(Punto, Punto) double
+  }
+  class GeoLib {
+    +metersBetween(lat1, lon1, lat2, lon2) int
+  }
+  Reparto --> CalculadorRuta
+  CalculadorRuta <|.. GeoLibAdapter
+  GeoLibAdapter --> GeoLib : geo
+  note for GeoLibAdapter "distanciaKm(a, b): return geo.metersBetween(...) / 1000.0"
+\`\`\`
+
+| Participante | Clase |
+|---|---|
+| Target | \`CalculadorRuta\` |
+| Client | \`Reparto\` |
+| Adaptee | \`GeoLib\` |
+| Adapter | \`GeoLibAdapter\` |
+
+**Otras soluciones**:
+
+1. **Cambiar todo el código de reparto para usar \`GeoLib\` directamente**: acopla la aplicación a una librería concreta; cambiar de librería obligaría a tocarlo todo (DIP).
+2. **Modificar \`GeoLib\`**: no se puede, es externa.
+3. **Adapter de clases** (\`GeoLibAdapter extends GeoLib implements CalculadorRuta\`): válido, pero no podría envolver un \`GeoLib\` ya creado y configurado, ni sus subclases. Lo preferible es la versión de objetos.
+
+</details>
+
+### Pregunta 4 (1,5 puntos): principio de sustitución de Liskov
+
+> Define el **principio de sustitución de Liskov** y pon un ejemplo de un diseño que lo incumpla. ¿Qué síntomas indican que se está violando? ¿Cómo se corrige tu ejemplo?
+
+<details class="solucion"><summary>Ver solución</summary>
+
+**LSP**: *los subtipos deben poder sustituir a sus tipos base sin alterar el correcto funcionamiento del programa*. Quien usa una clase base debe poder usar cualquier subclase sin saberlo.
+
+**Ejemplo que lo incumple**: \`Cuadrado extends Rectangulo\`.
+
+\`\`\`java
+class Rectangulo {
+    protected int ancho, alto;
+    void setAncho(int a) { ancho = a; }
+    void setAlto(int h)  { alto = h; }
+    int area() { return ancho * alto; }
+}
+class Cuadrado extends Rectangulo {
+    void setAncho(int a) { ancho = a; alto = a; }   // para seguir siendo cuadrado
+    void setAlto(int h)  { ancho = h; alto = h; }
+}
+
+void probar(Rectangulo r) {
+    r.setAncho(5); r.setAlto(4);
+    assert r.area() == 20;      // con un Cuadrado da 16: el cliente se rompe
+}
+\`\`\`
+
+**Síntomas**:
+
+- Subclases que **lanzan excepciones** en métodos heredados, o los dejan vacíos.
+- Clientes que preguntan con **\`instanceof\`** para tratar a una subclase de forma especial.
+- Subclases que **cambian lo que el cliente espera** del método (sus precondiciones o postcondiciones).
+
+**Corrección**: no relacionar \`Cuadrado\` y \`Rectangulo\` por herencia. Que los dos implementen una interfaz \`Figura\` con \`area()\`, y que cada uno tenga sus propios métodos para cambiar su tamaño.
 
 </details>
 `
