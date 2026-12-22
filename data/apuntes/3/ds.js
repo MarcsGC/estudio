@@ -10464,7 +10464,16 @@ classDiagram
 
 1. **Cambiar todo el código de reparto para usar \`GeoLib\` directamente**: acopla la aplicación a una librería concreta; cambiar de librería obligaría a tocarlo todo (DIP).
 2. **Modificar \`GeoLib\`**: no se puede, es externa.
-3. **Adapter de clases** (\`GeoLibAdapter extends GeoLib implements CalculadorRuta\`): válido, pero no podría envolver un \`GeoLib\` ya creado y configurado, ni sus subclases. Lo preferible es la versión de objetos.
+3. **Adapter de clases** (\`GeoLibAdapter extends GeoLib implements CalculadorRuta\`): **también es una solución válida aquí** (\`CalculadorRuta\` es una interfaz y \`GeoLib\` no es \`final\`). Se elige la de objetos porque es más flexible: si el \`GeoLib\` ya viene creado y configurado (con una clave de API, por ejemplo) o tiene subclases, solo la de objetos los puede envolver. La de clases sería mejor si hubiera que redefinir algún método de \`GeoLib\`.
+
+\`\`\`java
+public class GeoLibAdapter extends GeoLib implements CalculadorRuta {   // versión de clases
+    public double distanciaKm(Punto a, Punto b) {
+        return metersBetween(a.lat, a.lon, b.lat, b.lon) / 1000.0;      // heredado: se llama sobre sí mismo
+    }
+}
+Reparto reparto = new Reparto(new GeoLibAdapter());
+\`\`\`
 
 </details>
 
