@@ -9392,6 +9392,15 @@ classDiagram
   Visitor <|.. InterpreterVisitor
 \`\`\`
 
+Aquí se usa \`Object param\` **porque el enunciado pide la forma genérica**. El intérprete en sí no lo necesita: si no se pidiera, bastaría con devolver el resultado.
+
+\`\`\`java
+interface Visitor { Object visit(Number n); Object visit(Sum s); Object visit(Subtraction s); }
+public Object accept(Visitor v) { return v.visit(this); }
+public Object visit(Sum s) { return (int) s.left.accept(this) + (int) s.right.accept(this); }
+int result = (int) expression.accept(interpreter);
+\`\`\`
+
 **Por qué Visitor y no un \`evaluar()\` en cada expresión**: para poder **añadir operaciones nuevas** (imprimir, comprobar tipos, generar código…) **sin modificar las clases de los nodos**, y tener cada operación entera en **una sola clase** en lugar de repartida por toda la jerarquía.
 
 **Requisito**: que la **jerarquía de elementos sea estable** (casi no se añaden clases de nodos), porque añadir un nodo obliga a cambiar la interfaz \`Visitor\` y todos los visitantes.
@@ -10261,32 +10270,32 @@ class Pantalla implements Observer {
 
 \`\`\`java
 public interface Visitor {
-    Object visit(Circulo c, Object param);
-    Object visit(Rectangulo r, Object param);
+    Object visit(Circulo c);          // devuelve Object porque cada operación da un tipo distinto
+    Object visit(Rectangulo r);       // (el área un double, el XML un String)
 }
 
 public interface Figura {
-    Object accept(Visitor v, Object param);
+    Object accept(Visitor v);
 }
 public class Circulo implements Figura {
     public double radio;
     public Circulo(double radio) { this.radio = radio; }
-    public Object accept(Visitor v, Object param) { return v.visit(this, param); }   // despacho doble
+    public Object accept(Visitor v) { return v.visit(this); }   // despacho doble
 }
 public class Rectangulo implements Figura {
     public double ancho, alto;
     public Rectangulo(double ancho, double alto) { this.ancho = ancho; this.alto = alto; }
-    public Object accept(Visitor v, Object param) { return v.visit(this, param); }
+    public Object accept(Visitor v) { return v.visit(this); }
 }
 
 public class AreaVisitor implements Visitor {
-    public Object visit(Circulo c, Object p)    { return Math.PI * c.radio * c.radio; }
-    public Object visit(Rectangulo r, Object p) { return r.ancho * r.alto; }
+    public Object visit(Circulo c)    { return Math.PI * c.radio * c.radio; }
+    public Object visit(Rectangulo r) { return r.ancho * r.alto; }
 }
 
 public class XMLVisitor implements Visitor {
-    public Object visit(Circulo c, Object p)    { return "<circulo radio='" + c.radio + "'/>"; }
-    public Object visit(Rectangulo r, Object p) { return "<rect ancho='" + r.ancho + "' alto='" + r.alto + "'/>"; }
+    public Object visit(Circulo c)    { return "<circulo radio='" + c.radio + "'/>"; }
+    public Object visit(Rectangulo r) { return "<rect ancho='" + r.ancho + "' alto='" + r.alto + "'/>"; }
 }
 
 public class Main {
@@ -10294,7 +10303,7 @@ public class Main {
         List<Figura> dibujo = List.of(new Circulo(1), new Rectangulo(2, 3));
         Visitor area = new AreaVisitor();
         double total = 0;
-        for (Figura f : dibujo) total += (double) f.accept(area, null);
+        for (Figura f : dibujo) total += (double) f.accept(area);
         System.out.println(total);    // 3,14… + 6 = 9,14…
     }
 }
@@ -10305,12 +10314,12 @@ classDiagram
   direction LR
   class Figura {
     <<interface>>
-    +accept(Visitor, Object) Object
+    +accept(Visitor) Object
   }
   class Visitor {
     <<interface>>
-    +visit(Circulo, Object) Object
-    +visit(Rectangulo, Object) Object
+    +visit(Circulo) Object
+    +visit(Rectangulo) Object
   }
   Figura <|.. Circulo
   Figura <|.. Rectangulo
@@ -10318,6 +10327,8 @@ classDiagram
   Visitor <|.. XMLVisitor
   Figura ..> Visitor
 \`\`\`
+
+No hace falta el \`Object param\` de la forma genérica: ninguna de las dos operaciones necesita datos del recorrido. Solo se usaría si el enunciado pide expresamente la forma genérica o si alguna operación lo necesitara (por ejemplo, una sangría al imprimir).
 
 **Si se añade \`Triangulo\`**: hay que añadir \`visit(Triangulo, Object)\` a la interfaz \`Visitor\` y **a todos los visitantes**. Es el inconveniente de Visitor: es fácil añadir operaciones, pero difícil añadir elementos. Como ventaja, el compilador obliga a hacerlo y no se olvida ninguno. Por eso Visitor solo conviene si la jerarquía de elementos es **estable**.
 
@@ -11606,6 +11617,15 @@ classDiagram
   Sum --> Expression : left, right
   Subtraction --> Expression : left, right
   Visitor <|.. InterpreterVisitor
+\`\`\`
+
+Aquí se usa \`Object param\` **porque el enunciado pide la forma genérica**. El intérprete en sí no lo necesita: si no se pidiera, bastaría con devolver el resultado.
+
+\`\`\`java
+interface Visitor { Object visit(Number n); Object visit(Sum s); Object visit(Subtraction s); }
+public Object accept(Visitor v) { return v.visit(this); }
+public Object visit(Sum s) { return (int) s.left.accept(this) + (int) s.right.accept(this); }
+int result = (int) expression.accept(interpreter);
 \`\`\`
 
 **Por qué Visitor y no un \`evaluar()\` en cada expresión**: para poder **añadir operaciones nuevas** (imprimir, comprobar tipos, generar código…) **sin modificar las clases de los nodos**, y tener cada operación entera en **una sola clase** en lugar de repartida por toda la jerarquía.
